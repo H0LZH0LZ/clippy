@@ -158,8 +158,8 @@ export const SettingsAppearance: React.FC = () => {
       </fieldset>
       <fieldset>
         <legend>{t("appearance.font")}</legend>
-        <div className="field-row" style={{ width: 300 }}>
-          <label style={{ width: 100 }}>{t("appearance.fontSize")}</label>
+        <div className="field-row">
+          <label style={{ width: 90 }}>{t("appearance.fontSize")}</label>
           <label>8px</label>
           <input
             type="range"
@@ -171,8 +171,8 @@ export const SettingsAppearance: React.FC = () => {
           />
           <label>20px</label>
         </div>
-        <div className="field-row" style={{ width: 300 }}>
-          <label htmlFor="defaultFont" style={{ width: 58 }}>
+        <div className="field-row">
+          <label htmlFor="defaultFont" style={{ width: 90 }}>
             {t("appearance.fontFamily")}
           </label>
           <select

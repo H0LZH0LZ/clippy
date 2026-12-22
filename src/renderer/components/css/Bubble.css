@@ -550,3 +550,37 @@
   background-color: var(--bubble-menu);
   color: var(--bubble-ink);
 }
+
+/* Long option texts wrap as one block next to their box */
+.speech-bubble input[type="checkbox"] + label,
+.speech-bubble input[type="radio"] + label {
+  display: block;
+  flex: 1;
+  min-width: 0;
+}
+
+/* Rows never grow wider than the bubble */
+.speech-bubble .field-row > select {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.speech-bubble .field-row > label {
+  flex-shrink: 0;
+}
+
+.speech-bubble .field-row > input + label {
+  flex-shrink: 1;
+}
+
+.speech-bubble table {
+  width: 100%;
+  table-layout: fixed;
+}
+
+.speech-bubble table td,
+.speech-bubble table th {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
