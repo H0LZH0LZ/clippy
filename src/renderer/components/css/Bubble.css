@@ -1188,3 +1188,9 @@
   background: rgba(0, 0, 0, 0.05);
   border-color: transparent;
 }
+
+/* Scrolled content ends a little above the outline. Otherwise the frames of the
+   groups run into it and over the rounded corners. */
+.speech-bubble-content:not(.is-chat) {
+  margin-bottom: 10px;
+}
