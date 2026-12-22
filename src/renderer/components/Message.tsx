@@ -13,6 +13,12 @@ export interface Message extends MessageRecord {
 }
 
 export function Message({ message }: { message: Message }) {
+  // Answers name the provider and model that wrote them
+  const providerLabel =
+    message.sender === "clippy" && message.provider
+      ? PROVIDER_LABELS[message.provider as ChatProvider]
+      : undefined;
+
   return (
     <div
       className="message"
@@ -37,13 +43,13 @@ export function Message({ message }: { message: Message }) {
             {message.content}
           </Markdown>
         )}
-        {message.sender === "clippy" &&
-          message.provider &&
-          PROVIDER_LABELS[message.provider as ChatProvider] && (
-            <div className="message-provider">
-              {PROVIDER_LABELS[message.provider as ChatProvider]}
-            </div>
-          )}
+        {providerLabel && (
+          <div className="message-provider">
+            {message.model && message.model !== providerLabel
+              ? `${providerLabel} · ${message.model}`
+              : providerLabel}
+          </div>
+        )}
       </div>
     </div>
   );

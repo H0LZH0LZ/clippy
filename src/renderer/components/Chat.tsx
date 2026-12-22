@@ -107,7 +107,8 @@ export function Chat({ style }: ChatProps) {
         content: filteredContent,
         sender: "clippy",
         createdAt: Date.now(),
-        provider: answeredBy,
+        provider: answeredBy.provider,
+        model: answeredBy.model,
       };
 
       addMessage(assistantMessage);

@@ -219,7 +219,11 @@ export class CloudManager {
             await streamGemini(params);
           }
 
-          return { ok: true, provider: candidate };
+          return {
+            ok: true,
+            provider: candidate,
+            model: this.getModelLabel(candidate, params.model),
+          };
         } catch (error) {
           if (controller.signal.aborted) {
             return { ok: false, aborted: true, provider: candidate };
@@ -242,6 +246,18 @@ export class CloudManager {
     } finally {
       this.requests.delete(request.requestUUID);
     }
+  }
+
+  /**
+   * The display name of a model if the provider's list has been loaded,
+   * otherwise its id.
+   */
+  private getModelLabel(provider: ChatProvider, modelId: string): string {
+    const known = this.modelCache[provider]?.models.find(
+      (model) => model.id === modelId,
+    );
+
+    return known?.label || modelId;
   }
 
   private getApiKey(provider: ChatProvider): string | undefined {

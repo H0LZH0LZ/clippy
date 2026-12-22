@@ -118,7 +118,7 @@ const clippyApi: ClippyApi = {
         throw new Error(result.error || "The request failed.");
       }
 
-      return result.provider;
+      return { provider: result.provider, model: result.model };
     } finally {
       ipcRenderer.removeListener(IpcMessages.CLOUD_CHUNK, listener);
     }

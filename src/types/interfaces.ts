@@ -5,6 +5,8 @@ export interface MessageRecord {
   createdAt: number;
   // Which provider wrote an answer ("claude" or "gemini")
   provider?: string;
+  // The model that wrote it, as shown to the user
+  model?: string;
 }
 
 export interface ChatRecord {
@@ -54,6 +56,8 @@ export interface CloudPromptResult {
   ok: boolean;
   // The provider that answered
   provider?: "claude" | "gemini";
+  // The model that answered, by its display name where known
+  model?: string;
   aborted?: boolean;
   error?: string;
 }

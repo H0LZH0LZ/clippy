@@ -230,6 +230,8 @@ function messageRecordFromMessage(message: Message): MessageRecord {
     content: message.content,
     sender: message.sender,
     createdAt: message.createdAt,
+    provider: message.provider,
+    model: message.model,
   };
 }
 

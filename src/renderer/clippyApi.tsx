@@ -52,7 +52,7 @@ export type ClippyApi = {
   cloudPrompt: (
     request: CloudPromptRequest,
     onChunk: (text: string) => void,
-  ) => Promise<"claude" | "gemini" | undefined>;
+  ) => Promise<{ provider?: "claude" | "gemini"; model?: string }>;
   cloudAbort: (requestUUID: string) => Promise<void>;
   setCloudApiKey: (
     provider: ChatProvider,
