@@ -41,6 +41,12 @@ const clippyApi: ClippyApi = {
       callback(event),
     );
   },
+  onToggleBubble: (callback: () => void) => {
+    ipcRenderer.on(IpcMessages.TOGGLE_BUBBLE, () => callback());
+  },
+  offToggleBubble: () => {
+    ipcRenderer.removeAllListeners(IpcMessages.TOGGLE_BUBBLE);
+  },
   offClippyEvent: () => {
     ipcRenderer.removeAllListeners(IpcMessages.CLIPPY_EVENT);
   },

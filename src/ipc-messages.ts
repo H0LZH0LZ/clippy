@@ -8,6 +8,7 @@ export const IpcMessages = {
   POPUP_APP_MENU: "clippy_popup_app_menu",
   START_VOICE_INPUT: "clippy_start_voice_input",
   CLIPPY_EVENT: "clippy_event",
+  TOGGLE_BUBBLE: "clippy_toggle_bubble",
   GET_CURSOR_OFFSET: "clippy_get_cursor_offset",
 
   // State messages

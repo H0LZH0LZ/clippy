@@ -40,6 +40,13 @@ export function Clippy() {
   }, [isChatWindowOpen, setIsChatWindowOpen, setCurrentView]);
 
   useEffect(() => {
+    clippyApi.offToggleBubble();
+    clippyApi.onToggleBubble(toggleChat);
+
+    return () => clippyApi.offToggleBubble();
+  }, [toggleChat]);
+
+  useEffect(() => {
     animator.start(setAnimation);
 
     clippyApi.offClippyEvent();

@@ -16,7 +16,6 @@ import {
   getChatWindow,
   getMainWindow,
   sendClippyEvent,
-  toggleChatWindow,
 } from "./windows";
 import { GOOD_BYE_TIME } from "../clippy-events";
 import { IpcMessages } from "../ipc-messages";
@@ -85,13 +84,19 @@ export function getMainAppMenu(): Menu {
       label: t("menu.file"),
       submenu: getFileMenu(),
     },
-    { role: "editMenu" },
+    isMac
+      ? { role: "editMenu", label: t("menu.edit") }
+      : { label: t("menu.edit"), submenu: getEditMenu() },
     { label: t("menu.view"), submenu: getViewMenu() },
-    {
-      role: "windowMenu",
-      id: "windowMenu",
-    },
-    { role: "help", submenu: getHelpMenu() },
+    isMac
+      ? { role: "windowMenu", id: "windowMenu", label: t("menu.window") }
+      : {
+          id: "windowMenu",
+          label: t("menu.window"),
+          // The windows can be neither minimized nor maximized
+          submenu: [{ role: "close", label: t("menu.close") }],
+        },
+    { role: "help", label: t("menu.help"), submenu: getHelpMenu() },
   ];
   const menu = Menu.buildFromTemplate(template);
 
@@ -147,7 +152,9 @@ export function getMainAppMenu(): Menu {
   windowMenu?.submenu?.append(
     new MenuItem({
       label: t("menu.toggleChat"),
-      click: () => toggleChatWindow(),
+      click: () => {
+        getMainWindow()?.webContents.send(IpcMessages.TOGGLE_BUBBLE);
+      },
       accelerator: "Cmd+`",
     }),
   );
@@ -164,7 +171,7 @@ function getFileMenu(): MenuItemConstructorOptions[] {
         getMainWindow()?.webContents.send(IpcMessages.CHAT_NEW_CHAT);
       },
     },
-    { role: "close" },
+    { role: "close", label: t("menu.close") },
   ];
 
   if (process.platform === "win32") {
@@ -192,6 +199,21 @@ function getFileMenu(): MenuItemConstructorOptions[] {
   return template;
 }
 
+// Electron's own texts for these roles are always English
+function getEditMenu(): MenuItemConstructorOptions[] {
+  return [
+    { role: "undo", label: t("menu.undo") },
+    { role: "redo", label: t("menu.redo") },
+    { type: "separator" },
+    { role: "cut", label: t("menu.cut") },
+    { role: "copy", label: t("menu.copy") },
+    { role: "paste", label: t("menu.paste") },
+    { role: "delete", label: t("menu.delete") },
+    { type: "separator" },
+    { role: "selectAll", label: t("menu.selectAll") },
+  ];
+}
+
 function getViewMenu(): MenuItemConstructorOptions[] {
   return [
     {
@@ -204,11 +226,11 @@ function getViewMenu(): MenuItemConstructorOptions[] {
     },
     { type: "separator" },
     ...(process.platform === "win32" ? [] : [getLanguageMenuItem()]),
-    { role: "toggleDevTools" },
+    { role: "toggleDevTools", label: t("menu.toggleDevTools") },
     { type: "separator" },
-    { role: "resetZoom" },
-    { role: "zoomIn" },
-    { role: "zoomOut" },
+    { role: "resetZoom", label: t("menu.resetZoom") },
+    { role: "zoomIn", label: t("menu.zoomIn") },
+    { role: "zoomOut", label: t("menu.zoomOut") },
   ];
 }
 

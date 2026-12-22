@@ -27,6 +27,8 @@ export type ClippyApi = {
   getCursorOffset: () => Promise<{ x: number; y: number } | null>;
   onClippyEvent: (callback: (event: ClippyEvent) => void) => void;
   offClippyEvent: () => void;
+  onToggleBubble: (callback: () => void) => void;
+  offToggleBubble: () => void;
   // State
   offStateChanged: () => void;
   onStateChanged: (callback: (state: SharedState) => void) => void;
