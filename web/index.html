@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clippy – die Büroklammer mit KI</title>
+<meta name="description" content="Clippy für Windows, Mac und Linux: die Büroklammer aus Office 97 antwortet mit Claude, Gemini oder ChatGPT. Herunterladen, einrichten, bedienen.">
+<link rel="icon" href="img/icon.png">
+<!-- Sprache und Darstellung vor dem ersten Zeichnen setzen -->
+<script>
+// Eigene Speicher-Namen: alle Seiten auf h0lzh0lz.github.io teilen sich einen localStorage
+var KEY='clippy.';
+try{let m=localStorage.getItem(KEY+'theme');if(m!=='light'&&m!=='dark'&&m!=='auto')m='dark';   // Standard: dunkel
+ if(m!=='auto'){document.documentElement.dataset.theme=m;document.documentElement.style.colorScheme=m}
+ if(localStorage.getItem(KEY+'navoff')==='1')document.documentElement.classList.add('navoff');
+ const l=localStorage.getItem(KEY+'lang');document.documentElement.lang=l==='de'||l==='en'?l:((navigator.language||'de').slice(0,2)==='de'?'de':'en')}catch(e){}
+{const q=/[?&]lang=(de|en)\b/.exec(location.search);if(q)document.documentElement.lang=q[1]}   // ?lang=en aus README.en (nicht gespeichert)</script>
+<style>/* Gleiches Design wie die anderen Projektseiten (esp32-oszi-clock, esp32-mini-cpu), Akzent im Gelb der
+   Sprechblase (auf Weiß als Schrift das dunkle Oliv daraus, sonst wäre sie nicht lesbar). Schrift: Raleway (SIL OFL 1.1), von der Seite der Oszilloskop-Uhr (gleiche Domain) */
+@font-face{font-family:'ScopeClock Sans';src:url(https://h0lzh0lz.github.io/esp32-oszi-clock/fonts/scopeclock-sans-300.woff2) format('woff2');font-weight:300 500;font-display:swap}
+@font-face{font-family:'ScopeClock Sans';src:url(https://h0lzh0lz.github.io/esp32-oszi-clock/fonts/scopeclock-sans-600.woff2) format('woff2');font-weight:600 700;font-display:swap}
+:root{--bg:#f2f2f5;--card:#fff;--fg:#000;--mute:#38383d;--line:#e3e3e8;--acc:#726a4d;--accbg:#f0e4b4;--accfg:#1f2430;--card2:#f2f2f5;--hov:#e9e9ee;--rad:4px;
+ --sans:'ScopeClock Sans',system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--card:#1c1c1e;--fg:#fff;--mute:#d0d0d6;--line:#2c2c2e;--acc:#f0e4b4;--accbg:#f0e4b4;--accfg:#1f2430;--card2:#000;--hov:#2c2c2e}}
+:root[data-theme="dark"]{--bg:#000;--card:#1c1c1e;--fg:#fff;--mute:#d0d0d6;--line:#2c2c2e;--acc:#f0e4b4;--accbg:#f0e4b4;--accfg:#1f2430;--card2:#000;--hov:#2c2c2e}
+*{box-sizing:border-box}
+b,strong{font-weight:600}
+html{background:var(--card)}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--fg);font:300 16px/1.45 var(--sans);letter-spacing:.01em;
+ -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;-webkit-text-size-adjust:100%;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+a{color:var(--acc)}
+/* Sprache: jeweils die andere ausblenden */
+html[lang="de"] [data-l="en"],html[lang="en"] [data-l="de"]{display:none!important}
+
+main{max-width:640px;margin:0 auto;padding:calc(80px + env(safe-area-inset-top)) 16px 32px}
+@media (min-width:1000px){main{max-width:760px}}
+/* Kopfleiste über die volle Breite, Titel links, Versions-Badge */
+h1{position:fixed;inset:0 0 auto;top:env(safe-area-inset-top);z-index:22;height:64px;margin:0;display:flex;align-items:center;
+ padding:0 16px 0 calc(env(safe-area-inset-left) + 68px);background:var(--card);border-bottom:1px solid var(--line);
+ font-size:17px;font-weight:600;letter-spacing:.01em}
+h1>span{white-space:nowrap;font-size:clamp(13px,4.4vw,17px)}
+h1 .ver{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:var(--rad);background:var(--accbg);color:var(--accfg);font-size:12px;font-weight:600;letter-spacing:.02em;vertical-align:2px}
+#prog{position:fixed;top:env(safe-area-inset-top);left:0;right:0;height:3px;z-index:36;background:var(--accbg);transform:scaleX(0);transform-origin:0 0;pointer-events:none}
+
+/* Abschnitte: fette Überschrift, Inhalt als Karte, aufklappbar */
+h2{display:flex;align-items:center;min-height:52px;margin:0;padding:0;font-size:18px;font-weight:700;scroll-margin-top:calc(env(safe-area-inset-top) + 64px)}
+h2.coll{cursor:pointer;justify-content:space-between;user-select:none;-webkit-tap-highlight-color:transparent}
+h2.coll::after{content:"";width:8px;height:8px;margin:0 10px 4px 0;border:solid var(--acc);border-width:0 2px 2px 0;transition:transform .2s;transform:rotate(-135deg) translate(-2px,-2px)}
+.grp.closed>h2.coll::after{transform:rotate(45deg)}
+.grp.closed>section{display:none}
+section{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);margin:0 0 20px;padding:6px 16px}
+#allBtn{margin-left:auto;height:34px;padding:0 12px;border:1px solid var(--line);border-radius:var(--rad);background:var(--card);color:var(--acc);font:600 13px var(--sans);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center}
+#allBtn:hover{background:var(--hov)}
+#allBtn .ic{width:14px;height:14px;margin-right:7px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:360px){#allBtn{width:40px;padding:0}#allBtn .tx{display:none}#allBtn .ic{margin:0}}
+
+/* Überblick als Hero-Fläche: Animation vom Board + Kurzbeschreibung */
+.intro{padding:20px;border-top:4px solid var(--accbg)}
+.intro [hidden]{display:none!important}
+.intro b{display:block;font-size:22px;line-height:1.2;margin:16px 0 8px}
+.intro p{margin:0;font-size:14px;color:var(--mute)}
+
+/* Links & Dokumente als Kacheln */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;padding:0;border:0;background:transparent}
+.grp.closed>.tiles{display:none}
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;min-height:76px;padding:12px 14px;
+ border:1px solid var(--line);border-left:4px solid var(--accbg);border-radius:var(--rad);background:var(--card);color:var(--fg);text-decoration:none;font-size:15px;font-weight:700}
+.row:hover{background:var(--hov)}
+.row .note{display:block;font-size:12.5px;line-height:1.35;color:var(--mute);margin-top:2px;font-weight:400}
+.row>span:last-child{color:var(--acc);font-size:18px;flex:none}
+
+/* Inhalte */
+.doc{font-size:15px;line-height:1.5;padding:4px 16px 10px}
+.doc p,.doc ul,.doc ol{margin:10px 0}.doc ul,.doc ol{padding-left:20px}.doc li{margin:3px 0}
+.doc h3{font-size:16px;font-weight:700;padding-left:10px;border-left:3px solid var(--acc);margin:34px 0 6px}
+.doc>div>h3:first-child{margin-top:16px}
+.doc table{border-collapse:collapse;width:100%;font-size:13.5px;line-height:1.35}
+.doc th{font-weight:600;text-align:left;color:var(--fg);background:var(--card2);padding:8px}
+.doc td{border-top:1px solid var(--line);padding:8px;vertical-align:top}
+.doc .tw{overflow-x:auto;margin:10px 0}
+.doc code{font:12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--card2);padding:1px 4px;border-radius:var(--rad)}
+.doc pre{font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--card2);border:1px solid var(--line);border-radius:var(--rad);padding:10px;overflow-x:auto}
+.doc .note,.doc .warn{border-left:3px solid var(--acc);background:var(--card2);border-radius:0 var(--rad) var(--rad) 0;padding:8px 12px;margin:10px 0;font-size:13px}
+.doc .warn{border-left-color:#b45309}
+.doc .step{display:flex;gap:10px;margin:10px 0}
+.doc .step b.n{flex:none;width:24px;height:24px;border-radius:var(--rad);background:var(--accbg);color:var(--accfg);display:flex;align-items:center;justify-content:center;font-size:12px}
+.doc .small{font-size:12.5px;color:var(--mute)}
+.doc .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+kbd{font:600 12px var(--sans);border:1px solid var(--line);border-bottom-width:2px;border-radius:var(--rad);padding:0 5px;background:var(--card2)}
+
+/* Seitenmenü */
+#menuBtn{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:calc(env(safe-area-inset-left) + 10px);z-index:30;width:44px;height:44px;padding:0;margin:0;
+ border:0;border-radius:var(--rad);background:transparent;color:var(--fg);font:600 22px/1 var(--sans);cursor:pointer}
+#menuBtn:hover{background:var(--hov)}
+#nav{position:fixed;top:0;bottom:0;left:0;z-index:40;width:min(78vw,280px);background:var(--card);border-right:1px solid var(--line);
+ padding:calc(env(safe-area-inset-top) + 16px) 12px 16px calc(env(safe-area-inset-left) + 12px);transform:translateX(-105%);transition:transform .25s ease;overflow-y:auto}
+#nav.open{transform:none}
+#nav h3{font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin:4px 8px 12px}
+#nav a{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:var(--rad);color:var(--fg);text-decoration:none;font-weight:400}
+#nav a:hover,#nav a.cur{background:var(--hov)}#nav a.cur{color:var(--acc)}
+#nav .navopt{margin:0 12px 10px}
+#nav .navopt+h3{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+#nav label{display:block;color:var(--mute);font-size:14px;margin:0 0 6px}
+#nav select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:0 10px;margin-bottom:6px;border:1px solid var(--line);border-radius:var(--rad);background:var(--card2);color:var(--fg)}
+#shade{position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .25s}
+#shade.open{opacity:1;pointer-events:auto}
+#navClose{position:absolute;top:calc(env(safe-area-inset-top) + 3px);right:6px;width:38px;height:36px;margin:0;padding:0;border:0;border-radius:var(--rad);background:transparent;color:var(--fg);font:22px/1 var(--sans);cursor:pointer}
+#navClose:hover{background:var(--hov)}
+/* Breite Bildschirme: Menü bleibt links stehen (mit ☰ einklappbar) */
+@media (min-width:1100px){
+ #nav{transform:none;width:280px;z-index:20;top:calc(env(safe-area-inset-top) + 64px);padding-top:16px;transition:transform .25s ease,visibility 0s}
+ main,footer.copy{transition:margin-left .25s ease}
+ html.navoff #nav{transform:translateX(-105%);visibility:hidden;transition:transform .25s ease,visibility 0s .25s}
+ html.navoff main,html.navoff footer.copy{margin-left:0}
+ main{margin-left:280px;max-width:none;padding:calc(80px + env(safe-area-inset-top)) 40px 40px}
+ main>*:not(h1){max-width:900px;margin-left:auto;margin-right:auto}
+ #shade,#navClose{display:none}
+ footer.copy{margin-left:280px}}
+/* Fußzeile mit Copyright, ohne eigenen Hintergrund */
+footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;padding:8px 16px calc(24px + env(safe-area-inset-bottom))}
+
+/* Clippy zum Anklicken: Sprechblase aus echten Bildern der App, darunter die Figur */
+.stage{position:relative;display:flex;flex-direction:column;align-items:flex-end;padding:18px 18px 14px;border-radius:var(--rad);
+ background:linear-gradient(170deg,#5f86a8 0%,#9fb7c4 45%,#6f8a72 100%);overflow:hidden}
+.stage .bubble{display:block;width:min(100%,380px);height:auto}
+.stage .pet{display:block;padding:0;margin:-6px 0 0;border:0;background:none;cursor:pointer;border-radius:var(--rad)}
+.stage .pet img{display:block;width:124px;height:93px}
+.stage .pet:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:12px}
+.bar .cap{font:600 11px/1.2 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.bar .seg{display:flex;gap:6px;flex:1 1 240px}
+.bar button{flex:1;height:36px;padding:0 10px;border:1px solid var(--line);border-radius:var(--rad);background:var(--card2);color:var(--fg);font:600 13px/1 var(--sans);cursor:pointer}
+.bar button:hover{background:var(--hov)}
+.bar button[aria-pressed="true"]{background:var(--accbg);border-color:var(--accbg);color:var(--accfg)}
+.bar button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.hint{margin:8px 0 0!important;font-size:12.5px!important}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:12px 0}
+.shots figure{margin:0}.shots img{display:block;width:100%;height:auto}
+.shots figcaption{margin-top:4px;font-size:12.5px;color:var(--mute)}
+.row.main{background:var(--accbg);border-color:var(--accbg);color:var(--accfg)}.row.main .note,.row.main>span:last-child{color:var(--accfg)}
+.row.main:hover{filter:brightness(1.07);background:var(--accbg)}
+</style>
+</head>
+<body>
+<div id="prog" aria-hidden="true"></div>
+<button id="menuBtn" aria-label="Menü / Menu" aria-controls="nav" aria-expanded="false">☰</button>
+<nav id="nav" aria-hidden="true">
+ <button type="button" id="navClose" aria-label="Menü schließen / Close menu">✕</button>
+ <div class="navopt"><label for="sLang"><span data-l="de">Sprache</span><span data-l="en">Language</span></label>
+  <select id="sLang"><option value="de">Deutsch</option><option value="en">English</option></select></div>
+ <div class="navopt"><label for="sTheme"><span data-l="de">Darstellung</span><span data-l="en">Appearance</span></label>
+  <select id="sTheme"><option value="auto">Automatisch</option><option value="light">Hell</option><option value="dark">Dunkel</option></select></div>
+ <h3><span data-l="de">Abschnitte</span><span data-l="en">Sections</span></h3>
+ <a href="#projekt-h" class="cur"><span data-l="de">Projekt</span><span data-l="en">Project</span></a>
+ <a href="#kap1"><span data-l="de">1 Herunterladen</span><span data-l="en">1 Download</span></a>
+ <a href="#kap2"><span data-l="de">2 Installieren</span><span data-l="en">2 Installing</span></a>
+ <a href="#kap3"><span data-l="de">3 Einrichten</span><span data-l="en">3 Setting up</span></a>
+ <a href="#kap4"><span data-l="de">4 Bedienung</span><span data-l="en">4 Using it</span></a>
+ <a href="#kap5"><span data-l="de">5 Vergleich mit dem Original</span><span data-l="en">5 Compared with the original</span></a>
+ <a href="#kap6"><span data-l="de">6 Datenschutz</span><span data-l="en">6 Privacy</span></a>
+ <a href="#kap7"><span data-l="de">7 Weitere Projekte</span><span data-l="en">7 More projects</span></a>
+ <a href="#kap8"><span data-l="de">8 Herkunft und Lizenzen</span><span data-l="en">8 Origin and licences</span></a>
+</nav>
+<div id="shade"></div>
+
+<main>
+<h1><span>Clippy<span class="ver">v__VERSION__</span></span></h1>
+
+<div class="grp"><h2 id="projekt-h"><span data-l="de">Projekt</span><span data-l="en">Project</span>
+ <button type="button" id="allBtn" data-open="1"></button></h2>
+<section class="intro">
+ <div class="stage">
+  <img class="bubble" data-l="de" src="img/chat-yellow-de.png" width="380" height="265" alt="Sprechblase mit einer Beispielfrage und Antwort">
+  <img class="bubble" data-l="en" src="img/chat-yellow-en.png" width="380" height="265" alt="Speech bubble with an example question and answer">
+  <button type="button" class="pet" id="pet" aria-label="Clippy animieren / Animate Clippy"><img id="fig" src="anim/Default.png" width="124" height="93" alt=""></button>
+ </div>
+ <div class="bar"><span class="cap">Design</span><div class="seg">
+  <button type="button" data-design="yellow" aria-pressed="true"><span data-l="de">Gelb</span><span data-l="en">Yellow</span></button>
+  <button type="button" data-design="white" aria-pressed="false"><span data-l="de">Weiß</span><span data-l="en">White</span></button>
+  <button type="button" data-design="darkgray" aria-pressed="false"><span data-l="de">Dunkel</span><span data-l="en">Dark</span></button></div></div>
+ <p class="hint"><span data-l="de">Klick auf Clippy: Jeder Klick zeigt eine andere Animation. Die Sprechblase ist ein Bild der App mit einer Beispielantwort.</span><span data-l="en">Click Clippy: each click shows another animation. The speech bubble is a picture of the app with an example answer.</span></p>
+ <b><span data-l="de">Die Büroklammer ist zurück</span><span data-l="en">The paperclip is back</span></b>
+ <p data-l="de">Clippy sitzt wieder auf dem Bildschirm und beantwortet Fragen – diesmal mit Claude, Gemini oder ChatGPT. Für Windows, Mac und Linux, auf Deutsch und Englisch.</p>
+ <p data-l="en">Clippy sits on your screen again and answers questions – this time with Claude, Gemini or ChatGPT. For Windows, macOS and Linux, in English and German.</p>
+</section></div>
+
+<div class="grp"><h2 class="coll" id="kap1" role="button" tabindex="0" aria-expanded="true"><span data-l="de">1 Herunterladen</span><span data-l="en">1 Download</span></h2>
+<section class="tiles"><a class="row" href="https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-Windows-Setup.exe" data-os="win"><span><span data-l="de">Windows</span><span data-l="en">Windows</span><span class="note"><span data-l="de">Windows 10 und 11, Installationsprogramm</span><span data-l="en">Windows 10 and 11, installer</span></span></span><span aria-hidden="true">↓</span></a><a class="row" href="https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-macOS-Apple-Silicon.zip" data-os="mac"><span><span data-l="de">Mac mit Apple-Chip</span><span data-l="en">Mac with Apple silicon</span><span class="note"><span data-l="de">M1 und neuer, ZIP</span><span data-l="en">M1 and later, ZIP</span></span></span><span aria-hidden="true">↓</span></a><a class="row" href="https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-macOS-Intel.zip"><span><span data-l="de">Mac mit Intel-Chip</span><span data-l="en">Mac with Intel chip</span><span class="note"><span data-l="de">ältere Macs, ZIP</span><span data-l="en">older Macs, ZIP</span></span></span><span aria-hidden="true">↓</span></a><a class="row" href="https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-Linux-x64.deb" data-os="deb"><span><span data-l="de">Linux (.deb)</span><span data-l="en">Linux (.deb)</span><span class="note"><span data-l="de">Ubuntu, Debian, Mint</span><span data-l="en">Ubuntu, Debian, Mint</span></span></span><span aria-hidden="true">↓</span></a><a class="row" href="https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-Linux-x64.rpm"><span><span data-l="de">Linux (.rpm)</span><span data-l="en">Linux (.rpm)</span><span class="note"><span data-l="de">Fedora, openSUSE</span><span data-l="en">Fedora, openSUSE</span></span></span><span aria-hidden="true">↓</span></a><a class="row" href="https://github.com/H0LZH0LZ/clippy" target="_blank" rel="noopener"><span><span data-l="de">Quelltext</span><span data-l="en">Source code</span><span class="note"><span data-l="de">GitHub-Projekt H0LZH0LZ/clippy</span><span data-l="en">GitHub project H0LZH0LZ/clippy</span></span></span><span aria-hidden="true">↗</span></a>
+</section></div>
+
+<div class="grp"><h2 class="coll" id="kap2" role="button" tabindex="0" aria-expanded="true"><span data-l="de">2 Installieren</span><span data-l="en">2 Installing</span></h2>
+<section class="doc"><div data-l="de">
+<p class="note">Clippy ist nicht kostenpflichtig signiert. Windows und macOS warnen deshalb beim ersten Start. Danach startet es normal.</p>
+<h3>2.1 Windows</h3><p>Datei öffnen. Erscheint „Der Computer wurde durch Windows geschützt“, auf <b>Weitere Informationen</b> und dann auf <b>Trotzdem ausführen</b> klicken. Clippy startet danach von selbst.</p>
+<h3>2.2 Mac</h3><ol><li>ZIP entpacken und <b>Clippy</b> in den Ordner „Programme“ ziehen.</li><li>Clippy öffnen und die Warnung schließen.</li><li>In den <b>Systemeinstellungen</b> unter <b>Datenschutz &amp; Sicherheit</b> ganz unten auf <b>Dennoch öffnen</b> klicken.</li></ol>
+<h3>2.3 Linux</h3><pre>sudo apt install ./Clippy-Linux-x64.deb     # Ubuntu, Debian, Mint
+sudo dnf install ./Clippy-Linux-x64.rpm     # Fedora</pre>
+<p class="warn">Die Fassungen für Mac und Linux werden bei jedem Build automatisch gestartet und bedient, aber nicht von Hand auf echten Geräten geprüft. Unter Linux hängt es von der Oberfläche ab, ob Transparenz und „immer im Vordergrund“ wirken.</p></div>
+<div data-l="en">
+<p class="note">Clippy has no paid signature. Windows and macOS therefore show a warning on first launch. After that it starts normally.</p>
+<h3>2.1 Windows</h3><p>Open the file. If “Windows protected your PC” appears, click <b>More info</b> and then <b>Run anyway</b>. Clippy starts by itself afterwards.</p>
+<h3>2.2 Mac</h3><ol><li>Unpack the ZIP and drag <b>Clippy</b> to the Applications folder.</li><li>Open Clippy and close the warning.</li><li>In <b>System Settings</b> under <b>Privacy &amp; Security</b>, click <b>Open Anyway</b> at the bottom.</li></ol>
+<h3>2.3 Linux</h3><pre>sudo apt install ./Clippy-Linux-x64.deb     # Ubuntu, Debian, Mint
+sudo dnf install ./Clippy-Linux-x64.rpm     # Fedora</pre>
+<p class="warn">The builds for macOS and Linux are started and operated automatically each time, but not tested by hand on real devices. On Linux it depends on the desktop whether transparency and “always on top” work.</p></div>
+</section></div>
+
+<div class="grp"><h2 class="coll" id="kap3" role="button" tabindex="0" aria-expanded="true"><span data-l="de">3 Einrichten</span><span data-l="en">3 Setting up</span></h2>
+<section class="doc"><div data-l="de">
+<p>Clippy antwortet über <b>Claude</b>, <b>Gemini</b> oder <b>ChatGPT</b>. Dafür braucht es einen API-Schlüssel von mindestens einem Anbieter. Beim ersten Start zeigt Clippy eine Anleitung mit den passenden Links.</p>
+<div class="tw"><table><tr><th>Anbieter</th><th>Schlüssel erstellen</th></tr>
+<tr><td>Claude (Anthropic)</td><td><a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com</a></td></tr>
+<tr><td>Gemini (Google)</td><td><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com</a></td></tr>
+<tr><td>ChatGPT (OpenAI)</td><td><a href="https://platform.openai.com/settings/organization/api-keys" target="_blank" rel="noopener">platform.openai.com</a></td></tr></table></div>
+<p>Die Nutzung rechnet der Anbieter ab, getrennt von Abos wie Claude Pro oder ChatGPT Plus. Eine kurze Frage kostet mit den voreingestellten Modellen von Claude und ChatGPT deutlich weniger als einen Cent (Stand Dezember 2026).</p><div class="shots"><figure><img src="img/modelle-de.png" loading="lazy" alt="Modelle und Schlüssel"><figcaption>Modelle und Schlüssel</figcaption></figure><figure><img src="img/darstellung-de.png" loading="lazy" alt="Darstellung"><figcaption>Darstellung</figcaption></figure></div></div>
+<div data-l="en">
+<p>Clippy answers through <b>Claude</b>, <b>Gemini</b> or <b>ChatGPT</b>. This takes an API key from at least one provider. On first launch Clippy shows a guide with the right links.</p>
+<div class="tw"><table><tr><th>Provider</th><th>Create a key</th></tr>
+<tr><td>Claude (Anthropic)</td><td><a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com</a></td></tr>
+<tr><td>Gemini (Google)</td><td><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com</a></td></tr>
+<tr><td>ChatGPT (OpenAI)</td><td><a href="https://platform.openai.com/settings/organization/api-keys" target="_blank" rel="noopener">platform.openai.com</a></td></tr></table></div>
+<p>The provider bills the usage, separately from subscriptions such as Claude Pro or ChatGPT Plus. With the preset models of Claude and ChatGPT a short question costs far less than a cent (as of December 2026).</p><div class="shots"><figure><img src="img/modelle-en.png" loading="lazy" alt="Models and keys"><figcaption>Models and keys</figcaption></figure><figure><img src="img/darstellung-en.png" loading="lazy" alt="Appearance"><figcaption>Appearance</figcaption></figure></div></div>
+</section></div>
+
+<div class="grp"><h2 class="coll" id="kap4" role="button" tabindex="0" aria-expanded="true"><span data-l="de">4 Bedienung</span><span data-l="en">4 Using it</span></h2>
+<section class="doc"><div data-l="de">
+<div class="tw"><table><tr><th>Aktion</th><th>So geht es</th></tr>
+<tr><td>Chat öffnen und schließen</td><td>auf Clippys Kopf klicken</td></tr>
+<tr><td>Clippy nach vorne holen</td><td>Klick auf das Symbol neben der Uhr (Mac: Menüleiste)</td></tr>
+<tr><td>Menü, Größe, Beenden</td><td>Rechtsklick auf das Symbol</td></tr>
+<tr><td>Neuer Chat</td><td><b>+ Neuer Chat</b> oben links, der alte bleibt im Verlauf</td></tr>
+<tr><td>Anbieter von Hand wählen</td><td>Nachricht mit <code>/claude</code>, <code>/gemini</code>, <code>/chatgpt</code> oder <code>/code</code> beginnen</td></tr>
+<tr><td>Bei Google suchen</td><td>„google …“ oder <code>/google</code>; Fragen nach Wetter, Nachrichten oder Preisen öffnen die Suche von selbst</td></tr>
+<tr><td>Sprechen statt tippen</td><td>Mikrofon im Eingabefeld (nur Windows 11), noch ein Klick beendet es</td></tr></table></div>
+<h3>4.1 Automatische Modellauswahl</h3><p>Mit mindestens zwei Schlüsseln wählt Clippy je Nachricht selbst: kurze Fragen an Gemini, schwierige an Claude, Programmierfragen an ein stärkeres Claude-Modell. Fällt ein Anbieter aus, springt ein anderer ein.</p></div>
+<div data-l="en">
+<div class="tw"><table><tr><th>Action</th><th>How</th></tr>
+<tr><td>Open and close the chat</td><td>click Clippy's head</td></tr>
+<tr><td>Bring Clippy to the front</td><td>click the icon next to the clock (Mac: menu bar)</td></tr>
+<tr><td>Menu, size, quit</td><td>right-click the icon</td></tr>
+<tr><td>New chat</td><td><b>+ New Chat</b> at the top left, the old one stays in the history</td></tr>
+<tr><td>Pick the provider by hand</td><td>start the message with <code>/claude</code>, <code>/gemini</code>, <code>/chatgpt</code> or <code>/code</code></td></tr>
+<tr><td>Search Google</td><td>“google …” or <code>/google</code>; questions about the weather, news or prices open the search by themselves</td></tr>
+<tr><td>Speak instead of typing</td><td>microphone in the message field (Windows 11 only), another click ends it</td></tr></table></div>
+<h3>4.1 Automatic model choice</h3><p>With at least two keys Clippy picks for each message: short questions go to Gemini, demanding ones to Claude, programming questions to a stronger Claude model. If one provider fails, another steps in.</p></div>
+</section></div>
+
+<div class="grp"><h2 class="coll" id="kap5" role="button" tabindex="0" aria-expanded="true"><span data-l="de">5 Vergleich mit dem Original</span><span data-l="en">5 Compared with the original</span></h2>
+<section class="doc"><div data-l="de">
+<p>Diese Fassung baut auf <a href="https://github.com/felixrieseberg/clippy" target="_blank" rel="noopener">Clippy von Felix Rieseberg</a> auf. Welche besser passt, hängt davon ab, was dir wichtig ist.</p>
+<div class="tw"><table><tr><th></th><th>Original</th><th>Diese Fassung</th></tr>
+<tr><td>Antworten</td><td>Sprachmodell auf dem eigenen Computer</td><td>Claude, Gemini oder ChatGPT über das Internet</td></tr>
+<tr><td>Ohne Internet</td><td>ja</td><td>nein</td></tr>
+<tr><td>Kosten</td><td>keine</td><td>der Anbieter rechnet nach Nutzung ab</td></tr>
+<tr><td>Voraussetzung</td><td>Modell herunterladen, schneller Computer</td><td>API-Schlüssel, jeder Computer</td></tr>
+<tr><td>Deine Nachrichten</td><td>bleiben auf dem Computer</td><td>gehen an den gewählten Anbieter</td></tr>
+<tr><td>Chat</td><td>Fenster im Stil von Windows 98</td><td>Sprechblase in drei Designs, Transparenz einstellbar</td></tr>
+<tr><td>Oberfläche</td><td>Englisch</td><td>Deutsch und Englisch</td></tr>
+<tr><td>Zusätzlich</td><td>eigene Modelle laden</td><td>Google-Suche, Spracheingabe (Windows 11), mehr Animationen, Größe von 50 bis 150 %, Symbol neben der Uhr</td></tr>
+<tr><td>Updates</td><td>automatisch</td><td>von Hand neu herunterladen</td></tr></table></div></div>
+<div data-l="en">
+<p>This edition is based on <a href="https://github.com/felixrieseberg/clippy" target="_blank" rel="noopener">Clippy by Felix Rieseberg</a>. Which one suits you better depends on what matters to you.</p>
+<div class="tw"><table><tr><th></th><th>Original</th><th>This edition</th></tr>
+<tr><td>Answers</td><td>language model on your own computer</td><td>Claude, Gemini or ChatGPT over the internet</td></tr>
+<tr><td>Works offline</td><td>yes</td><td>no</td></tr>
+<tr><td>Cost</td><td>none</td><td>billed by the provider per use</td></tr>
+<tr><td>Needs</td><td>model download, fast computer</td><td>API key, any computer</td></tr>
+<tr><td>Your messages</td><td>stay on the computer</td><td>go to the chosen provider</td></tr>
+<tr><td>Chat</td><td>window in the style of Windows 98</td><td>speech bubble in three designs, adjustable transparency</td></tr>
+<tr><td>Interface</td><td>English</td><td>English and German</td></tr>
+<tr><td>Extras</td><td>load your own models</td><td>Google search, voice input (Windows 11), more animations, size from 50 to 150%, icon next to the clock</td></tr>
+<tr><td>Updates</td><td>automatic</td><td>download again by hand</td></tr></table></div></div>
+</section></div>
+
+<div class="grp"><h2 class="coll" id="kap6" role="button" tabindex="0" aria-expanded="true"><span data-l="de">6 Datenschutz</span><span data-l="en">6 Privacy</span></h2>
+<section class="doc"><div data-l="de">
+<ul><li><b>Schlüssel</b> liegen verschlüsselt auf deinem Computer. Fehlt der Schlüsselbund des Systems, merkt sich Clippy sie nur bis zum Beenden.</li>
+<li><b>Nachrichten</b> gehen direkt an den gewählten Anbieter. Es gibt keinen Server dazwischen.</li>
+<li><b>Chats</b> werden nur auf deinem Computer gespeichert.</li>
+<li><b>Google-Suchen</b> öffnen sich in deinem Browser.</li>
+<li><b>Spracheingabe</b> erledigt Windows über den Onlinedienst von Microsoft.</li></ul></div>
+<div data-l="en">
+<ul><li><b>Keys</b> are stored encrypted on your computer. Without a system keychain Clippy only keeps them until it quits.</li>
+<li><b>Messages</b> go directly to the chosen provider. There is no server in between.</li>
+<li><b>Chats</b> are stored on your computer only.</li>
+<li><b>Google searches</b> open in your browser.</li>
+<li><b>Voice input</b> is done by Windows through Microsoft's online service.</li></ul></div>
+</section></div>
+
+<div class="grp"><h2 class="coll" id="kap7" role="button" tabindex="0" aria-expanded="true"><span data-l="de">7 Weitere Projekte</span><span data-l="en">7 More projects</span></h2>
+<section class="tiles"><a class="row" href="https://h0lzh0lz.github.io/esp32-oszi-clock/"><span><span data-l="de">ESP32 Oscilloscope Clock</span><span data-l="en">ESP32 Oscilloscope Clock</span><span class="note"><span data-l="de">Uhr auf dem Oszilloskop</span><span data-l="en">Clock on an oscilloscope</span></span></span><span aria-hidden="true">→</span></a><a class="row" href="https://h0lzh0lz.github.io/esp32-mini-cpu/"><span><span data-l="de">ESP32 Mini CPU</span><span data-l="en">ESP32 Mini CPU</span><span class="note"><span data-l="de">Prozessor bei der Arbeit zusehen</span><span data-l="en">Watch a processor at work</span></span></span><span aria-hidden="true">→</span></a><a class="row" href="https://h0lzh0lz.github.io/esp32-air-traffic-monitor/"><span><span data-l="de">ESP32 Air Traffic Monitor</span><span data-l="en">ESP32 Air Traffic Monitor</span><span class="note"><span data-l="de">Flugzeuge in der Nähe auf dem Display</span><span data-l="en">Aircraft nearby on a display</span></span></span><span aria-hidden="true">→</span></a><a class="row" href="https://h0lzh0lz.github.io/esp32-textdisplay/"><span><span data-l="de">ESP32 Text Display</span><span data-l="en">ESP32 Text Display</span><span class="note"><span data-l="de">Text oder Uhr im 16-Segment-Stil</span><span data-l="en">Text or clock in 16-segment style</span></span></span><span aria-hidden="true">→</span></a>
+</section></div>
+
+<div class="grp"><h2 class="coll" id="kap8" role="button" tabindex="0" aria-expanded="true"><span data-l="de">8 Herkunft und Lizenzen</span><span data-l="en">8 Origin and licences</span></h2>
+<section class="doc"><div data-l="de">
+<h3>8.1 Lizenz</h3><p><b>MIT-Lizenz</b>: Original © 2025 Felix Rieseberg, Änderungen © 2026 Christian Holz.</p>
+<p class="note">Clippy, die Figur und alle zugehörigen Grafiken gehören Microsoft und fallen nicht unter die MIT-Lizenz. Dieses Projekt ist eine Hommage. Es steht in keiner Verbindung zu Microsoft und wird von Microsoft weder unterstützt noch gebilligt.</p>
+<h3>8.2 Dank</h3><ul><li><a href="https://github.com/felixrieseberg/clippy" target="_blank" rel="noopener">Felix Rieseberg</a> für die App</li><li><a href="https://www.kevanatteberry.com/" target="_blank" rel="noopener">Kevan Atteberry</a>, der die Figur gezeichnet hat</li><li><a href="https://github.com/jdan/98.css" target="_blank" rel="noopener">Jordan Scales</a> für das Windows-98-Design</li></ul>
+<h3>8.3 Verwendete Komponenten</h3><div class="tw"><table><tr><th>Komponente</th><th>Verwendung</th><th>Lizenz</th></tr><tr><td>Electron</td><td>Grundlage der App</td><td>MIT</td></tr><tr><td>React</td><td>Oberfläche</td><td>MIT</td></tr><tr><td>98.css</td><td>Grundstil</td><td>MIT</td></tr><tr><td>Raleway</td><td>Schrift dieser Seite, in der App wählbar</td><td>SIL Open Font License 1.1</td></tr></table></div></div>
+<div data-l="en">
+<h3>8.1 Licence</h3><p><b>MIT licence</b>: original © 2025 Felix Rieseberg, modifications © 2026 Christian Holz.</p>
+<p class="note">Clippy, the character and all related artwork belong to Microsoft and are not covered by the MIT licence. This project is an homage. It is not affiliated with, approved or supported by Microsoft.</p>
+<h3>8.2 Thanks</h3><ul><li><a href="https://github.com/felixrieseberg/clippy" target="_blank" rel="noopener">Felix Rieseberg</a> for the app</li><li><a href="https://www.kevanatteberry.com/" target="_blank" rel="noopener">Kevan Atteberry</a>, who drew the character</li><li><a href="https://github.com/jdan/98.css" target="_blank" rel="noopener">Jordan Scales</a> for the Windows 98 design</li></ul>
+<h3>8.3 Components used</h3><div class="tw"><table><tr><th>Component</th><th>Used for</th><th>Licence</th></tr><tr><td>Electron</td><td>foundation of the app</td><td>MIT</td></tr><tr><td>React</td><td>interface</td><td>MIT</td></tr><tr><td>98.css</td><td>base style</td><td>MIT</td></tr><tr><td>Raleway</td><td>font of this page, selectable in the app</td><td>SIL Open Font License 1.1</td></tr></table></div></div>
+</section></div>
+</main>
+<footer class="copy"><span data-l="de">Änderungen © 2026 Christian Holz · Original © 2025 Felix Rieseberg</span><span data-l="en">Modifications © 2026 Christian Holz · Original © 2025 Felix Rieseberg</span></footer>
+<script>
+const $=id=>document.getElementById(id),root=document.documentElement;
+// Seitenmenü: auf dem Handy eine Schublade (.open), auf breiten Bildschirmen fest links –
+// dort klappt ☰ es ein und aus (html.navoff, gemerkt in localStorage)
+const wideNav=matchMedia('(min-width:1100px)');
+function syncNav(){const w=wideNav.matches,on=w?!root.classList.contains('navoff'):$('nav').classList.contains('open');
+ $('menuBtn').setAttribute('aria-expanded',on);$('nav').setAttribute('aria-hidden',!on);$('menuBtn').textContent=!w&&on?'✕':'☰'}
+function menu(o){$('nav').classList.toggle('open',o);$('shade').classList.toggle('open',o);syncNav()}
+wideNav.addEventListener('change',syncNav);syncNav();
+$('menuBtn').onclick=()=>{if(wideNav.matches){const off=root.classList.toggle('navoff');try{localStorage.setItem(KEY+'navoff',off?'1':'0')}catch(x){}syncNav()}
+ else menu(!$('nav').classList.contains('open'))};
+$('shade').onclick=()=>menu(false);$('navClose').onclick=()=>{menu(false);$('menuBtn').focus()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
+// Abschnitte auf-/zuklappen (Überschrift antippen); Sprünge klappen das Ziel auf
+const grps=()=>[...document.querySelectorAll('.grp')].filter(g=>g.firstElementChild.classList.contains('coll'));
+function openSec(g,o){g.classList.toggle('closed',!o);g.firstElementChild.setAttribute('aria-expanded',String(o));allLabel()}
+function allLabel(){const b=$('allBtn'),open=grps().every(g=>!g.classList.contains('closed'));b.dataset.open=open?'1':'';
+ b.innerHTML=(open?'<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 12.5 8 8l4.5 4.5M3.5 7.5 8 3l4.5 4.5"/></svg><span class="tx"><span data-l="de">Alle einklappen</span><span data-l="en">Collapse all</span></span>'
+  :'<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5 8 8l4.5-4.5M3.5 8.5 8 13l4.5-4.5"/></svg><span class="tx"><span data-l="de">Alle aufklappen</span><span data-l="en">Expand all</span></span>');
+ b.title=root.lang==='en'?(open?'Collapse all':'Expand all'):(open?'Alle einklappen':'Alle aufklappen')}
+$('allBtn').onclick=e=>{e.stopPropagation();const o=!$('allBtn').dataset.open;grps().forEach(g=>openSec(g,o));spy()};
+document.querySelectorAll('h2.coll').forEach(h=>{h.onclick=()=>{openSec(h.parentNode,h.parentNode.classList.contains('closed'));spy()};
+ h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();h.onclick()}}});
+document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{const t=document.querySelector(a.getAttribute('href'));
+ if(t&&t.classList.contains('coll'))openSec(t.parentNode,true)}));
+{const t=location.hash&&document.querySelector(location.hash);if(t&&t.classList.contains('coll'))openSec(t.parentNode,true)}
+allLabel();
+// Menü: aktuellen Abschnitt markieren, Fortschrittsbalken oben
+const navA=[...document.querySelectorAll('#nav a[href^="#"]')],navT=navA.map(a=>document.querySelector(a.getAttribute('href')));
+let jumped=-1,jumpAt=0;
+navA.forEach((a,i)=>a.addEventListener('click',()=>{menu(false);jumped=i;jumpAt=Date.now();setTimeout(spy,50)}));
+function spy(){const lim=document.querySelector('h1').getBoundingClientRect().bottom+100;let k=0;navT.forEach((t,i)=>{if(t&&t.getBoundingClientRect().top<=lim)k=i});
+ const se=document.scrollingElement;if(se.scrollTop+se.clientHeight>=se.scrollHeight-2)k=navT.length-1;
+ if(jumped>=0&&Date.now()-jumpAt<800)k=jumped;
+ navA.forEach((a,i)=>a.classList.toggle('cur',i===k));
+ const max=se.scrollHeight-se.clientHeight;$('prog').style.transform='scaleX('+(max>0?Math.min(1,se.scrollTop/max):0)+')'}
+addEventListener('scroll',spy,{passive:true});addEventListener('resize',spy);spy();
+document.addEventListener('click',()=>setTimeout(spy,350));
+// Sprache und Darstellung (im Browser gemerkt)
+const THEME={de:['Automatisch','Hell','Dunkel'],en:['Automatic','Light','Dark']};
+function themeLabels(){[...$('sTheme').options].forEach((o,i)=>o.textContent=THEME[root.lang==='en'?'en':'de'][i])}
+$('sLang').value=root.lang;themeLabels();
+$('sLang').onchange=e=>{root.lang=e.target.value;themeLabels();allLabel();try{localStorage.setItem(KEY+'lang',root.lang)}catch(x){}};
+$('sTheme').value=root.dataset.theme||'auto';   // ohne gespeicherte Wahl: dunkel (siehe Kopf)
+$('sTheme').onchange=e=>{const m=e.target.value;if(m==='auto'){delete root.dataset.theme;root.style.colorScheme=''}else{root.dataset.theme=m;root.style.colorScheme=m}
+ try{localStorage.setItem(KEY+'theme',m)}catch(x){}};
+// Clippy zum Anklicken
+const ANIM={Default:0,Wave:0,GetArtsy:0,Congratulate:0,Searching:0,Thinking:0,IdleHeadScratch:0,GetAttention:0,GestureUp:0,Writing:0};
+const names=Object.keys(ANIM).slice(1),still=matchMedia('(prefers-reduced-motion: reduce)').matches;let next=0,design='yellow',timer;
+const bubble=()=>document.querySelectorAll('.bubble').forEach(i=>i.src='img/chat-'+design+'-'+i.dataset.l+'.png');
+function play(n){clearTimeout(timer);$('fig').src='anim/'+n+'.png?'+Date.now();timer=setTimeout(()=>$('fig').src='anim/Default.png',7000)}
+$('pet').onclick=()=>{play(names[next++%names.length])};
+document.querySelectorAll('[data-design]').forEach(b=>b.onclick=()=>{design=b.dataset.design;bubble();
+ document.querySelectorAll('[data-design]').forEach(o=>o.setAttribute('aria-pressed',String(o===b)))});
+if(!still)setTimeout(()=>play('Wave'),900);
+// Passenden Download hervorheben
+{const u=navigator.userAgent,os=/Windows/.test(u)?'win':/Mac/.test(u)&&!/iPhone|iPad/.test(u)?'mac':/Linux/.test(u)&&!/Android/.test(u)?'deb':'';if(os)document.querySelector('[data-os="'+os+'"]').classList.add('main')}
+</script>
+</body>
+</html>

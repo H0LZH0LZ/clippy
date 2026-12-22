@@ -1,56 +1,108 @@
 # Clippy
 
-[Clippy](https://felixrieseberg.github.io/clippy/) let's you run a variety of large language models (LLMs) locally on your computer while sticking with a user interface of the 1990s. Through Llama.cpp, it supports models in the popular GGUF format, which is to say most publicly available models. It comes with one-click installation support for Google's Gemma3, Meta's Llama 3.2, Microsoft's Phi-4, and Qwen's Qwen3.
+🇩🇪 **Deutsch** · 🇬🇧 [English](README.en.md)
 
-It's a love letter and homage to the late, great Clippy, the assistant from Microsoft Office 1997. The character was designed by illustrator Kevan Atteberry, who created more than 15 potential characters for Microsoft's Office Assistants. This app is not affiliated, approved, or supported by Microsoft. Consider it software art. If you don't like it, consider it software satire.
+Die Büroklammer aus Microsoft Office 97 sitzt wieder auf dem Bildschirm und beantwortet Fragen, diesmal mit
+**Claude**, **Gemini** oder **ChatGPT**. Für Windows, Mac und Linux.
 
-It is also meant to be a reference implementation of [@electron/llm](https://github.com/electron/llm), hoping to help other developers of Electron apps make use of local language models.
+<p align="center"><img src="web/img/chat-yellow-de.png" alt="Clippys Sprechblase mit einer Beispielfrage und Antwort" width="380"></p>
 
-## Features
+> Diese Fassung baut auf [Clippy von Felix Rieseberg](https://github.com/felixrieseberg/clippy) auf. Was anders ist,
+> steht unter [Vergleich mit dem Original](#vergleich-mit-dem-original).
 
-- Simple, familiar, and classic chat interface. Send messages to your models, get a response.
-- Batteries included: No complicated setup. Just open the app and chat away. Thanks to llama.cpp and `node-llama-cpp`, the app will automatically discover the most efficient way to run your models (Metal, CUDA, Vulkan, etc).
-- Custom models, prompts, and parameters: Load your own downloaded models and play with the settings.
-- Offline, local, free: Everything runs on your computers. The only network request Clippy makes is to check for updates (which you can disable).
+### Links & Dokumente
+- **[Projektseite](https://h0lzh0lz.github.io/clippy/?lang=de)** – Überblick, Anleitung und ein Clippy zum Anklicken
+- **[Herunterladen](#herunterladen)** – immer die neueste Fassung, ohne Anmeldung
+- **[Original](https://github.com/felixrieseberg/clippy)** – mit Sprachmodellen, die auf dem eigenen Computer laufen
 
-## About this fork
+## Herunterladen
+| System | Datei |
+|---|---|
+| Windows 10 und 11 | [Clippy-Windows-Setup.exe](https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-Windows-Setup.exe) |
+| Mac mit Apple-Chip (M1 und neuer) | [Clippy-macOS-Apple-Silicon.zip](https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-macOS-Apple-Silicon.zip) |
+| Mac mit Intel-Chip | [Clippy-macOS-Intel.zip](https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-macOS-Intel.zip) |
+| Ubuntu, Debian, Mint | [Clippy-Linux-x64.deb](https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-Linux-x64.deb) |
+| Fedora, openSUSE | [Clippy-Linux-x64.rpm](https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-Linux-x64.rpm) |
 
-This fork replaces the local models with hosted ones. Clippy answers through **Claude** (Anthropic API), **Gemini** (Google API) or **ChatGPT** (OpenAI API), so there is nothing to download and no GPU needed, but your messages leave your computer and usage is billed by the provider.
+Clippy ist nicht kostenpflichtig signiert, deshalb warnen Windows und macOS beim ersten Start:
 
-- **First start**: the chat window shows a short setup guide with links to the pages where you create an API key, and a field to paste it into. One provider is enough.
-- **Settings > Models**: choose who answers. _Manual_ always uses the selected one. _Automatic_ (needs at least two keys) picks per message with a simple local rule that costs nothing: short questions go to Gemini, long or demanding ones (explanations, writing) go to Claude, programming goes to a stronger Claude model, and another one steps in if the first one fails. The settings call this stage "Claude Code"; it uses the Claude API with your key, not the Claude Code program, and has no access to your files. Its default, `claude-opus-5-6`, costs about 40 times as much per token as `claude-haiku-5-5` and can be changed, or the stage can be switched off. ChatGPT steps in for a missing or failing provider. Start a message with `/claude`, `/gemini`, `/chatgpt` or `/code` to pick by hand. Each answer shows who wrote it. The model lists are loaded from the providers each time, so new models appear without an app update; your chosen model stays until you change it. Keys can be replaced or removed here. Each model is on _Automatic_ by default: Clippy uses the recommended one (`claude-haiku-5-5`, `gemini-3.5-flash-lite`, `gpt-6-luna`, and `claude-opus-5-6` for programming) and moves on to the next if the account does not offer it.
-- **Keys** are encrypted with the operating system's keychain (Electron `safeStorage`), stay in the main process and are never exposed to the window code.
-- **Autostart and position**: the app adds itself to the programs started at sign-in (switch off in Settings > Appearance). The character starts in the bottom right corner of the primary screen and returns there when the screen resolution changes. You can drag it anywhere in between, or lock it to the corner in Settings > Appearance.
-- **No taskbar button**: Clippy only shows on the desktop. Start it again to bring it to the front and open the chat. A click on its icon next to the clock does the same, a right-click opens the menu, also to quit. Windows may hide the icon behind the small arrow; it can be dragged from there to the taskbar.
-- **Speech bubble**: the chat is shown in a speech bubble above the character instead of a retro window. It is only as tall as its content and its color can be changed in Settings > Appearance: pale yellow, white, or dark gray. The white one looks like the light theme of the Claude app. The dark one looks like the Rainmeter skin "illustro" and at the same transparency setting. The transparency (0% is solid) is remembered per color; by default yellow and white are solid and the dark one has 30%. Checkboxes, radio buttons, sliders and scrollbars use a modern flat style.
-- **Web search**: the models know nothing about today, so for questions about something current (weather, news, prices) Clippy opens a Google search in your browser. That is free and needs no key. Ask for it with "google ..." or "search the web for ...", or start a message with `/google`. It can be switched off in Settings > Models.
-- **New chat**: the button at the top left of the speech bubble starts a new chat (also Ctrl+N or File > New Chat). The old one stays in the chat history.
-- **Voice input** (Windows 11): the microphone in the message field starts Windows voice typing (the same as Win+H), which types what you say into the message field. Speech recognition is done by Windows through Microsoft's online service, in the language of the active keyboard layout. Another click on the microphone ends it, and if nothing is said for 20 seconds, Clippy closes the panel as well.
-- **Animations**: Clippy uses nearly all of its original animations. It greets you, points at the bubble, works while it waits for an answer, reacts to errors, deleted chats and settings, looks towards the mouse, falls asleep after a while and waves goodbye. The animation of an answer is picked by the model. How often it moves by itself and how big it is can be set in Settings > Appearance.
-- **Fonts**: the Windows system font is the default; Tahoma, Trebuchet MS, the pixelated MS Sans Serif and Raleway (bundled, SIL Open Font License) can be chosen in Settings > Appearance.
-- **Language**: the interface is available in English and German. It follows the system language on first start and can be switched in Settings > Appearance or in the app menu. Clippy always answers in the language of the interface, whatever language you write in.
-- **Updates**: the automatic updater is switched off, because it would replace this build with the original app.
+- **Windows:** auf **Weitere Informationen** und dann auf **Trotzdem ausführen** klicken.
+- **Mac:** Clippy in „Programme“ ziehen, einmal öffnen und die Warnung schließen. Dann in den Systemeinstellungen unter
+  **Datenschutz & Sicherheit** ganz unten auf **Dennoch öffnen** klicken.
+- **Linux:** `sudo apt install ./Clippy-Linux-x64.deb` oder `sudo dnf install ./Clippy-Linux-x64.rpm`
 
-### Windows installer
+Die Fassungen für Mac und Linux werden bei jedem Build automatisch gestartet und bedient, aber nicht von Hand auf
+echten Geräten geprüft.
 
-The workflow in `.github/workflows/build.yml` builds an unsigned `Clippy-<version>-setup-x64.exe` on GitHub Actions. The latest one can be downloaded without signing in: [Clippy-Windows-Setup.exe](https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-Windows-Setup.exe). Because the file is not code-signed, Windows SmartScreen shows a warning on first launch.
+## Einrichten
+Clippy braucht einen API-Schlüssel von mindestens einem Anbieter und zeigt beim ersten Start, wie man ihn bekommt:
+[Claude](https://platform.claude.com/settings/keys), [Gemini](https://aistudio.google.com/apikey) oder
+[ChatGPT](https://platform.openai.com/settings/organization/api-keys). Die Nutzung rechnet der Anbieter ab, getrennt
+von Abos wie Claude Pro oder ChatGPT Plus.
 
-The feature list below describes the original app and is kept for reference.
+## Bedienung
+| Aktion | So geht es |
+|---|---|
+| Chat öffnen und schließen | auf Clippys Kopf klicken |
+| Clippy nach vorne holen | Klick auf das Symbol neben der Uhr (Mac: Menüleiste) |
+| Menü, Größe, Beenden | Rechtsklick auf das Symbol |
+| Neuer Chat | **+ Neuer Chat** oben links, der alte bleibt im Verlauf |
+| Anbieter von Hand wählen | Nachricht mit `/claude`, `/gemini`, `/chatgpt` oder `/code` beginnen |
+| Bei Google suchen | „google …“ oder `/google`; Fragen nach Wetter, Nachrichten oder Preisen öffnen die Suche von selbst |
+| Sprechen statt tippen | Mikrofon im Eingabefeld (nur Windows 11), noch ein Klick beendet es |
 
-## Non-Features
+**Automatische Modellauswahl:** Mit mindestens zwei Schlüsseln wählt Clippy je Nachricht selbst. Kurze Fragen gehen an
+Gemini, schwierige an Claude, Programmierfragen an ein stärkeres Claude-Modell („Claude Code“ in den Einstellungen; das
+ist nur ein Name für diese Stufe, das Programm Claude Code wird nicht benutzt). Fällt ein Anbieter aus, springt ein
+anderer ein. Welches Modell je Anbieter antwortet, wählt Clippy ebenfalls selbst, oder du legst es unter
+**Einstellungen > Modelle** fest.
 
-Countless little chat apps for local LLMs exist out there. Many of them are likely better - and that's okay. This project isn't trying to be your best chat bot. I'd like you to enjoy a weird mix of nostalgia for 1990s technology paired with one the most magical technologies we can run on our computers in 2025.
+| Gelb | Weiß | Dunkel |
+|---|---|---|
+| <img src="web/img/chat-yellow-de.png" alt="Gelbe Sprechblase" width="260"> | <img src="web/img/chat-white-de.png" alt="Weiße Sprechblase" width="260"> | <img src="web/img/chat-darkgray-de.png" alt="Dunkle Sprechblase" width="260"> |
 
-## Downloading More Models
+## Vergleich mit dem Original
+| | Original | Diese Fassung |
+|---|---|---|
+| Antworten | Sprachmodell auf dem eigenen Computer | Claude, Gemini oder ChatGPT über das Internet |
+| Ohne Internet | ja | nein |
+| Kosten | keine | der Anbieter rechnet nach Nutzung ab |
+| Voraussetzung | Modell herunterladen, schneller Computer | API-Schlüssel, jeder Computer |
+| Deine Nachrichten | bleiben auf dem Computer | gehen an den gewählten Anbieter |
+| Chat | Fenster im Stil von Windows 98 | Sprechblase in drei Designs, Transparenz einstellbar |
+| Oberfläche | Englisch | Deutsch und Englisch |
+| Zusätzlich | eigene Modelle laden | Google-Suche, Spracheingabe (Windows 11), mehr Animationen, Größe von 50 bis 150 %, Symbol neben der Uhr |
+| Updates | automatisch | von Hand neu herunterladen |
 
-Clippy supports (thanks to Llama.cpp) most GGUF models. You can find GGUF models in plenty of online sources - I tend to go with models quantized by [TheBloke](https://huggingface.co/thebloke) or [Unsloth](https://huggingface.co/unsloth).
+## Datenschutz
+- **Schlüssel** liegen verschlüsselt auf dem Computer (Electron `safeStorage`). Fehlt der Schlüsselbund des Systems,
+  merkt sich Clippy sie nur bis zum Beenden.
+- **Nachrichten** gehen direkt an den gewählten Anbieter, **Chats** werden nur auf dem Computer gespeichert.
+- **Google-Suchen** öffnen sich im Browser. Die **Spracheingabe** erledigt Windows über den Onlinedienst von Microsoft.
 
-## Acknowledgements
+## Selbst bauen
+Mit [Node.js](https://nodejs.org/) 22:
+```
+npm ci
+npm start           # starten
+npm run make        # Installationsdatei für das eigene System
+```
+| Ordner | Zweck |
+|---|---|
+| `src/main/` | Hauptprozess: Fenster, Menü, Symbol, Anbieter, Schlüssel |
+| `src/renderer/` | Figur, Sprechblase und Einstellungen |
+| `src/router.ts`, `src/models.ts`, `src/web-search.ts` | wer antwortet, empfohlene Modelle, was bei Google gesucht wird |
+| `web/`, `tools/build-site.sh` | Projektseite |
+| `tools/smoke-test.mjs` | startet und bedient die fertige App automatisch |
+| `.github/workflows/` | baut bei jedem Push alle Fassungen und die Projektseite |
 
-Thanks to:
+## Herkunft und Lizenzen
+**MIT-Lizenz** ([LICENSE.md](LICENSE.md)): Original © 2025 Felix Rieseberg, Änderungen © 2026 Christian Holz.
 
-- I am so grateful to Microsoft - not only for everything they've done for Electron, but also for giving us one of the most iconic characters and designs of computing history.
-- [Kevan Atteberry](https://www.kevanatteberry.com/) for Clippy
-- [Jordan Scales (@jdan)](https://github.com/jdan) for the Windows 98 design
-- [Pooya Parsa (@pi0)](https://github.com/pi0) for being the (as far as I know) person to extract the length of each frame from the Clippy spritesheet.
-- [node-llama-cpp](https://github.com/withcatai/node-llama-cpp) for squeezing llama.cpp into Node.js
+Clippy, die Figur und alle zugehörigen Grafiken gehören Microsoft und fallen nicht unter die MIT-Lizenz. Dieses Projekt
+ist eine Hommage. Es steht in keiner Verbindung zu Microsoft und wird von Microsoft weder unterstützt noch gebilligt.
+
+Dank an [Felix Rieseberg](https://github.com/felixrieseberg/clippy) für die App,
+[Kevan Atteberry](https://www.kevanatteberry.com/), der die Figur gezeichnet hat,
+[Jordan Scales](https://github.com/jdan) für das Windows-98-Design ([98.css](https://github.com/jdan/98.css)) und
+[Pooya Parsa](https://github.com/pi0) für die Zeiten der Animationen. Schrift Raleway: SIL Open Font License 1.1.

@@ -374,6 +374,7 @@ export function Bubble() {
                 </button>
               ))}
               <button
+                className="close-button"
                 aria-label={t("bubble.close")}
                 title={t("bubble.close")}
                 onClick={() => setIsChatWindowOpen(false)}

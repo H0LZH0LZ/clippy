@@ -1,0 +1,106 @@
+# Clippy
+
+🇩🇪 [Deutsch](README.md) · 🇬🇧 **English**
+
+The paperclip from Microsoft Office 97 sits on your screen again and answers questions, this time with **Claude**,
+**Gemini** or **ChatGPT**. For Windows, macOS and Linux.
+
+<p align="center"><img src="web/img/chat-yellow-en.png" alt="Clippy's speech bubble with an example question and answer" width="380"></p>
+
+> This edition is based on [Clippy by Felix Rieseberg](https://github.com/felixrieseberg/clippy). See
+> [Compared with the original](#compared-with-the-original) for the differences.
+
+### Links & documents
+- **[Project page](https://h0lzh0lz.github.io/clippy/?lang=en)** – overview, guide and a Clippy to click
+- **[Download](#download)** – always the newest build, no account needed
+- **[Original](https://github.com/felixrieseberg/clippy)** – with language models that run on your own computer
+
+## Download
+| System | File |
+|---|---|
+| Windows 10 and 11 | [Clippy-Windows-Setup.exe](https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-Windows-Setup.exe) |
+| Mac with Apple silicon (M1 and later) | [Clippy-macOS-Apple-Silicon.zip](https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-macOS-Apple-Silicon.zip) |
+| Mac with Intel chip | [Clippy-macOS-Intel.zip](https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-macOS-Intel.zip) |
+| Ubuntu, Debian, Mint | [Clippy-Linux-x64.deb](https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-Linux-x64.deb) |
+| Fedora, openSUSE | [Clippy-Linux-x64.rpm](https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-Linux-x64.rpm) |
+
+Clippy has no paid signature, so Windows and macOS show a warning on first launch:
+
+- **Windows:** click **More info** and then **Run anyway**.
+- **Mac:** drag Clippy to Applications, open it once and close the warning. Then go to System Settings > **Privacy &
+  Security** and click **Open Anyway** at the bottom.
+- **Linux:** `sudo apt install ./Clippy-Linux-x64.deb` or `sudo dnf install ./Clippy-Linux-x64.rpm`
+
+The builds for macOS and Linux are started and operated automatically each time, but not tested by hand on real devices.
+
+## Setting up
+Clippy needs an API key from at least one provider and shows how to get it on first launch:
+[Claude](https://platform.claude.com/settings/keys), [Gemini](https://aistudio.google.com/apikey) or
+[ChatGPT](https://platform.openai.com/settings/organization/api-keys). The provider bills the usage, separately from
+subscriptions such as Claude Pro or ChatGPT Plus.
+
+## Using it
+| Action | How |
+|---|---|
+| Open and close the chat | click Clippy's head |
+| Bring Clippy to the front | click the icon next to the clock (Mac: menu bar) |
+| Menu, size, quit | right-click the icon |
+| New chat | **+ New Chat** at the top left, the old one stays in the history |
+| Pick the provider by hand | start the message with `/claude`, `/gemini`, `/chatgpt` or `/code` |
+| Search Google | "google …" or `/google`; questions about the weather, news or prices open the search by themselves |
+| Speak instead of typing | microphone in the message field (Windows 11 only), another click ends it |
+
+**Automatic model choice:** with at least two keys Clippy picks for each message. Short questions go to Gemini,
+demanding ones to Claude, programming questions to a stronger Claude model ("Claude Code" in the settings; that is only
+the name of this stage, the program Claude Code is not used). If one provider fails, another steps in. Clippy also picks
+the model of each provider, or you set it in **Settings > Models**.
+
+| Yellow | White | Dark |
+|---|---|---|
+| <img src="web/img/chat-yellow-en.png" alt="Yellow speech bubble" width="260"> | <img src="web/img/chat-white-en.png" alt="White speech bubble" width="260"> | <img src="web/img/chat-darkgray-en.png" alt="Dark speech bubble" width="260"> |
+
+## Compared with the original
+| | Original | This edition |
+|---|---|---|
+| Answers | language model on your own computer | Claude, Gemini or ChatGPT over the internet |
+| Works offline | yes | no |
+| Cost | none | billed by the provider per use |
+| Needs | model download, fast computer | API key, any computer |
+| Your messages | stay on the computer | go to the chosen provider |
+| Chat | window in the style of Windows 98 | speech bubble in three designs, adjustable transparency |
+| Interface | English | English and German |
+| Extras | load your own models | Google search, voice input (Windows 11), more animations, size from 50 to 150%, icon next to the clock |
+| Updates | automatic | download again by hand |
+
+## Privacy
+- **Keys** are stored encrypted on the computer (Electron `safeStorage`). Without a system keychain Clippy only keeps
+  them until it quits.
+- **Messages** go directly to the chosen provider, **chats** are stored on the computer only.
+- **Google searches** open in the browser. **Voice input** is done by Windows through Microsoft's online service.
+
+## Building it yourself
+With [Node.js](https://nodejs.org/) 22:
+```
+npm ci
+npm start           # run it
+npm run make        # installer for your own system
+```
+| Folder | Purpose |
+|---|---|
+| `src/main/` | main process: windows, menu, icon, providers, keys |
+| `src/renderer/` | character, speech bubble and settings |
+| `src/router.ts`, `src/models.ts`, `src/web-search.ts` | who answers, recommended models, what is searched on Google |
+| `web/`, `tools/build-site.sh` | project page |
+| `tools/smoke-test.mjs` | starts and operates the finished app automatically |
+| `.github/workflows/` | builds all editions and the project page on every push |
+
+## Origin and licences
+**MIT licence** ([LICENSE.md](LICENSE.md)): original © 2025 Felix Rieseberg, modifications © 2026 Christian Holz.
+
+Clippy, the character and all related artwork belong to Microsoft and are not covered by the MIT licence. This project
+is an homage. It is not affiliated with, approved or supported by Microsoft.
+
+Thanks to [Felix Rieseberg](https://github.com/felixrieseberg/clippy) for the app,
+[Kevan Atteberry](https://www.kevanatteberry.com/), who drew the character,
+[Jordan Scales](https://github.com/jdan) for the Windows 98 design ([98.css](https://github.com/jdan/98.css)) and
+[Pooya Parsa](https://github.com/pi0) for the timing of the animations. Raleway font: SIL Open Font License 1.1.

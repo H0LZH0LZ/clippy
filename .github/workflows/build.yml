@@ -13,6 +13,12 @@ on:
   push:
     branches:
       - main
+    # Texts and the project page do not change the app
+    paths-ignore:
+      - "web/**"
+      - "**.md"
+      - .github/workflows/pages.yml
+      - tools/build-site.sh
     tags:
       - v*
   workflow_dispatch:
@@ -123,7 +129,8 @@ jobs:
 
   linux:
     name: Linux x64
-    runs-on: ubuntu-latest
+    # Newer ones come with rpm 4.20, which the packager cannot work with
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

@@ -1,0 +1,41 @@
+name: Project page
+
+# Publishes web/ at https://h0lzh0lz.github.io/clippy/. Needs Settings > Pages >
+# Source "GitHub Actions" once.
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "web/**"
+      - package.json
+      - tools/build-site.sh
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  pages:
+    name: Project page
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash tools/build-site.sh site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4

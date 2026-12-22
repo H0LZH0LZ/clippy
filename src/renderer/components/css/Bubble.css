@@ -1308,3 +1308,31 @@
   text-align: right;
   white-space: nowrap;
 }
+
+/* "Close" is only the sign, without a box around it in any state */
+.speech-bubble .speech-bubble-header button.close-button,
+.speech-bubble .speech-bubble-header button.close-button:hover:not(:disabled),
+.speech-bubble .speech-bubble-header button.close-button:active:not(:disabled),
+.speech-bubble .speech-bubble-header button.close-button:focus-visible {
+  background: transparent;
+  border-color: transparent;
+  outline: none;
+}
+
+.speech-bubble .speech-bubble-header button.close-button:hover,
+.speech-bubble .speech-bubble-header button.close-button:focus-visible {
+  color: var(--bubble-ink);
+}
+
+.speech-bubble .speech-bubble-header button.close-button:focus-visible {
+  font-weight: bold;
+}
+
+/* "Send" has no filling in the dark bubble */
+.is-glass .speech-bubble .chat-input-row button.primary {
+  background: transparent;
+}
+
+.is-glass .speech-bubble .chat-input-row button.primary:hover:not(:disabled) {
+  background: var(--bubble-soft);
+}
