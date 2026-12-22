@@ -60,7 +60,7 @@ export function getBubbleFill(color: BubbleColor, transparency: number) {
 
 // Width of the outline per color, in pixels
 const BUBBLE_BORDER: Record<BubbleColor, number> = {
-  yellow: 1.5,
+  yellow: 1,
   white: 1,
   darkgray: 1,
 };

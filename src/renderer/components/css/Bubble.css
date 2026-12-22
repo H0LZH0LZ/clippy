@@ -1221,3 +1221,27 @@
 .is-glass .speech-bubble .speech-bubble-header {
   padding-top: 0;
 }
+
+/* ---- Every line is 1px wide ---- */
+
+/* A focused field gets a darker line instead of a wide ring. The dark and the
+   white bubble have their own color for it above. */
+.speech-bubble input[type="text"]:focus,
+.speech-bubble input[type="password"]:focus,
+.speech-bubble textarea:focus,
+.speech-bubble select:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.is-yellow .speech-bubble input[type="text"]:focus,
+.is-yellow .speech-bubble input[type="password"]:focus,
+.is-yellow .speech-bubble textarea:focus {
+  border-color: var(--bubble-ink);
+}
+
+/* Only when moving with the keyboard, where the ring shows the position */
+.speech-bubble select:focus-visible,
+.speech-bubble button:focus-visible {
+  outline: 1px solid var(--bubble-ink);
+  outline-offset: 1px;
+}
