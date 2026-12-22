@@ -164,6 +164,12 @@ export function applyClippyZoom() {
 
 // Gap between the character and the edges of the usable screen area
 const DOCK_MARGIN = 16;
+// The speech bubble reaches further to the right than the character. When
+// docked, its outline ends 5 pixels from the edge of the screen: 1 here and 4
+// inside of its window.
+const BUBBLE_OVERHANG = DOCK_MARGIN - 1;
+// Distance of the head from the right edge of the character
+const HEAD_RIGHT = 62;
 
 /**
  * Where the main window sits when docked: the bottom right corner of the
@@ -210,10 +216,7 @@ function repositionChatWindow() {
     return;
   }
 
-  chatWindow.setBounds({
-    ...getPopoverWindowPosition(window, chatWindowSize),
-    ...chatWindowSize,
-  });
+  placeChatWindow(window, chatWindow);
 }
 
 /**
@@ -434,14 +437,12 @@ export function getPopoverWindowPosition(
   const zoom = getClippyZoom();
   // How far the bubble's tail overlaps the top of the character window
   const overlap = Math.round(8 * zoom);
-  // The head is this far from the right edge, more when it is bigger
-  const headShift = Math.round(62 * (zoom - 1));
 
   const { workArea } = screen.getDisplayMatching(parentBounds);
 
   // The bubble sits above the character with the right edges aligned, so
   // that its tail points down at the character.
-  let x = parentBounds.x + parentBounds.width - width - headShift;
+  let x = parentBounds.x + parentBounds.width - width + BUBBLE_OVERHANG;
   let y = parentBounds.y - height + overlap;
 
   // Keep the bubble on the screen the character is on
@@ -451,6 +452,35 @@ export function getPopoverWindowPosition(
   y = Math.max(y, workArea.y);
 
   return { x, y };
+}
+
+/**
+ * Where the tail of the speech bubble has to end to point at the head,
+ * measured from the right edge of its window.
+ */
+export function getBubbleTail(): number {
+  const window = getMainWindow();
+
+  if (!window || window.isDestroyed()) {
+    return HEAD_RIGHT + BUBBLE_OVERHANG;
+  }
+
+  const bounds = window.getBounds();
+  const head = bounds.x + bounds.width - HEAD_RIGHT * getClippyZoom();
+  const { x } = getPopoverWindowPosition(window, chatWindowSize);
+
+  return Math.round(x + chatWindowSize.width - head);
+}
+
+/**
+ * Put the speech bubble in its size next to the character
+ */
+function placeChatWindow(window: BrowserWindow, chatWindow: BrowserWindow) {
+  chatWindow.setBounds({
+    ...getPopoverWindowPosition(window, chatWindowSize),
+    ...chatWindowSize,
+  });
+  window.webContents.send(IpcMessages.BUBBLE_TAIL, getBubbleTail());
 }
 
 /**
@@ -565,10 +595,7 @@ export function showChatWindow(): BrowserWindow | undefined {
     return undefined;
   }
 
-  chatWindow.setBounds({
-    ...getPopoverWindowPosition(mainWindow, chatWindowSize),
-    ...chatWindowSize,
-  });
+  placeChatWindow(mainWindow, chatWindow);
   chatWindow.show();
   chatWindow.focus();
 
@@ -604,10 +631,7 @@ export function resizeChatWindow(requestedHeight: number) {
   }
 
   chatWindowSize = { ...chatWindowSize, height };
-  chatWindow.setBounds({
-    ...getPopoverWindowPosition(mainWindow, chatWindowSize),
-    ...chatWindowSize,
-  });
+  placeChatWindow(mainWindow, chatWindow);
 }
 
 /**

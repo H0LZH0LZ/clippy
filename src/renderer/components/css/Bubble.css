@@ -913,6 +913,44 @@
   background: var(--bubble-soft);
 }
 
+/* Headings, navigation and tabs are in capital letters like the titles of the
+   skin. These are wider, so they are set a little smaller. */
+.is-glass .speech-bubble-header,
+.is-glass .speech-bubble menu[role="tablist"],
+.is-glass .speech-bubble h1,
+.is-glass .speech-bubble h2,
+.is-glass .speech-bubble h3,
+.is-glass .speech-bubble table > thead > tr > * {
+  text-transform: uppercase;
+}
+
+.is-glass .speech-bubble-header {
+  font-size: min(0.88em, 13px);
+}
+
+.is-glass .speech-bubble .speech-bubble-header button {
+  padding-right: 6px;
+  padding-left: 6px;
+  /* Buttons do not inherit it */
+  text-transform: uppercase;
+}
+
+/* A thin line like the accents of the skin instead of a wide ring */
+.is-glass .speech-bubble input:focus,
+.is-glass .speech-bubble textarea:focus,
+.is-glass .speech-bubble select:focus {
+  outline: none;
+  border-color: rgba(235, 170, 0, 0.7);
+}
+
+.is-glass .speech-bubble menu[role="tablist"] {
+  font-size: min(0.86em, 13px);
+}
+
+.is-glass .speech-bubble menu[role="tablist"] > li > a {
+  padding: 4px 5px;
+}
+
 .is-glass .speech-bubble fieldset {
   overflow: hidden;
   padding: 0 12px 10px;

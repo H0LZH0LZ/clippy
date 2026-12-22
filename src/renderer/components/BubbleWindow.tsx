@@ -23,39 +23,39 @@ const BUBBLE_RGB: Record<Exclude<BubbleColor, "darkgray">, string> = {
   white: "255, 255, 255",
 };
 
-/**
- * The dark bubble is black like the skin it follows. When it gets solid, it
- * turns into a dark gray, or the black bars behind headings would disappear.
- */
-function getBubbleRgb(color: BubbleColor, opacity: number) {
-  if (color !== "darkgray") {
-    return BUBBLE_RGB[color];
-  }
-
-  const gray = Math.round(30 * Math.max(0, (opacity - 0.38) / 0.62));
-
-  return `${gray}, ${gray}, ${gray}`;
-}
+// The "illustro" skin of Rainmeter is black. Its background picture is this
+// opaque in the body and in the title, before the transparency is applied.
+const SKIN_BODY_OPACITY = 140 / 255;
+const SKIN_TITLE_OPACITY = 175 / 255;
+// From this transparency on, the dark bubble looks exactly like the skin.
+// Below, it gradually gets solid, which the skin never is.
+const SKIN_FROM_TRANSPARENCY = 15;
 
 /**
- * Opacity of the bubble for a transparency in percent. The dark bubble looks
- * like the "illustro" skin of Rainmeter: there a transparency of 30% leaves
- * the black background 38% opaque. It still starts out solid at 0%.
+ * Colors of the bubble for a transparency in percent: its fill and the darker
+ * bar that is drawn on top of it behind headings.
  */
-function getBubbleOpacity(color: BubbleColor, transparency: number) {
+export function getBubbleFill(color: BubbleColor, transparency: number) {
   const opacity = 1 - transparency / 100;
 
-  return color === "darkgray"
-    ? Math.max(0.15, Math.pow(opacity, 2.69))
-    : opacity;
-}
+  if (color !== "darkgray") {
+    return { fill: `rgba(${BUBBLE_RGB[color]}, ${opacity})`, bar: "transparent" };
+  }
 
-/**
- * Opacity of the darker bar behind headings. The less can be seen through the
- * bubble, the stronger it has to be to stand out.
- */
-function getBarOpacity(opacity: number) {
-  return 0.16 + 0.34 * Math.max(0, (opacity - 0.38) / 0.62);
+  // 0 like the skin, 1 solid
+  const solid = Math.max(0, 1 - transparency / SKIN_FROM_TRANSPARENCY);
+  const body = SKIN_BODY_OPACITY * opacity;
+  const title = SKIN_TITLE_OPACITY * opacity;
+  // The bar lies on the body, so it only adds what is missing for the title
+  const bar = 1 - (1 - title) / (1 - body);
+  const mix = (from: number, to: number) => from + (to - from) * solid;
+  // Black bars would disappear on a solid black bubble
+  const gray = Math.round(mix(0, 30));
+
+  return {
+    fill: `rgba(${gray}, ${gray}, ${gray}, ${mix(body, 1)})`,
+    bar: `rgba(0, 0, 0, ${mix(bar, 0.5)})`,
+  };
 }
 
 // Width of the outline per color, in pixels
@@ -70,7 +70,6 @@ const BUBBLE_BORDER: Record<BubbleColor, number> = {
 const FRAME_PADDING = 4;
 const TAIL_HEIGHT = 18;
 const TAIL_WIDTH = 26;
-const TAIL_RIGHT = 56;
 const TAIL_TIP_OFFSET = 22;
 const CORNER_RADIUS: Record<BubbleColor, number> = {
   yellow: 18,
@@ -88,6 +87,7 @@ function getBubblePath(
   height: number,
   border: number,
   radius: number,
+  tail: number,
 ) {
   const inset = FRAME_PADDING + border / 2;
   const left = inset;
@@ -95,8 +95,12 @@ function getBubblePath(
   const right = width - inset;
   const bottom = height - FRAME_PADDING - TAIL_HEIGHT - border / 2;
   const r = Math.max(0, Math.min(radius, (bottom - top) / 2));
-  const tailRight = right - TAIL_RIGHT;
-  const tailLeft = tailRight - TAIL_WIDTH;
+  // The tail stays on the straight part between the rounded corners
+  const tailLeft = Math.max(
+    left + r,
+    Math.min(right - r - TAIL_WIDTH, width - tail - TAIL_TIP_OFFSET),
+  );
+  const tailRight = tailLeft + TAIL_WIDTH;
   const tipX = tailLeft + TAIL_TIP_OFFSET;
   const tipY = bottom + TAIL_HEIGHT;
 
@@ -186,15 +190,25 @@ export function Bubble() {
     Math.max(0, settings.bubbleTransparency ?? 15),
   );
   const border = BUBBLE_BORDER[bubbleColor];
-  const opacity = getBubbleOpacity(bubbleColor, transparency);
+  const { fill, bar } = getBubbleFill(bubbleColor, transparency);
   const palette = {
     ...BUBBLE_PALETTES[bubbleColor],
-    "--bubble-bg": `rgba(${getBubbleRgb(bubbleColor, opacity)}, ${opacity})`,
-    "--bubble-bar": `rgba(0, 0, 0, ${getBarOpacity(opacity)})`,
+    "--bubble-bg": fill,
+    "--bubble-bar": bar,
     "--bubble-border": `${border}px`,
   };
   const frameClass = `speech-bubble-frame is-${bubbleColor}${isGlass ? " is-glass" : ""}`;
   const [frameSize, setFrameSize] = useState({ width: 0, height: 0 });
+  // Distance of the tip of the tail from the right edge, see getBubbleTail()
+  const [tail, setTail] = useState(77);
+
+  useEffect(() => {
+    clippyApi.getBubbleTail().then(setTail);
+    clippyApi.offBubbleTail();
+    clippyApi.onBubbleTail(setTail);
+
+    return () => clippyApi.offBubbleTail();
+  }, []);
 
   // The shape is drawn to the exact size of the window
   useEffect(() => {
@@ -326,6 +340,7 @@ export function Bubble() {
               frameSize.height,
               border,
               CORNER_RADIUS[bubbleColor],
+              tail,
             )}
           />
         </svg>
@@ -354,12 +369,8 @@ export function Bubble() {
                   key={view}
                   className={isActive ? "is-active" : undefined}
                   aria-current={isActive ? "page" : undefined}
-                  onClick={() => {
-                    // Keep the open tab of the settings
-                    if (!isActive) {
-                      setCurrentView(view);
-                    }
-                  }}
+                  // Clicking the current view again goes back to the chat
+                  onClick={() => setCurrentView(isActive ? "chat" : view)}
                 >
                   {label}
                 </button>

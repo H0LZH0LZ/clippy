@@ -30,6 +30,9 @@ export type ClippyApi = {
   offClippyEvent: () => void;
   onToggleBubble: (callback: () => void) => void;
   offToggleBubble: () => void;
+  getBubbleTail: () => Promise<number>;
+  onBubbleTail: (callback: (tail: number) => void) => void;
+  offBubbleTail: () => void;
   // State
   offStateChanged: () => void;
   onStateChanged: (callback: (state: SharedState) => void) => void;

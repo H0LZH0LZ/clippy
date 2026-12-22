@@ -9,6 +9,8 @@ export const IpcMessages = {
   START_VOICE_INPUT: "clippy_start_voice_input",
   CLIPPY_EVENT: "clippy_event",
   TOGGLE_BUBBLE: "clippy_toggle_bubble",
+  BUBBLE_TAIL: "clippy_bubble_tail",
+  GET_BUBBLE_TAIL: "clippy_get_bubble_tail",
   IS_STARTED_BY_USER: "clippy_is_started_by_user",
   GET_CURSOR_OFFSET: "clippy_get_cursor_offset",
 
