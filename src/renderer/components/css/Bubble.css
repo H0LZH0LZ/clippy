@@ -590,15 +590,6 @@
   white-space: nowrap;
 }
 
-/* Footer pinned to the bottom of the bubble; the content scrolls above it */
-.speech-bubble-footer {
-  display: flex;
-  justify-content: flex-end;
-  flex-shrink: 0;
-  padding: 8px 14px 12px 14px;
-  border-top: 1px solid var(--bubble-soft);
-}
-
 .speech-bubble-content:not(.is-chat) {
   padding-top: 2px;
 }

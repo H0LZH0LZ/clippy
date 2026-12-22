@@ -37,7 +37,6 @@ const en = {
     "Are you sure you want to delete ALL chats? This cannot be undone.",
   "chats.preview": "Preview",
   "chats.lastUpdated": "Last Updated",
-  "chats.backToChat": "Back to Chat",
 
   // Settings tabs
   "tab.appearance": "Appearance",
@@ -185,7 +184,6 @@ const de: Record<TranslationKey, string> = {
     "Sollen wirklich ALLE Chats gelöscht werden? Das lässt sich nicht rückgängig machen.",
   "chats.preview": "Vorschau",
   "chats.lastUpdated": "Zuletzt geändert",
-  "chats.backToChat": "Zurück zum Chat",
 
   "tab.appearance": "Darstellung",
   "tab.provider": "Anbieter",
