@@ -1,9 +1,11 @@
 import { ElectronLlmRenderer } from "@electron/llm";
-import { SharedState } from "../sharedState";
+import { CloudProvider, SharedState } from "../sharedState";
 import {
   ChatRecord,
   ChatWithMessages,
   ClippyDebugInfo,
+  CloudKeyResult,
+  CloudPromptRequest,
   Versions,
 } from "../types/interfaces";
 import { DebugState } from "../debugState";
@@ -52,6 +54,17 @@ export type ClippyApi = {
   deleteAllChats: () => Promise<void>;
   onNewChat: (callback: () => void) => void;
   offNewChat: () => void;
+  // Cloud providers
+  cloudPrompt: (
+    request: CloudPromptRequest,
+    onChunk: (text: string) => void,
+  ) => Promise<void>;
+  cloudAbort: (requestUUID: string) => Promise<void>;
+  setCloudApiKey: (
+    provider: CloudProvider,
+    apiKey: string,
+  ) => Promise<CloudKeyResult>;
+  clearCloudApiKey: (provider: CloudProvider) => Promise<void>;
   // Clipboard
   clipboardWrite: (data: Data) => Promise<void>;
 };

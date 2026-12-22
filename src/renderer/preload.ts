@@ -6,7 +6,12 @@ import { IpcMessages } from "../ipc-messages";
 import type { SharedState } from "../sharedState";
 
 import type { ClippyApi } from "./clippyApi";
-import { ChatWithMessages } from "../types/interfaces";
+import {
+  ChatWithMessages,
+  CloudPromptRequest,
+  CloudPromptResult,
+} from "../types/interfaces";
+import type { CloudProvider } from "../sharedState";
 import { DebugState } from "../debugState";
 import { BubbleView } from "./contexts/BubbleViewContext";
 
@@ -95,6 +100,43 @@ const clippyApi: ClippyApi = {
   // App
   getVersions: () => ipcRenderer.invoke(IpcMessages.APP_GET_VERSIONS),
   checkForUpdates: () => ipcRenderer.invoke(IpcMessages.APP_CHECK_FOR_UPDATES),
+
+  // Cloud providers
+  cloudPrompt: async (
+    request: CloudPromptRequest,
+    onChunk: (text: string) => void,
+  ) => {
+    const listener = (
+      _event: Electron.IpcRendererEvent,
+      requestUUID: string,
+      text: string,
+    ) => {
+      if (requestUUID === request.requestUUID) {
+        onChunk(text);
+      }
+    };
+
+    ipcRenderer.on(IpcMessages.CLOUD_CHUNK, listener);
+
+    try {
+      const result: CloudPromptResult = await ipcRenderer.invoke(
+        IpcMessages.CLOUD_PROMPT,
+        request,
+      );
+
+      if (!result.ok && !result.aborted) {
+        throw new Error(result.error || "The request failed.");
+      }
+    } finally {
+      ipcRenderer.removeListener(IpcMessages.CLOUD_CHUNK, listener);
+    }
+  },
+  cloudAbort: (requestUUID: string) =>
+    ipcRenderer.invoke(IpcMessages.CLOUD_ABORT, requestUUID),
+  setCloudApiKey: (provider: CloudProvider, apiKey: string) =>
+    ipcRenderer.invoke(IpcMessages.CLOUD_SET_API_KEY, provider, apiKey),
+  clearCloudApiKey: (provider: CloudProvider) =>
+    ipcRenderer.invoke(IpcMessages.CLOUD_CLEAR_API_KEY, provider),
 
   // Clipboard
   clipboardWrite: (data: Data) =>

@@ -8,7 +8,7 @@ export type ChatInputProps = {
 export function ChatInput({ onSend, onAbort }: ChatInputProps) {
   const { status } = useChat();
   const [message, setMessage] = useState("");
-  const { isModelLoaded } = useChat();
+  const { isModelLoaded, isCloudProvider } = useChat();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const handleSend = useCallback(() => {
@@ -58,9 +58,12 @@ export function ChatInput({ onSend, onAbort }: ChatInputProps) {
     }
   };
 
+  const waitingPlaceholder = isCloudProvider
+    ? "Add an API key in Settings > Provider to start chatting..."
+    : "This is your chat input, we're just waiting for a model to load...";
   const placeholder = isModelLoaded
     ? "Type a message, press Enter to send..."
-    : "This is your chat input, we're just waiting for a model to load...";
+    : waitingPlaceholder;
 
   return (
     <div style={{ display: "flex", alignItems: "flex-end" }}>

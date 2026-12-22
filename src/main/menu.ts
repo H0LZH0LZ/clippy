@@ -180,6 +180,10 @@ function getSettingsMenuItem(): MenuItem {
         accelerator: "CmdOrCtrl+,",
       },
       {
+        label: "Provider",
+        click: () => openView("settings-provider"),
+      },
+      {
         label: "Model",
         click: () => openView("settings-model"),
       },

@@ -15,6 +15,7 @@ import { ChatRecord, MessageRecord } from "../../types/interfaces";
 import { useDebugState } from "./DebugContext";
 import { ANIMATION_KEYS_BRACKETS } from "../clippy-animation-helpers";
 import { ErrorLoadModelMessageContent } from "../components/ErrorLoadModelMessageContent";
+import { DEFAULT_CLOUD_SYSTEM_PROMPT } from "../../sharedState";
 
 import type {
   LanguageModelPrompt,
@@ -39,6 +40,8 @@ export type ChatContextType = {
   status: ClippyNamedStatus;
   setStatus: (status: ClippyNamedStatus) => void;
   isModelLoaded: boolean;
+  isCloudProvider: boolean;
+  getCloudSystemPrompt: () => string;
   isChatWindowOpen: boolean;
   setIsChatWindowOpen: (isChatWindowOpen: boolean) => void;
   chatRecords: Record<string, ChatRecord>;
@@ -80,6 +83,19 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     );
   }, [settings.systemPrompt]);
 
+  const isCloudProvider =
+    settings.provider === "claude" || settings.provider === "gemini";
+  const isCloudReady =
+    (settings.provider === "claude" && !!settings.hasClaudeKey) ||
+    (settings.provider === "gemini" && !!settings.hasGeminiKey);
+
+  const getCloudSystemPrompt = useCallback(() => {
+    return (settings.cloudSystemPrompt || DEFAULT_CLOUD_SYSTEM_PROMPT).replace(
+      "[LIST OF ANIMATIONS]",
+      ANIMATION_KEYS_BRACKETS.join(", "),
+    );
+  }, [settings.cloudSystemPrompt]);
+
   const addMessage = useCallback(
     async (message: Message) => {
       setMessages((prevMessages) => [...prevMessages, message]);
@@ -97,14 +113,17 @@ export function ChatProvider({ children }: { children: ReactNode }) {
           setCurrentChatRecord(chatWithMessages.chat);
         }
 
-        await loadModel(
-          messagesToInitialPrompts(chatWithMessages?.messages || []),
-        );
+        // Cloud providers are stateless: the history is sent with each request
+        if (!isCloudProvider) {
+          await loadModel(
+            messagesToInitialPrompts(chatWithMessages?.messages || []),
+          );
+        }
       } catch (error) {
         console.error(error);
       }
     },
-    [currentChatRecord, messages],
+    [currentChatRecord, messages, isCloudProvider],
   );
 
   const startNewChat = useCallback(async () => {
@@ -225,6 +244,13 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       return;
     }
 
+    // With a cloud provider there is nothing to load. The chat is ready as
+    // soon as an API key has been saved.
+    if (isCloudProvider) {
+      setIsModelLoaded(isCloudReady);
+      return;
+    }
+
     if (settings.selectedModel) {
       loadModel();
     } else if (!settings.selectedModel && isModelLoaded) {
@@ -242,6 +268,8 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     settings.systemPrompt,
     settings.topK,
     settings.temperature,
+    settings.provider,
+    isCloudReady,
   ]);
 
   // If selectedModel is undefined or not available, set it to the first downloaded model
@@ -272,6 +300,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   // for our smallest model and tell the user about it.
   useEffect(() => {
     if (
+      isCloudProvider ||
       messages.length > 0 ||
       Object.keys(models).length === 0 ||
       areAnyModelsReadyOrDownloading(models)
@@ -331,6 +360,8 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     status,
     setStatus,
     isModelLoaded,
+    isCloudProvider,
+    getCloudSystemPrompt,
     isChatWindowOpen,
     setIsChatWindowOpen,
   };

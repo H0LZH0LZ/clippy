@@ -3,7 +3,13 @@ import Store from "electron-store";
 import { getChatWindow, getMainWindow, setFont, setFontSize } from "./windows";
 import { IpcMessages } from "../ipc-messages";
 import { getModelManager, getModelPath, isModelOnDisk } from "./models";
-import { EMPTY_SHARED_STATE, SettingsState, SharedState } from "../sharedState";
+import {
+  DEFAULT_SETTINGS,
+  EMPTY_SHARED_STATE,
+  SettingsState,
+  SharedState,
+} from "../sharedState";
+import { getCloudManager } from "./cloud";
 import { BUILT_IN_MODELS } from "../models";
 import { getLogger } from "./logger";
 import { setupAppMenu } from "./menu";
@@ -51,6 +57,26 @@ export class StateManager {
     if (settings.temperature === undefined) {
       settings.temperature = 0.7;
     }
+
+    // Cloud provider defaults for settings files written by older versions
+    if (!settings.provider) {
+      settings.provider = DEFAULT_SETTINGS.provider;
+    }
+
+    if (!settings.claudeModel) {
+      settings.claudeModel = DEFAULT_SETTINGS.claudeModel;
+    }
+
+    if (!settings.geminiModel) {
+      settings.geminiModel = DEFAULT_SETTINGS.geminiModel;
+    }
+
+    if (!settings.cloudSystemPrompt) {
+      settings.cloudSystemPrompt = DEFAULT_SETTINGS.cloudSystemPrompt;
+    }
+
+    settings.hasClaudeKey = getCloudManager().hasApiKey("claude");
+    settings.hasGeminiKey = getCloudManager().hasApiKey("gemini");
 
     this.store.set("settings", settings);
   }

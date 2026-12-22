@@ -4,15 +4,23 @@ import { Message } from "./Message";
 import { ChatInput } from "./ChatInput";
 import { ANIMATION_KEYS_BRACKETS } from "../clippy-animation-helpers";
 import { useChat } from "../contexts/ChatContext";
-import { electronAi } from "../clippyApi";
+import { clippyApi, electronAi } from "../clippyApi";
+import { CloudChatMessage } from "../../types/interfaces";
 
 export type ChatProps = {
   style?: React.CSSProperties;
 };
 
 export function Chat({ style }: ChatProps) {
-  const { setAnimationKey, setStatus, status, messages, addMessage } =
-    useChat();
+  const {
+    setAnimationKey,
+    setStatus,
+    status,
+    messages,
+    addMessage,
+    isCloudProvider,
+    getCloudSystemPrompt,
+  } = useChat();
   const [streamingMessageContent, setStreamingMessageContent] =
     useState<string>("");
   const [lastRequestUUID, setLastRequestUUID] = useState<string>(
@@ -20,7 +28,11 @@ export function Chat({ style }: ChatProps) {
   );
 
   const handleAbortMessage = () => {
-    electronAi.abortRequest(lastRequestUUID);
+    if (isCloudProvider) {
+      clippyApi.cloudAbort(lastRequestUUID);
+    } else {
+      electronAi.abortRequest(lastRequestUUID);
+    }
   };
 
   const handleSendMessage = async (message: string) => {
@@ -43,15 +55,11 @@ export function Chat({ style }: ChatProps) {
       const requestUUID = crypto.randomUUID();
       setLastRequestUUID(requestUUID);
 
-      const response = await window.electronAi.promptStreaming(message, {
-        requestUUID,
-      });
-
       let fullContent = "";
       let filteredContent = "";
       let hasSetAnimationKey = false;
 
-      for await (const chunk of response) {
+      const handleChunk = (chunk: string) => {
         if (fullContent === "") {
           setStatus("responding");
         }
@@ -73,6 +81,38 @@ export function Chat({ style }: ChatProps) {
         }
 
         setStreamingMessageContent(filteredContent);
+      };
+
+      if (isCloudProvider) {
+        // Hosted models keep no session, so the whole conversation is sent
+        const history: CloudChatMessage[] = [...messages, userMessage]
+          .filter((m) => !!m.content && !m.children)
+          .map((m) => ({
+            role: m.sender === "clippy" ? "assistant" : "user",
+            content: m.content,
+          }));
+
+        await clippyApi.cloudPrompt(
+          {
+            requestUUID,
+            messages: history,
+            systemPrompt: getCloudSystemPrompt(),
+          },
+          handleChunk,
+        );
+      } else {
+        const response = await window.electronAi.promptStreaming(message, {
+          requestUUID,
+        });
+
+        for await (const chunk of response) {
+          handleChunk(chunk);
+        }
+      }
+
+      // An aborted request may end before any text arrived
+      if (!filteredContent) {
+        return;
       }
 
       // Once streaming is complete, add the full message to the messages array
@@ -87,6 +127,20 @@ export function Chat({ style }: ChatProps) {
       addMessage(assistantMessage);
     } catch (error) {
       console.error(error);
+
+      if (isCloudProvider) {
+        addMessage({
+          id: crypto.randomUUID(),
+          children: (
+            <p>
+              Sorry, that request did not go through:{" "}
+              {error instanceof Error ? error.message : String(error)}
+            </p>
+          ),
+          sender: "clippy",
+          createdAt: Date.now(),
+        });
+      }
     } finally {
       setStreamingMessageContent("");
       setStatus("idle");

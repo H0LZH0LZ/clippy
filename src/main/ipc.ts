@@ -8,12 +8,14 @@ import { IpcMessages } from "../ipc-messages";
 import { getModelManager } from "./models";
 import { getStateManager } from "./state";
 import { getChatManager } from "./chats";
-import { ChatWithMessages } from "../types/interfaces";
+import { ChatWithMessages, CloudPromptRequest } from "../types/interfaces";
 import { getMainAppMenu } from "./menu";
 import { checkForUpdates } from "./update";
 import { getVersions } from "./helpers/getVersions";
 import { getClippyDebugInfo } from "./debug-clippy";
 import { getDebugManager } from "./debug";
+import { getCloudManager } from "./cloud";
+import { CloudProvider } from "../sharedState";
 
 export function setupIpcListeners() {
   // Window
@@ -94,6 +96,25 @@ export function setupIpcListeners() {
   );
   ipcMain.handle(IpcMessages.CHAT_DELETE_ALL_CHATS, () =>
     getChatManager().deleteAllChats(),
+  );
+
+  // Cloud providers
+  ipcMain.handle(
+    IpcMessages.CLOUD_PROMPT,
+    (event, request: CloudPromptRequest) =>
+      getCloudManager().prompt(event.sender, request),
+  );
+  ipcMain.handle(IpcMessages.CLOUD_ABORT, (_, requestUUID: string) =>
+    getCloudManager().abort(requestUUID),
+  );
+  ipcMain.handle(
+    IpcMessages.CLOUD_SET_API_KEY,
+    (_, provider: CloudProvider, apiKey: string) =>
+      getCloudManager().setApiKey(provider, apiKey),
+  );
+  ipcMain.handle(
+    IpcMessages.CLOUD_CLEAR_API_KEY,
+    (_, provider: CloudProvider) => getCloudManager().clearApiKey(provider),
   );
 
   // Clipboard

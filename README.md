@@ -13,6 +13,16 @@ It is also meant to be a reference implementation of [@electron/llm](https://git
 - Custom models, prompts, and parameters: Load your own downloaded models and play with the settings.
 - Offline, local, free: Everything runs on your computers. The only network request Clippy makes is to check for updates (which you can disable).
 
+## Cloud Providers (fork addition)
+
+This fork can also send your chat to a hosted model instead of a local one. Open **Settings > Provider** and pick who answers:
+
+- **Local model**: the original behaviour. Private, free, offline.
+- **Claude**: Anthropic's API. Needs an API key from the Claude Console. Default model: `claude-haiku-5-5`.
+- **Gemini**: Google's API. Needs an API key from Google AI Studio. Default model: `gemini-3.8-flash`.
+
+API keys are encrypted with the operating system's keychain (Electron `safeStorage`), stay in the main process and are never exposed to the window code. With a cloud provider selected, your messages leave your computer and usage is billed by the provider.
+
 ## Non-Features
 
 Countless little chat apps for local LLMs exist out there. Many of them are likely better - and that's okay. This project isn't trying to be your best chat bot. I'd like you to enjoy a weird mix of nostalgia for 1990s technology paired with one the most magical technologies we can run on our computers in 2025.

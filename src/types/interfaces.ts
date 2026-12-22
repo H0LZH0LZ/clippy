@@ -39,3 +39,26 @@ export interface ClippyDebugInfo {
   checks: Record<string, boolean | string>;
   gpu: unknown;
 }
+
+export interface CloudChatMessage {
+  role: "user" | "assistant";
+  content: string;
+}
+
+export interface CloudPromptRequest {
+  requestUUID: string;
+  messages: CloudChatMessage[];
+  systemPrompt: string;
+}
+
+export interface CloudPromptResult {
+  ok: boolean;
+  aborted?: boolean;
+  error?: string;
+}
+
+export interface CloudKeyResult {
+  ok: boolean;
+  // False when the OS offers no secure storage and the key only lives until the app quits
+  persisted: boolean;
+}

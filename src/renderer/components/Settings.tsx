@@ -8,8 +8,15 @@ import { SettingsAdvanced } from "./SettingsAdvanced";
 import { SettingsAppearance } from "./SettingsAppearance";
 import { SettingsAbout } from "./SettingsAbout";
 import { SettingsParameters } from "./SettingsParameters";
+import { SettingsProvider } from "./SettingsProvider";
 
-export type SettingsTab = "appearance" | "model" | "advanced" | "about";
+export type SettingsTab =
+  | "appearance"
+  | "provider"
+  | "model"
+  | "parameters"
+  | "advanced"
+  | "about";
 
 export type SettingsProps = {
   onClose: () => void;
@@ -31,6 +38,7 @@ export const Settings: React.FC<SettingsProps> = ({ onClose }) => {
 
   const tabs = [
     { label: "Appearance", key: "appearance", content: <SettingsAppearance /> },
+    { label: "Provider", key: "provider", content: <SettingsProvider /> },
     { label: "Model", key: "model", content: <SettingsModel /> },
     { label: "Parameters", key: "parameters", content: <SettingsParameters /> },
     { label: "Advanced", key: "advanced", content: <SettingsAdvanced /> },
@@ -65,6 +73,7 @@ function bubbleViewToSettingsTab(view: BubbleView): SettingsTab {
   const settingsTab = view.replace(/settings-?/, "");
   const settingsTabs = [
     "appearance",
+    "provider",
     "model",
     "parameters",
     "advanced",

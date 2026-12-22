@@ -41,6 +41,13 @@ export const IpcMessages = {
   CHAT_DELETE_ALL_CHATS: "clippy_chat_delete_all_chats",
   CHAT_NEW_CHAT: "clippy_chat_new_chat",
 
+  // Cloud providers
+  CLOUD_PROMPT: "clippy_cloud_prompt",
+  CLOUD_ABORT: "clippy_cloud_abort",
+  CLOUD_CHUNK: "clippy_cloud_chunk",
+  CLOUD_SET_API_KEY: "clippy_cloud_set_api_key",
+  CLOUD_CLEAR_API_KEY: "clippy_cloud_clear_api_key",
+
   // Clipboard
   CLIPBOARD_WRITE: "clippy_clipboard_write",
 };
