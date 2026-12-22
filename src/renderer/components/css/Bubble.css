@@ -1,0 +1,296 @@
+/*
+ * Speech bubble for the chat window.
+ *
+ * The chat lives in its own transparent, frameless window. This sheet draws
+ * the bubble inside it and replaces the retro window widgets with a plain,
+ * flat look for everything shown in the bubble.
+ */
+
+.speech-bubble-frame {
+  --bubble-bg: #ffffff;
+  --bubble-ink: #1f2430;
+  --bubble-line: #1f2430;
+  --bubble-muted: #6b7280;
+  --bubble-soft: #eef1f5;
+  --bubble-accent: #0f766e;
+  --bubble-tail: 18px;
+
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  /* Room for the tail below the bubble and a hairline around it */
+  padding: 4px 4px calc(var(--bubble-tail) + 4px) 4px;
+  color: var(--bubble-ink);
+}
+
+.speech-bubble {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: var(--bubble-bg);
+  border: 2px solid var(--bubble-line);
+  border-radius: 18px;
+}
+
+/* Tail pointing down towards the character */
+.speech-bubble::before,
+.speech-bubble::after {
+  content: "";
+  position: absolute;
+  right: 44px;
+  width: 0;
+  height: 0;
+  border-style: solid;
+}
+
+.speech-bubble::before {
+  bottom: calc(var(--bubble-tail) * -1);
+  border-width: var(--bubble-tail) 4px 0 22px;
+  border-color: var(--bubble-line) transparent transparent transparent;
+}
+
+.speech-bubble::after {
+  bottom: calc(var(--bubble-tail) * -1 + 5px);
+  right: 46px;
+  border-width: calc(var(--bubble-tail) - 4px) 3px 0 17px;
+  border-color: var(--bubble-bg) transparent transparent transparent;
+}
+
+.speech-bubble-header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px 4px 14px;
+  flex-shrink: 0;
+}
+
+.speech-bubble-title {
+  flex: 1;
+  font-weight: bold;
+  color: var(--bubble-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.speech-bubble-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 14px 12px 14px;
+  border-radius: 0 0 16px 16px;
+}
+
+.speech-bubble-content.is-chat {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.speech-bubble .chat-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 100%;
+  box-sizing: border-box;
+  overflow-anchor: none;
+}
+
+.speech-bubble .message:first-child {
+  padding-top: 4px;
+}
+
+/* ---- Flat widgets inside the bubble (overrides the retro stylesheet) ---- */
+
+.speech-bubble button {
+  min-width: 0;
+  min-height: 26px;
+  padding: 3px 12px;
+  color: var(--bubble-ink);
+  background: var(--bubble-bg);
+  border: 1px solid var(--bubble-line);
+  border-radius: 8px;
+  box-shadow: none;
+  text-shadow: none;
+  cursor: pointer;
+}
+
+.speech-bubble button:hover:not(:disabled) {
+  background: var(--bubble-soft);
+}
+
+.speech-bubble button:active:not(:disabled) {
+  box-shadow: none;
+  padding: 3px 12px;
+  background: var(--bubble-soft);
+}
+
+.speech-bubble button:focus,
+.speech-bubble button:focus-visible {
+  outline: 2px solid var(--bubble-accent);
+  outline-offset: 1px;
+}
+
+.speech-bubble button:disabled {
+  color: var(--bubble-muted);
+  border-color: #c5cad3;
+  text-shadow: none;
+  cursor: default;
+}
+
+.speech-bubble .speech-bubble-header button {
+  min-height: 22px;
+  padding: 1px 8px;
+  border-color: transparent;
+  color: var(--bubble-muted);
+}
+
+.speech-bubble .speech-bubble-header button:hover {
+  color: var(--bubble-ink);
+  border-color: var(--bubble-line);
+}
+
+.speech-bubble input[type="text"],
+.speech-bubble input[type="password"],
+.speech-bubble input[type="number"],
+.speech-bubble textarea,
+.speech-bubble select {
+  box-sizing: border-box;
+  height: auto;
+  min-height: 26px;
+  padding: 4px 8px;
+  color: var(--bubble-ink);
+  background: var(--bubble-bg);
+  border: 1px solid var(--bubble-line);
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+.speech-bubble input:focus,
+.speech-bubble textarea:focus,
+.speech-bubble select:focus {
+  outline: 2px solid var(--bubble-accent);
+  outline-offset: 0;
+}
+
+.speech-bubble textarea:disabled,
+.speech-bubble input:disabled {
+  background: var(--bubble-soft);
+}
+
+.speech-bubble fieldset {
+  border: 1px solid #c5cad3;
+  border-radius: 10px;
+  box-shadow: none;
+  padding: 10px 12px;
+}
+
+.speech-bubble legend {
+  background: var(--bubble-bg);
+  padding: 0 6px;
+  font-weight: bold;
+}
+
+.speech-bubble a {
+  color: var(--bubble-accent);
+}
+
+.speech-bubble code,
+.speech-bubble pre {
+  background: var(--bubble-soft);
+  border-radius: 4px;
+}
+
+.speech-bubble pre {
+  padding: 8px;
+  overflow-x: auto;
+}
+
+/* Tabs and panels used by the settings */
+.speech-bubble .window,
+.speech-bubble .window[role="tabpanel"] {
+  background: transparent;
+  box-shadow: none;
+  border: none;
+  padding: 0;
+}
+
+.speech-bubble .window-body {
+  margin: 0;
+}
+
+.speech-bubble menu[role="tablist"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0 0 12px 0;
+  padding: 0 0 8px 0;
+  border-bottom: 1px solid #c5cad3;
+  text-indent: 0;
+}
+
+.speech-bubble menu[role="tablist"] > li {
+  box-shadow: none;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  margin: 0;
+  padding: 0;
+  top: 0;
+  z-index: auto;
+}
+
+.speech-bubble menu[role="tablist"] > li > a {
+  display: block;
+  padding: 3px 9px;
+  margin: 0;
+  color: var(--bubble-muted);
+  text-decoration: none;
+}
+
+.speech-bubble menu[role="tablist"] > li[aria-selected="true"] {
+  background: var(--bubble-soft);
+  border-color: var(--bubble-line);
+  padding: 0;
+  margin: 0;
+  top: 0;
+}
+
+.speech-bubble menu[role="tablist"] > li[aria-selected="true"] > a {
+  color: var(--bubble-ink);
+}
+
+/* Tables (chat history) */
+.speech-bubble .sunken-panel {
+  box-shadow: none;
+  border: 1px solid #c5cad3;
+  border-radius: 8px;
+  background: var(--bubble-bg);
+}
+
+.speech-bubble table > thead > tr > * {
+  box-shadow: none;
+  background: var(--bubble-soft);
+  border-bottom: 1px solid #c5cad3;
+}
+
+.speech-bubble table > tbody > tr.highlighted {
+  background: var(--bubble-accent);
+  color: #ffffff;
+}
+
+.speech-bubble pre {
+  border: none;
+  box-shadow: none;
+  margin: 8px 0;
+}
+
+.speech-bubble details {
+  margin-bottom: 8px;
+}
+
+.speech-bubble summary {
+  cursor: pointer;
+}

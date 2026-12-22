@@ -21,8 +21,9 @@ export interface SettingsState {
   alwaysOpenChat?: boolean;
   // Start the app when the user signs in to the computer
   openAtLogin?: boolean;
-  // Keep the character docked in the bottom right corner of the screen
-  dockBottomRight?: boolean;
+  // Pin the character to the bottom right corner so it cannot be moved away.
+  // When off it still starts there, but stays wherever it is dragged.
+  lockBottomRight?: boolean;
   defaultFont: DefaultFont;
   defaultFontSize: number;
   disableAutoUpdate?: boolean;
@@ -51,7 +52,7 @@ export const DEFAULT_SETTINGS: SettingsState = {
   chatAlwaysOnTop: true,
   alwaysOpenChat: true,
   openAtLogin: true,
-  dockBottomRight: true,
+  lockBottomRight: false,
   defaultFont: "Tahoma",
   defaultFontSize: 12,
   // This build is not published through the upstream update feed

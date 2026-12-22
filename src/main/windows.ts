@@ -92,16 +92,12 @@ function getDockPosition(window: BrowserWindow): { x: number; y: number } {
 }
 
 /**
- * Move the main window to the bottom right corner if docking is enabled.
+ * Move the main window to the bottom right corner.
  */
 export function dockMainWindow() {
   const window = getMainWindow();
 
   if (!window || window.isDestroyed()) {
-    return;
-  }
-
-  if (!getStateManager().store.get("settings").dockBottomRight) {
     return;
   }
 
@@ -111,17 +107,44 @@ export function dockMainWindow() {
   if (currentX !== x || currentY !== y) {
     window.setPosition(x, y);
   }
+
+  repositionChatWindow();
 }
 
 /**
- * Dock the window now and keep it docked: after it was dragged and whenever
- * the screen layout changes (resolution, scaling, taskbar, monitors).
+ * Move the speech bubble back next to the character, if it is showing.
+ */
+function repositionChatWindow() {
+  const window = getMainWindow();
+  const chatWindow = getChatWindow();
+
+  if (!window || !chatWindow || !chatWindow.isVisible()) {
+    return;
+  }
+
+  const [width, height] = chatWindow.getSize();
+  const position = getPopoverWindowPosition(window, { width, height });
+
+  chatWindow.setPosition(position.x, position.y);
+}
+
+/**
+ * The character starts in the bottom right corner on every launch and goes
+ * back there whenever the screen layout changes (resolution, scaling,
+ * taskbar, monitors). In between it stays wherever the user drags it,
+ * unless the corner is locked in the settings.
  */
 function setupDocking(window: BrowserWindow) {
   dockMainWindow();
 
   // "moved" fires once after a drag has finished (Windows and macOS)
-  window.on("moved", dockMainWindow);
+  window.on("moved", () => {
+    if (getStateManager().store.get("settings").lockBottomRight) {
+      dockMainWindow();
+    } else {
+      repositionChatWindow();
+    }
+  });
 
   screen.on("display-metrics-changed", dockMainWindow);
   screen.on("display-added", dockMainWindow);
@@ -194,12 +217,17 @@ export function setupWindowOpenHandler(browserWindow: BrowserWindow) {
     return {
       action: "allow",
       overrideBrowserWindowOptions: {
+        // The chat is drawn as a speech bubble on a see-through window
         frame: false,
+        transparent: true,
+        backgroundColor: "#00000000",
+        hasShadow: false,
+        thickFrame: false,
+        resizable: false,
+        maximizable: false,
         x: newWindowPosition?.x,
         y: newWindowPosition?.y,
         roundedCorners: false,
-        minHeight: 400,
-        minWidth: 400,
         alwaysOnTop: getStateManager().store.get("settings").chatAlwaysOnTop,
         parent: browserWindow,
       },
@@ -218,7 +246,7 @@ function setupNavigationHandler(browserWindow: BrowserWindow) {
 }
 
 /**
- * Get the new window position for a popover-like window
+ * Get the position of the speech bubble relative to the character window
  *
  * @param browserWindow The browser window
  * @param size The size of the new window
@@ -230,36 +258,21 @@ export function getPopoverWindowPosition(
 ): { x: number; y: number } {
   const parentBounds = browserWindow.getBounds();
   const { width, height } = size;
-  const SPACING = 50; // Distance between windows
+  // How far the bubble's tail overlaps the top of the character window
+  const OVERLAP = 8;
 
-  // Get the current display
-  const displays = screen.getAllDisplays();
-  const display =
-    displays.find(
-      (display) =>
-        parentBounds.x >= display.bounds.x &&
-        parentBounds.x <= display.bounds.x + display.bounds.width,
-    ) || displays[0];
+  const { workArea } = screen.getDisplayMatching(parentBounds);
 
-  // Calculate horizontal position (left or right of parent)
-  let x: number;
-  const leftPosition = parentBounds.x - width - SPACING;
+  // The bubble sits above the character with the right edges aligned, so
+  // that its tail points down at the character.
+  let x = parentBounds.x + parentBounds.width - width;
+  let y = parentBounds.y - height + OVERLAP;
 
-  // If left position would be off-screen, position to the right
-  if (leftPosition < display.bounds.x) {
-    x = parentBounds.x + parentBounds.width + SPACING;
-  } else {
-    x = leftPosition;
-  }
-
-  // Try to align the bottom of the new window with the parent window
-  let y = parentBounds.y + parentBounds.height - height;
-
-  // Check if the window would be too high (off-screen at the top)
-  if (y < display.bounds.y) {
-    // Move the window down as much as necessary
-    y = display.bounds.y;
-  }
+  // Keep the bubble on the screen the character is on
+  x = Math.min(x, workArea.x + workArea.width - width);
+  x = Math.max(x, workArea.x);
+  y = Math.min(y, workArea.y + workArea.height - height);
+  y = Math.max(y, workArea.y);
 
   return { x, y };
 }

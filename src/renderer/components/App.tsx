@@ -2,6 +2,7 @@ import "./css/App.css";
 import "../../../node_modules/98.css/dist/98.css";
 import "./css/98.extended.css";
 import "./css/Theme.css";
+import "./css/Bubble.css";
 
 import { Clippy } from "./Clippy";
 import { ChatProvider } from "../contexts/ChatContext";
@@ -32,7 +33,7 @@ export function App() {
               }}
             >
               <Clippy />
-              <WindowPortal width={450} height={650}>
+              <WindowPortal width={400} height={540}>
                 <Bubble />
               </WindowPortal>
             </div>

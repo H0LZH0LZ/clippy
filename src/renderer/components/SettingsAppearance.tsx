@@ -44,13 +44,17 @@ export const SettingsAppearance: React.FC = () => {
           }}
         />
         <Checkbox
-          id="dockBottomRight"
-          label="Keep Clippy in the bottom right corner of the screen"
-          checked={settings.dockBottomRight}
+          id="lockBottomRight"
+          label="Lock Clippy to the bottom right corner (cannot be moved)"
+          checked={settings.lockBottomRight}
           onChange={(checked) => {
-            clippyApi.setState("settings.dockBottomRight", checked);
+            clippyApi.setState("settings.lockBottomRight", checked);
           }}
         />
+        <p>
+          Clippy always starts in the bottom right corner and returns there when
+          the screen resolution changes.
+        </p>
       </fieldset>
       <fieldset>
         <legend>Window Options</legend>

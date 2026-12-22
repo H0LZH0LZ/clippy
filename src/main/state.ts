@@ -66,8 +66,8 @@ export class StateManager {
       settings.openAtLogin = DEFAULT_SETTINGS.openAtLogin;
     }
 
-    if (settings.dockBottomRight === undefined) {
-      settings.dockBottomRight = DEFAULT_SETTINGS.dockBottomRight;
+    if (settings.lockBottomRight === undefined) {
+      settings.lockBottomRight = DEFAULT_SETTINGS.lockBottomRight;
     }
 
     settings.hasClaudeKey = getCloudManager().hasApiKey("claude");
@@ -108,7 +108,7 @@ export class StateManager {
       applyOpenAtLogin(!!newValue.openAtLogin);
     }
 
-    if (!oldValue.dockBottomRight && newValue.dockBottomRight) {
+    if (!oldValue.lockBottomRight && newValue.lockBottomRight) {
       dockMainWindow();
     }
 
