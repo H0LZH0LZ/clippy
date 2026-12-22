@@ -8,13 +8,13 @@
 
 .speech-bubble-frame {
   --bubble-bg: #fff8dc;
-  --bubble-field: #fffdf3;
-  --bubble-menu: #fffdf3;
+  --bubble-field: #f0e4b4;
+  --bubble-menu: #f7eecb;
   --bubble-ink: #1f2430;
   --bubble-line: #6d7078;
   --bubble-muted: #726a4d;
   --bubble-soft: #f0e4b4;
-  --bubble-accent: #0f766e;
+  --bubble-accent: #726a4d;
   --bubble-tail: 18px;
 
   position: absolute;
@@ -693,4 +693,24 @@
 
 .speech-bubble fieldset > :last-child {
   margin-bottom: 0 !important;
+}
+
+/* Table header stands apart from the rows even when both share a tone */
+.speech-bubble table > thead > tr > * {
+  font-weight: bold;
+  border-bottom: 1px solid var(--bubble-line);
+}
+
+/* Unchecked boxes stay light so a checked one is easy to tell apart */
+.speech-bubble input[type="checkbox"]:not(:checked),
+.speech-bubble input[type="radio"]:not(:checked) {
+  background: transparent;
+}
+
+/* Rows take the field tone of the panel instead of the retro white */
+.speech-bubble table,
+.speech-bubble table > tbody,
+.speech-bubble table > tbody > tr:not(.highlighted),
+.speech-bubble table > tbody > tr:not(.highlighted) > td {
+  background: transparent;
 }

@@ -74,15 +74,17 @@ function getBubblePath(width: number, height: number, border: number) {
 
 // Colors of the bubble: fill, input fields, soft highlights and outline
 const BUBBLE_PALETTES: Record<BubbleColor, Record<string, string>> = {
+  // Fields share the warm tone of the selected tab; the accent is the same
+  // muted brown as the scrollbar
   yellow: {
-    "--bubble-field": "#fffdf3",
+    "--bubble-field": "#f0e4b4",
     "--bubble-soft": "#f0e4b4",
     "--bubble-line": "#6d7078",
     "--bubble-ink": "#1f2430",
     "--bubble-muted": "#726a4d",
-    "--bubble-accent": "#0f766e",
+    "--bubble-accent": "#726a4d",
     "--bubble-accent-ink": "#ffffff",
-    "--bubble-menu": "#fffdf3",
+    "--bubble-menu": "#f7eecb",
   },
   // Clean white with cool grays and a blue accent
   white: {
