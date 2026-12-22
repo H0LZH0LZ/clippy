@@ -561,6 +561,22 @@ export function getCursorOffset(): { x: number; y: number } | null {
 }
 
 /**
+ * Put a window in front of the windows of other programs. Windows may refuse
+ * to focus it while another program is active, but it can always be put on top
+ * for a moment.
+ */
+function bringToFront(window: BrowserWindow) {
+  window.show();
+
+  if (!window.isAlwaysOnTop()) {
+    window.setAlwaysOnTop(true);
+    window.setAlwaysOnTop(false);
+  }
+
+  window.focus();
+}
+
+/**
  * Bring the character to the front after a second start
  *
  * @param options.openChat Also open the speech bubble with the chat
@@ -576,9 +592,7 @@ export function showMainWindow({ openChat }: { openChat: boolean }) {
     window.restore();
   }
 
-  window.show();
-  window.moveTop();
-  window.focus();
+  bringToFront(window);
   sendClippyEvent("attention");
 
   if (!openChat) {
@@ -607,8 +621,7 @@ export function showChatWindow(): BrowserWindow | undefined {
   }
 
   placeChatWindow(mainWindow, chatWindow);
-  chatWindow.show();
-  chatWindow.focus();
+  bringToFront(chatWindow);
 
   return chatWindow;
 }
