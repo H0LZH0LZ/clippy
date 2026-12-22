@@ -23,7 +23,7 @@ import {
 } from "../types/interfaces";
 import { getLogger } from "./logger";
 import { getStateManager } from "./state";
-import { Language, translate } from "../i18n";
+import { Language, translate, withAnswerLanguage } from "../i18n";
 
 const MAX_OUTPUT_TOKENS = 4096;
 const MODEL_CACHE_MS = 10 * 60 * 1000;
@@ -201,7 +201,10 @@ export class CloudManager {
             candidate === "claude"
               ? settings.claudeModel || DEFAULT_CLAUDE_MODEL
               : settings.geminiModel || DEFAULT_GEMINI_MODEL,
-          systemPrompt: request.systemPrompt,
+          systemPrompt: withAnswerLanguage(
+            request.systemPrompt,
+            settings.language,
+          ),
           messages,
           signal: controller.signal,
           onText: (text: string) => {

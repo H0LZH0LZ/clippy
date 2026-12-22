@@ -23,7 +23,7 @@ This fork replaces the local models with hosted ones. Clippy answers through **C
 - **Autostart and position**: the app adds itself to the programs started at sign-in (switch off in Settings > Appearance). The character starts in the bottom right corner of the primary screen and returns there when the screen resolution changes. You can drag it anywhere in between, or lock it to the corner in Settings > Appearance.
 - **Speech bubble**: the chat is shown in a speech bubble above the character instead of a retro window. It is only as tall as its content and its color can be changed in Settings > Appearance: pale yellow, white with a blue accent, or dark gray. One transparency slider (0% is solid) applies to all three. Checkboxes, radio buttons, sliders and scrollbars use a modern flat style.
 - **Fonts**: the Windows system font is the default; Tahoma, the pixelated MS Sans Serif and Raleway (bundled, SIL Open Font License) can be chosen in Settings > Appearance.
-- **Language**: the interface is available in English and German. It follows the system language on first start and can be switched in Settings > Appearance or in the app menu.
+- **Language**: the interface is available in English and German. It follows the system language on first start and can be switched in Settings > Appearance or in the app menu. Clippy always answers in the language of the interface, whatever language you write in.
 - **Updates**: the automatic updater is switched off, because it would replace this build with the original app.
 
 ### Windows installer

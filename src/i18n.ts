@@ -331,6 +331,24 @@ export function translate(
   return text;
 }
 
+const ANSWER_LANGUAGES: Record<Language, string> = {
+  en: "English",
+  de: "German",
+};
+
+/**
+ * Add the rule that answers use the language of the interface. It is appended
+ * for every request, so it also applies to a custom system prompt.
+ */
+export function withAnswerLanguage(
+  systemPrompt: string,
+  language: Language | undefined,
+): string {
+  const name = ANSWER_LANGUAGES[language || "en"] || ANSWER_LANGUAGES.en;
+
+  return `${systemPrompt}\n\nAlways answer in ${name}, no matter which language the user writes in or earlier messages use. If the user asks for a translation or a text in another language, only that text is in the other language and everything around it stays in ${name}. Animation keywords are not part of the answer text: write them exactly as listed and never translate them.`;
+}
+
 /**
  * Pick the app language for a system locale such as "de-DE" or "en-US".
  */

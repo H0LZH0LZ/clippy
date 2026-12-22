@@ -219,7 +219,9 @@ const config: ForgeConfig = {
         remoteReleases: "",
         iconUrl:
           "https://raw.githubusercontent.com/felixrieseberg/windows95/master/assets/icon.ico",
-        loadingGif: "./assets/boot.gif",
+        // A transparent 1x1 image, so no splash screen shows during setup.
+        // Without this option the maker falls back to its own spinner.
+        loadingGif: "./assets/installer-blank.gif",
         setupExe: `Clippy-${packageJson.version}-setup-${arch}.exe`,
         setupIcon: path.resolve(__dirname, "assets", "icon.ico"),
         windowsSign: FLAGS.IS_CODESIGNING_ENABLED ? windowsSign : undefined,
