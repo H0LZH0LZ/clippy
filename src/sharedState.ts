@@ -19,6 +19,12 @@ import type { Language } from "./i18n";
 export type ChatProvider = "claude" | "gemini";
 // manual: always the selected provider. auto: picked per message.
 export type ProviderMode = "manual" | "auto";
+export type AnimationFrequency = "rare" | "medium" | "often";
+export const ANIMATION_FREQUENCIES: AnimationFrequency[] = [
+  "rare",
+  "medium",
+  "often",
+];
 export type BubbleColor = "yellow" | "white" | "darkgray";
 export const BUBBLE_COLORS: BubbleColor[] = ["yellow", "white", "darkgray"];
 export const MAX_BUBBLE_TRANSPARENCY = 90;
@@ -46,10 +52,16 @@ export interface SettingsState {
   // Pin the character to the bottom right corner so it cannot be moved away.
   // When off it still starts there, but stays wherever it is dragged.
   lockBottomRight?: boolean;
+  // How often the character moves by itself
+  animationFrequency?: AnimationFrequency;
+  // Size of the character, 1 is the original size
+  clippyZoom?: number;
   defaultFont: DefaultFont;
   defaultFontSize: number;
   disableAutoUpdate?: boolean;
 }
+
+export const CLIPPY_ZOOM_LEVELS = [0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3];
 
 export interface SharedState {
   settings: SettingsState;
@@ -105,6 +117,8 @@ export const DEFAULT_SETTINGS: SettingsState = {
   bubbleTransparency: 15,
   openAtLogin: true,
   lockBottomRight: false,
+  clippyZoom: 1,
+  animationFrequency: "medium",
   defaultFont: "System Default",
   defaultFontSize: 12,
   // This build is not published through the upstream update feed

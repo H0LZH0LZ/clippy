@@ -1,6 +1,7 @@
 import Store from "electron-store";
 
 import {
+  applyClippyZoom,
   dockMainWindow,
   getChatWindow,
   getMainWindow,
@@ -9,6 +10,7 @@ import {
 } from "./windows";
 import { IpcMessages } from "../ipc-messages";
 import {
+  ANIMATION_FREQUENCIES,
   BUBBLE_COLORS,
   DEFAULT_SETTINGS,
   FONTS,
@@ -97,6 +99,10 @@ export class StateManager {
       settings.bubbleTransparency = DEFAULT_SETTINGS.bubbleTransparency;
     }
 
+    if (!ANIMATION_FREQUENCIES.includes(settings.animationFrequency)) {
+      settings.animationFrequency = DEFAULT_SETTINGS.animationFrequency;
+    }
+
     // First start: follow the language of the system
     if (settings.language !== "en" && settings.language !== "de") {
       settings.language = languageFromLocale(app.getLocale());
@@ -126,6 +132,10 @@ export class StateManager {
 
     if (oldValue.chatAlwaysOnTop !== newValue.chatAlwaysOnTop) {
       getChatWindow()?.setAlwaysOnTop(newValue.chatAlwaysOnTop);
+    }
+
+    if (oldValue.clippyZoom !== newValue.clippyZoom) {
+      applyClippyZoom();
     }
 
     if (oldValue.defaultFontSize !== newValue.defaultFontSize) {

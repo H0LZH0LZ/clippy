@@ -15,7 +15,9 @@ import type { BubbleView } from "../renderer/contexts/BubbleViewContext";
 import {
   getChatWindow,
   getMainWindow,
+  resetClippyZoom,
   sendClippyEvent,
+  stepClippyZoom,
 } from "./windows";
 import { GOOD_BYE_TIME } from "../clippy-events";
 import { IpcMessages } from "../ipc-messages";
@@ -228,9 +230,21 @@ function getViewMenu(): MenuItemConstructorOptions[] {
     ...(process.platform === "win32" ? [] : [getLanguageMenuItem()]),
     { role: "toggleDevTools", label: t("menu.toggleDevTools") },
     { type: "separator" },
-    { role: "resetZoom", label: t("menu.resetZoom") },
-    { role: "zoomIn", label: t("menu.zoomIn") },
-    { role: "zoomOut", label: t("menu.zoomOut") },
+    {
+      label: t("menu.resetZoom"),
+      accelerator: "CmdOrCtrl+0",
+      click: () => resetClippyZoom(),
+    },
+    {
+      label: t("menu.zoomIn"),
+      accelerator: "CmdOrCtrl+Plus",
+      click: () => stepClippyZoom(1),
+    },
+    {
+      label: t("menu.zoomOut"),
+      accelerator: "CmdOrCtrl+-",
+      click: () => stepClippyZoom(-1),
+    },
   ];
 }
 

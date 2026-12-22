@@ -4,6 +4,7 @@ import { getLogger } from "./logger";
 
 import path from "path";
 import { getStateManager } from "./state";
+import { CLIPPY_ZOOM_LEVELS } from "../sharedState";
 import { getDebugManager } from "./debug";
 import { popupAppMenu } from "./menu";
 import { IpcMessages } from "../ipc-messages";
@@ -11,6 +12,11 @@ import { TranslationKey, translate } from "../i18n";
 import type { ClippyEvent } from "../clippy-events";
 
 let mainWindow: BrowserWindow | undefined;
+
+// The size the speech bubble should have. With a display scaling like 125% a
+// window reports a rounded size and grows by a pixel whenever it is moved with
+// that, so the wanted size is remembered and set each time.
+let chatWindowSize = { width: 380, height: 540 };
 
 /**
  * Get the main window
@@ -37,8 +43,7 @@ export async function createMainWindow() {
   const settings = getStateManager().store.get("settings");
 
   mainWindow = new BrowserWindow({
-    width: 125,
-    height: 100,
+    ...getMainWindowSize(),
     transparent: true,
     hasShadow: false,
     frame: false,
@@ -70,6 +75,11 @@ export async function createMainWindow() {
     );
   }
 
+  // The browser's own zoom would only scale the content and cut it off
+  mainWindow.webContents.on("zoom-changed", (_event, direction) =>
+    stepClippyZoom(direction === "in" ? 1 : -1),
+  );
+
   mainWindow.on("system-context-menu", (event) => {
     event.preventDefault();
     popupAppMenu();
@@ -81,6 +91,77 @@ export async function createMainWindow() {
   });
 }
 
+// Size of the window around the character at its original size
+const MAIN_WINDOW_WIDTH = 125;
+const MAIN_WINDOW_HEIGHT = 100;
+
+function getClippyZoom(): number {
+  const zoom = getStateManager().store.get("settings").clippyZoom;
+  const min = CLIPPY_ZOOM_LEVELS[0];
+  const max = CLIPPY_ZOOM_LEVELS[CLIPPY_ZOOM_LEVELS.length - 1];
+
+  return Number.isFinite(zoom) ? Math.min(max, Math.max(min, zoom)) : 1;
+}
+
+function getMainWindowSize(): { width: number; height: number } {
+  const zoom = getClippyZoom();
+
+  return {
+    width: Math.ceil(MAIN_WINDOW_WIDTH * zoom),
+    height: Math.ceil(MAIN_WINDOW_HEIGHT * zoom),
+  };
+}
+
+/**
+ * Make the character one step bigger or smaller
+ */
+export function stepClippyZoom(direction: 1 | -1) {
+  const zoom = getClippyZoom();
+  const next =
+    direction === 1
+      ? CLIPPY_ZOOM_LEVELS.find((level) => level > zoom + 0.01)
+      : [...CLIPPY_ZOOM_LEVELS].reverse().find((level) => level < zoom - 0.01);
+
+  if (next) {
+    getStateManager().store.set("settings.clippyZoom", next);
+  }
+}
+
+export function resetClippyZoom() {
+  getStateManager().store.set("settings.clippyZoom", 1);
+}
+
+/**
+ * Show the character in the size from the settings. The window grows along,
+ * or the character would be cut off. Its bottom right corner stays in place.
+ */
+export function applyClippyZoom() {
+  const window = getMainWindow();
+
+  if (!window || window.isDestroyed()) {
+    return;
+  }
+
+  const bounds = window.getBounds();
+  const { width, height } = getMainWindowSize();
+
+  if (bounds.width !== width || bounds.height !== height) {
+    const { workArea } = screen.getDisplayMatching(bounds);
+
+    window.setBounds({
+      x: Math.max(workArea.x, bounds.x + bounds.width - width),
+      y: Math.max(workArea.y, bounds.y + bounds.height - height),
+      width,
+      height,
+    });
+    repositionChatWindow();
+  }
+
+  window.webContents.executeJavaScript(
+    `document.querySelector('.clippy').style.zoom = '${getClippyZoom()}';`,
+  );
+}
+
 // Gap between the character and the edges of the usable screen area
 const DOCK_MARGIN = 16;
 
@@ -90,7 +171,7 @@ const DOCK_MARGIN = 16;
  */
 function getDockPosition(window: BrowserWindow): { x: number; y: number } {
   const { workArea } = screen.getPrimaryDisplay();
-  const [width, height] = window.getSize();
+  const { width, height } = getMainWindowSize();
 
   return {
     x: workArea.x + workArea.width - width - DOCK_MARGIN,
@@ -112,7 +193,7 @@ export function dockMainWindow() {
   const [currentX, currentY] = window.getPosition();
 
   if (currentX !== x || currentY !== y) {
-    window.setPosition(x, y);
+    window.setBounds({ x, y, ...getMainWindowSize() });
   }
 
   repositionChatWindow();
@@ -129,10 +210,10 @@ function repositionChatWindow() {
     return;
   }
 
-  const [width, height] = chatWindow.getSize();
-  const position = getPopoverWindowPosition(window, { width, height });
-
-  chatWindow.setPosition(position.x, position.y);
+  chatWindow.setBounds({
+    ...getPopoverWindowPosition(window, chatWindowSize),
+    ...chatWindowSize,
+  });
 }
 
 /**
@@ -218,6 +299,13 @@ export function setupWindowListener() {
       }
 
       browserWindow.webContents.on("did-finish-load", () => {
+        // Versions before used it and it is remembered
+        browserWindow.webContents.setZoomFactor(1);
+
+        if (browserWindow === getMainWindow()) {
+          applyClippyZoom();
+        }
+
         setFontSize(getStateManager().store.get("settings").defaultFontSize, [
           browserWindow,
         ]);
@@ -285,6 +373,8 @@ export function setupWindowOpenHandler(browserWindow: BrowserWindow) {
 
     const width = parseInt(features.match(/width=(\d+)/)?.[1] || "400", 10);
     const height = parseInt(features.match(/height=(\d+)/)?.[1] || "600", 10);
+    chatWindowSize = { width, height };
+
     const shouldPositionNextToParent = features.includes(
       "positionNextToParent",
     );
@@ -341,15 +431,18 @@ export function getPopoverWindowPosition(
 ): { x: number; y: number } {
   const parentBounds = browserWindow.getBounds();
   const { width, height } = size;
+  const zoom = getClippyZoom();
   // How far the bubble's tail overlaps the top of the character window
-  const OVERLAP = 8;
+  const overlap = Math.round(8 * zoom);
+  // The head is this far from the right edge, more when it is bigger
+  const headShift = Math.round(62 * (zoom - 1));
 
   const { workArea } = screen.getDisplayMatching(parentBounds);
 
   // The bubble sits above the character with the right edges aligned, so
   // that its tail points down at the character.
-  let x = parentBounds.x + parentBounds.width - width;
-  let y = parentBounds.y - height + OVERLAP;
+  let x = parentBounds.x + parentBounds.width - width - headShift;
+  let y = parentBounds.y - height + overlap;
 
   // Keep the bubble on the screen the character is on
   x = Math.min(x, workArea.x + workArea.width - width);
@@ -472,10 +565,10 @@ export function showChatWindow(): BrowserWindow | undefined {
     return undefined;
   }
 
-  const [width, height] = chatWindow.getSize();
-  const position = getPopoverWindowPosition(mainWindow, { width, height });
-
-  chatWindow.setPosition(position.x, position.y);
+  chatWindow.setBounds({
+    ...getPopoverWindowPosition(mainWindow, chatWindowSize),
+    ...chatWindowSize,
+  });
   chatWindow.show();
   chatWindow.focus();
 
@@ -505,15 +598,16 @@ export function resizeChatWindow(requestedHeight: number) {
   const height = Math.round(
     Math.max(CHAT_WINDOW_MIN_HEIGHT, Math.min(maxHeight, requestedHeight)),
   );
-  const [width, currentHeight] = chatWindow.getSize();
 
-  if (height === currentHeight) {
+  if (height === chatWindowSize.height) {
     return;
   }
 
-  const position = getPopoverWindowPosition(mainWindow, { width, height });
-
-  chatWindow.setBounds({ x: position.x, y: position.y, width, height });
+  chatWindowSize = { ...chatWindowSize, height };
+  chatWindow.setBounds({
+    ...getPopoverWindowPosition(mainWindow, chatWindowSize),
+    ...chatWindowSize,
+  });
 }
 
 /**

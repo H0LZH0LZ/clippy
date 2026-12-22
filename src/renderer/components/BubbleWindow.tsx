@@ -70,7 +70,7 @@ const BUBBLE_BORDER: Record<BubbleColor, number> = {
 const FRAME_PADDING = 4;
 const TAIL_HEIGHT = 18;
 const TAIL_WIDTH = 26;
-const TAIL_RIGHT = 44;
+const TAIL_RIGHT = 56;
 const TAIL_TIP_OFFSET = 22;
 const CORNER_RADIUS: Record<BubbleColor, number> = {
   yellow: 18,

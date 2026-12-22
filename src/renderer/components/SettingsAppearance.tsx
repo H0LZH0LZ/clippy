@@ -1,5 +1,7 @@
 import {
+  ANIMATION_FREQUENCIES,
   BUBBLE_COLORS,
+  CLIPPY_ZOOM_LEVELS,
   MAX_BUBBLE_TRANSPARENCY,
   DEFAULT_SETTINGS,
   FONTS,
@@ -32,6 +34,8 @@ export const SettingsAppearance: React.FC = () => {
       alwaysOpenChat: DEFAULT_SETTINGS.alwaysOpenChat,
       bubbleColor: DEFAULT_SETTINGS.bubbleColor,
       bubbleTransparency: DEFAULT_SETTINGS.bubbleTransparency,
+      animationFrequency: DEFAULT_SETTINGS.animationFrequency,
+      clippyZoom: DEFAULT_SETTINGS.clippyZoom,
     };
 
     for (const key in defaultAppareanceSettings) {
@@ -106,6 +110,51 @@ export const SettingsAppearance: React.FC = () => {
           <label style={{ width: 40 }}>
             {settings.bubbleTransparency ?? 15} %
           </label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>{t("appearance.character")}</legend>
+        <div className="field-row">
+          <label htmlFor="animationFrequency" style={{ width: "7.5em" }}>
+            {t("appearance.animations")}
+          </label>
+          <select
+            id="animationFrequency"
+            value={settings.animationFrequency || "medium"}
+            onChange={(event) => {
+              clippyApi.setState(
+                "settings.animationFrequency",
+                event.target.value,
+              );
+            }}
+          >
+            {ANIMATION_FREQUENCIES.map((frequency) => (
+              <option key={frequency} value={frequency}>
+                {t(`frequency.${frequency}`)}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="field-row">
+          <label htmlFor="clippyZoom" style={{ width: "7.5em" }}>
+            {t("appearance.clippySize")}
+          </label>
+          <select
+            id="clippyZoom"
+            value={settings.clippyZoom || 1}
+            onChange={(event) => {
+              clippyApi.setState(
+                "settings.clippyZoom",
+                parseFloat(event.target.value),
+              );
+            }}
+          >
+            {CLIPPY_ZOOM_LEVELS.map((level) => (
+              <option key={level} value={level}>
+                {Math.round(level * 100)} %
+              </option>
+            ))}
+          </select>
         </div>
       </fieldset>
       <fieldset>

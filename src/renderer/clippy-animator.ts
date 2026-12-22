@@ -1,5 +1,6 @@
 import type { ClippyEvent } from "../clippy-events";
 import type { Animation } from "./clippy-animations";
+import type { AnimationFrequency } from "../sharedState";
 
 // A running animation is only replaced by one that is at least as important
 enum Level {
@@ -73,7 +74,12 @@ const GESTURE_KEYS: Record<string, string> = {
 const REST_KEY = "Default";
 const SNOOZE_KEY = "IdleSnooze";
 
-export const REST_TIME = 6000;
+// Pause between two idle animations
+export const REST_TIMES: Record<AnimationFrequency, number> = {
+  rare: 60000,
+  medium: 20000,
+  often: 6000,
+};
 export const SNOOZE_AFTER = 5 * 60 * 1000;
 const SNOOZE_CHANCE = 0.6;
 const LOOK_CHANCE = 0.35;
@@ -113,6 +119,7 @@ export class ClippyAnimator {
   private level = Level.Idle;
   private currentKey = "";
   private busyKeys: string[] | null = null;
+  private frequency: AnimationFrequency = "medium";
   private lastActivity = 0;
   private lastCursor: Offset | null = null;
   // Changes with every step, to notice that an async answer came too late
@@ -132,11 +139,29 @@ export class ClippyAnimator {
     this.clear();
   }
 
+  public setFrequency(frequency: AnimationFrequency) {
+    if (frequency === this.frequency) {
+      return;
+    }
+
+    this.frequency = frequency;
+
+    // Start the pause over with its new length
+    if (this.currentKey === REST_KEY) {
+      this.next();
+    }
+  }
+
   /**
    * React to something that happened in the app
    */
   public react(event: ClippyEvent) {
     const { steps, level } = REACTIONS[event];
+
+    // Small gestures, for example when changing tabs, are left out
+    if (level === Level.Hint && this.frequency === "rare") {
+      return;
+    }
 
     this.run(
       steps.map((step) => (Array.isArray(step) ? this.pick(step) : step)),
@@ -219,7 +244,7 @@ export class ClippyAnimator {
     if (this.busyKeys) {
       this.playAll([this.pick(this.busyKeys)]);
     } else {
-      this.show(REST_KEY, () => this.playIdle(), REST_TIME);
+      this.show(REST_KEY, () => this.playIdle(), REST_TIMES[this.frequency]);
     }
   }
 
