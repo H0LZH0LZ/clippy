@@ -188,7 +188,7 @@ export const ProviderSetup: React.FC<ProviderSetupProps> = ({
   };
 
   return (
-    <fieldset style={{ marginTop: "16px" }}>
+    <fieldset>
       <legend>
         {PROVIDER_LABELS[provider]}{" "}
         {hasKey ? t("provider.connected") : t("provider.notSetUp")}
@@ -258,5 +258,5 @@ export const ProviderSetup: React.FC<ProviderSetupProps> = ({
 export const KeyStorageNote: React.FC = () => {
   const { t } = useTranslation();
 
-  return <p style={{ marginTop: "16px" }}>{t("provider.storageNote")}</p>;
+  return <p>{t("provider.storageNote")}</p>;
 };

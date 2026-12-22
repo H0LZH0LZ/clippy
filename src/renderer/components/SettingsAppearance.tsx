@@ -107,7 +107,6 @@ export const SettingsAppearance: React.FC = () => {
             {settings.bubbleTransparency ?? 15} %
           </label>
         </div>
-        <p>{t("appearance.transparencyNote")}</p>
       </fieldset>
       <fieldset>
         <legend>{t("appearance.startup")}</legend>
@@ -127,7 +126,6 @@ export const SettingsAppearance: React.FC = () => {
             clippyApi.setState("settings.lockBottomRight", checked);
           }}
         />
-        <p>{t("appearance.dockNote")}</p>
       </fieldset>
       <fieldset>
         <legend>{t("appearance.window")}</legend>
@@ -190,9 +188,7 @@ export const SettingsAppearance: React.FC = () => {
           </select>
         </div>
       </fieldset>
-      <button style={{ marginTop: 10 }} onClick={onReset}>
-        {t("appearance.reset")}
-      </button>
+      <button onClick={onReset}>{t("appearance.reset")}</button>
     </div>
   );
 };

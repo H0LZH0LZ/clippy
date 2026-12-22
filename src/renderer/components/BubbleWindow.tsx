@@ -81,6 +81,7 @@ const BUBBLE_PALETTES: Record<BubbleColor, Record<string, string>> = {
     "--bubble-ink": "#1f2430",
     "--bubble-muted": "#726a4d",
     "--bubble-accent": "#0f766e",
+    "--bubble-accent-ink": "#ffffff",
     "--bubble-menu": "#fffdf3",
   },
   // Clean white with cool grays and a blue accent
@@ -91,6 +92,7 @@ const BUBBLE_PALETTES: Record<BubbleColor, Record<string, string>> = {
     "--bubble-ink": "#1b2230",
     "--bubble-muted": "#667185",
     "--bubble-accent": "#2c5bd6",
+    "--bubble-accent-ink": "#ffffff",
     "--bubble-menu": "#ffffff",
     "--bubble-primary": "#2c5bd6",
     "--bubble-primary-ink": "#ffffff",
@@ -102,6 +104,7 @@ const BUBBLE_PALETTES: Record<BubbleColor, Record<string, string>> = {
     "--bubble-ink": "#f5f7f9",
     "--bubble-muted": "rgba(255, 255, 255, 0.68)",
     "--bubble-accent": "#8fd8ff",
+    "--bubble-accent-ink": "#14161a",
     "--bubble-menu": "#22252b",
   },
 };

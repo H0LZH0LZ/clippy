@@ -273,11 +273,6 @@
   border-bottom: 1px solid var(--bubble-soft);
 }
 
-.speech-bubble table > tbody > tr.highlighted {
-  background: var(--bubble-accent);
-  color: #ffffff;
-}
-
 .speech-bubble pre {
   border: none;
   box-shadow: none;
@@ -340,8 +335,8 @@
 
 .speech-bubble table > tbody > tr.highlighted,
 .speech-bubble table > tbody > tr.highlighted td {
-  background: var(--bubble-ink);
-  color: var(--bubble-bg);
+  background: var(--bubble-accent);
+  color: var(--bubble-accent-ink, #ffffff);
 }
 
 .is-glass .speech-bubble button,
@@ -360,12 +355,6 @@
 
 .is-glass .speech-bubble .speech-bubble-header button {
   background: transparent;
-}
-
-.is-glass .speech-bubble table > tbody > tr.highlighted,
-.is-glass .speech-bubble table > tbody > tr.highlighted td {
-  background: rgba(255, 255, 255, 0.86);
-  color: #14161a;
 }
 
 /* Main action of a view (send, save). Themes may give it its own color. */
@@ -658,4 +647,50 @@
 
 .speech-bubble .button-row:not(.is-even) {
   margin-bottom: 8px;
+}
+
+/* ---- Even spacing in every settings view ---- */
+
+.speech-bubble fieldset,
+.speech-bubble fieldset:not(:first-child) {
+  margin: 0 0 14px 0;
+  padding: 10px 12px 12px 12px;
+}
+
+/* Whatever comes first or last in a group adds no space of its own */
+
+.speech-bubble fieldset > .field-row,
+.speech-bubble fieldset > .field-row-stacked {
+  margin-top: 8px;
+}
+
+.speech-bubble fieldset > p {
+  margin: 8px 0;
+}
+
+.speech-bubble fieldset > .button-row:not(.is-even) {
+  margin: 8px 0;
+}
+
+.speech-bubble fieldset > details {
+  margin: 0 0 8px 0;
+}
+
+.speech-bubble .speech-bubble-inner > :last-child,
+.speech-bubble [role="tabpanel"] > .window-body > :last-child,
+.speech-bubble [role="tabpanel"] > .window-body > div > :last-child {
+  margin-bottom: 0;
+}
+
+/*
+ * Whatever comes first or last in a group adds no space of its own, so the
+ * gap above and below the content is the same in every group. These win
+ * over the per-element margins above.
+ */
+.speech-bubble fieldset > legend + * {
+  margin-top: 0 !important;
+}
+
+.speech-bubble fieldset > :last-child {
+  margin-bottom: 0 !important;
 }

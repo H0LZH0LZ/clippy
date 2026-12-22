@@ -53,8 +53,6 @@ const en = {
     "Start Clippy automatically when I sign in to this computer",
   "appearance.lockBottomRight":
     "Lock Clippy to the bottom right corner (cannot be moved)",
-  "appearance.dockNote":
-    "Clippy always starts in the bottom right corner and returns there when the screen resolution changes.",
   "appearance.window": "Window Options",
   "appearance.clippyOnTop": "Keep Clippy always on top of all other windows",
   "appearance.chatOnTop":
@@ -67,8 +65,6 @@ const en = {
   "color.white": "White",
   "color.darkgray": "Dark",
   "appearance.transparency": "Transparency:",
-  "appearance.transparencyNote":
-    "Applies to every bubble color. At 0% the bubble is solid.",
   "appearance.font": "Font Options",
   "appearance.fontSize": "Font size:",
   "appearance.fontFamily": "Font:",
@@ -198,8 +194,6 @@ const de: Record<TranslationKey, string> = {
     "Clippy automatisch starten, wenn ich mich an diesem Computer anmelde",
   "appearance.lockBottomRight":
     "Clippy unten rechts einrasten (nicht verschiebbar)",
-  "appearance.dockNote":
-    "Clippy erscheint beim Start immer unten rechts und kehrt dorthin zurück, wenn sich die Bildschirmauflösung ändert.",
   "appearance.window": "Fensteroptionen",
   "appearance.clippyOnTop": "Clippy immer über allen anderen Fenstern anzeigen",
   "appearance.chatOnTop":
@@ -211,8 +205,6 @@ const de: Record<TranslationKey, string> = {
   "color.white": "Weiß",
   "color.darkgray": "Dunkel",
   "appearance.transparency": "Transparenz:",
-  "appearance.transparencyNote":
-    "Gilt für alle Farben der Sprechblase. Bei 0 % ist sie deckend.",
   "appearance.font": "Schrift",
   "appearance.fontSize": "Schriftgröße:",
   "appearance.fontFamily": "Schriftart:",
