@@ -121,12 +121,12 @@ const clippyApi: ClippyApi = {
   // Cloud providers
   cloudPrompt: async (
     request: CloudPromptRequest,
-    onChunk: (text: string) => void,
+    onChunk: (text: string | null) => void,
   ) => {
     const listener = (
       _event: Electron.IpcRendererEvent,
       requestUUID: string,
-      text: string,
+      text: string | null,
     ) => {
       if (requestUUID === request.requestUUID) {
         onChunk(text);

@@ -44,6 +44,8 @@ export interface SettingsState {
   claudeCodeModel?: string;
   // Off: programming is answered like any other demanding question
   useClaudeCode?: boolean;
+  // Claude may search the web, which is billed per search
+  useWebSearch?: boolean;
   geminiModel?: string;
   systemPrompt?: string;
   // Maintained by the main process. The keys themselves never reach the renderer.
@@ -122,6 +124,7 @@ export const DEFAULT_SETTINGS: SettingsState = {
   claudeModel: DEFAULT_CLAUDE_MODEL,
   claudeCodeModel: DEFAULT_CLAUDE_CODE_MODEL,
   useClaudeCode: true,
+  useWebSearch: true,
   geminiModel: DEFAULT_GEMINI_MODEL,
   systemPrompt: DEFAULT_SYSTEM_PROMPT,
   clippyAlwaysOnTop: true,

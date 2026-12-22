@@ -10,6 +10,7 @@ export type ClippyEvent =
   | "closeBubble"
   | "typing"
   | "listening"
+  | "searching"
   | "answer"
   | "aborted"
   | "error"

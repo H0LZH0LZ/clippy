@@ -92,6 +92,8 @@ const en = {
   "provider.saveKey": "Save key",
   "provider.removeKey": "Remove key",
   "provider.model": "Model",
+  "provider.useWebSearch": "Allow web search (through Claude, about 1 cent each)",
+  "chat.sources": "Sources:",
   "provider.codeModel": "Claude Code model (programming, automatic only)",
   "provider.noKeychain":
     "No keychain available: the key is kept only until Clippy quits.",
@@ -266,6 +268,9 @@ const de: Record<TranslationKey, string> = {
   "provider.saveKey": "Schlüssel speichern",
   "provider.removeKey": "Schlüssel entfernen",
   "provider.model": "Modell",
+  "provider.useWebSearch":
+    "Internetsuche erlauben (über Claude, etwa 1 Cent pro Suche)",
+  "chat.sources": "Quellen:",
   "provider.codeModel": "Modell für Claude Code (Programmierfragen, nur automatisch)",
   "provider.noKeychain":
     "Kein Schlüsselbund verfügbar: Der Schlüssel bleibt nur erhalten, bis Clippy beendet wird.",

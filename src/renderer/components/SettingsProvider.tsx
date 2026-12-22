@@ -79,6 +79,16 @@ export const SettingsProvider: React.FC = () => {
             </label>
           </div>
         ))}
+        {hasKey.claude && (
+          <Checkbox
+            id="useWebSearch"
+            label={t("provider.useWebSearch")}
+            checked={settings.useWebSearch !== false}
+            onChange={(checked) => {
+              clippyApi.setState("settings.useWebSearch", checked);
+            }}
+          />
+        )}
       </fieldset>
 
       <ProviderSetup provider="claude" />

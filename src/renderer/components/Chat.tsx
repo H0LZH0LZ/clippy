@@ -59,7 +59,17 @@ export function Chat({ style }: ChatProps) {
       let filteredContent = "";
       let hasPlayedAnimation = false;
 
-      const handleChunk = (chunk: string) => {
+      const handleChunk = (chunk: string | null) => {
+        if (chunk === null) {
+          fullContent = "";
+          filteredContent = "";
+          hasPlayedAnimation = false;
+          setStreamingMessageContent("");
+          setStatus("thinking");
+          animator.react("searching");
+          return;
+        }
+
         if (fullContent === "") {
           setStatus("responding");
         }

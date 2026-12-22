@@ -30,6 +30,10 @@ const PROGRAMMING_PATTERN =
 const DEMANDING_PATTERN =
   /(?<![\wäöüß])(program\w*|script|skript|funktion|bug|debug\w*|fehler\w*|error|analy[sz]\w*|erkl[aä]r\w*|explain\w*|vergleich\w*|compare|schreib\w*|write|verfass\w*|formulier\w*|[uü]bersetz\w*|translate|zusammenfass\w*|fass\w*|summar\w*|plan\w*|entw[iu]rf\w*|draft|konzept\w*|warum|wieso|weshalb|why|beweis\w*|proof|prove|schritt f[uü]r schritt|step by step|ausf[uü]hrlich|detail\w*|review|refactor\w*|optimier\w*|optimi[sz]e)(?![\wäöüß])/i;
 
+// Questions about something current, which only a web search can answer
+const CURRENT_PATTERN =
+  /(?<![\wäöüß])(internet|im netz|im web|online|google\w*|aktuell\w*|neu?este\w*|heute|heutige\w*|gestern|derzeit\w*|momentan\w*|nachrichten|schlagzeilen|news|wetter\w*|preis\w*|kostet|kurs|aktie\w*|börse\w*|spielstand|öffnungszeiten|bundeskanzler\w*|präsident\w*|wann (kommt|erscheint|startet)|202[5-9]|latest|newest|current\w*|today|yesterday|weather|price|stock|score|web search|search the web|look up)(?![\wäöüß])/i;
+
 /**
  * A message may start with /claude, /gemini or /code to pick by hand who
  * answers.
@@ -58,6 +62,13 @@ export function isProgramming(message: string): boolean {
 }
 
 /**
+ * Whether a message asks for something current.
+ */
+export function needsWebSearch(message: string): boolean {
+  return CURRENT_PATTERN.test(message);
+}
+
+/**
  * Whether a message is better served by the stronger model.
  */
 export function isDemanding(message: string): boolean {
@@ -75,10 +86,19 @@ export function isDemanding(message: string): boolean {
  * Pick who answers a message in automatic mode.
  *
  * @param useCode Whether programming goes to the stronger model
+ * @param useWebSearch Whether Claude may search the web, Gemini never does
  */
-export function pickRoute(message: string, useCode = true): Route {
+export function pickRoute(
+  message: string,
+  useCode = true,
+  useWebSearch = true,
+): Route {
   if (isProgramming(message)) {
     return useCode ? "code" : "claude";
+  }
+
+  if (useWebSearch && needsWebSearch(message)) {
+    return "claude";
   }
 
   return isDemanding(message) ? "claude" : "gemini";

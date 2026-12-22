@@ -25,6 +25,7 @@ const REACTIONS: Record<ClippyEvent, Reaction> = {
   closeBubble: { steps: ["GestureDown"], level: Level.Hint },
   typing: { steps: [["LookUp", "LookUpRight"]], level: Level.Hint },
   listening: { steps: ["Hearing 1"], level: Level.Event },
+  searching: { steps: ["Searching"], level: Level.Event },
   answer: { steps: ["Explain"], level: Level.Event },
   aborted: { steps: ["IdleEyeBrowRaise"], level: Level.Event },
   error: { steps: ["Alert"], level: Level.Event },

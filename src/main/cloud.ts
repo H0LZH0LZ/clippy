@@ -35,6 +35,12 @@ import { Language, translate, withAnswerLanguage } from "../i18n";
 const MAX_OUTPUT_TOKENS = 4096;
 // Code is longer, and the thinking of the stronger model counts as well
 const MAX_CODE_OUTPUT_TOKENS = 32000;
+// Room for the search queries as well
+const MAX_SEARCH_OUTPUT_TOKENS = 8192;
+const MAX_SEARCHES = 3;
+const MAX_SOURCES = 5;
+// A long search can pause the answer. It is continued at most this often.
+const MAX_CONTINUATIONS = 3;
 const MODEL_CACHE_MS = 10 * 60 * 1000;
 const MAX_LISTED_MODELS = 200;
 // Gemini lists many models that cannot hold a text chat
@@ -50,7 +56,11 @@ type StreamParams = {
   systemPrompt: string;
   messages: CloudChatMessage[];
   signal: AbortSignal;
+  webSearch: boolean;
+  language?: Language;
   onText: (text: string) => void;
+  // A search starts: the text before it only announced the search
+  onSearch: () => void;
 };
 
 /**
@@ -188,10 +198,15 @@ export class CloudManager {
 
     // 2. Otherwise automatic mode decides, or the selected provider answers
     const isAuto = isAutoModeActive(settings);
+    const useWebSearch = settings.useWebSearch !== false;
     const route: Route =
       command.route ||
       (isAuto
-        ? pickRoute(last.content, settings.useClaudeCode !== false)
+        ? pickRoute(
+            last.content,
+            settings.useClaudeCode !== false,
+            useWebSearch,
+          )
         : getActiveProvider(settings)!);
     // In automatic mode another one steps in if the first choice fails
     const routes: Route[] =
@@ -218,13 +233,23 @@ export class CloudManager {
           maxTokens:
             candidateRoute === "code"
               ? MAX_CODE_OUTPUT_TOKENS
-              : MAX_OUTPUT_TOKENS,
+              : useWebSearch
+                ? MAX_SEARCH_OUTPUT_TOKENS
+                : MAX_OUTPUT_TOKENS,
           systemPrompt: withAnswerLanguage(
             request.systemPrompt,
             settings.language,
           ),
           messages,
           signal: controller.signal,
+          webSearch: useWebSearch,
+          language: settings.language,
+          onSearch: () => {
+            if (!sender.isDestroyed()) {
+              hasSentText = false;
+              sender.send(IpcMessages.CLOUD_CHUNK, request.requestUUID, null);
+            }
+          },
           onText: (text: string) => {
             if (text && !sender.isDestroyed()) {
               hasSentText = true;
@@ -319,27 +344,118 @@ export class CloudManager {
   }
 }
 
-async function streamClaude(params: StreamParams) {
+async function streamClaude(params: StreamParams): Promise<void> {
   const client = new Anthropic({ apiKey: params.apiKey });
-  const stream = client.messages.stream(
-    {
-      model: params.model,
-      max_tokens: params.maxTokens,
-      system: params.systemPrompt,
-      messages: params.messages,
-    },
-    { signal: params.signal },
-  );
+  const messages: Anthropic.MessageParam[] = [...params.messages];
+  const sources = new Map<string, string>();
 
-  stream.on("text", (text) => params.onText(text));
+  for (let turn = 0; turn <= MAX_CONTINUATIONS; turn++) {
+    const stream = client.messages.stream(
+      {
+        model: params.model,
+        max_tokens: params.maxTokens,
+        system: params.webSearch
+          ? withWebSearchRules(params.systemPrompt)
+          : params.systemPrompt,
+        messages,
+        ...(params.webSearch
+          ? {
+              tools: [
+                {
+                  type: "web_search_20250305" as const,
+                  name: "web_search" as const,
+                  max_uses: MAX_SEARCHES,
+                },
+              ],
+            }
+          : {}),
+      },
+      { signal: params.signal },
+    );
 
-  const message = await stream.finalMessage();
+    stream.on("text", (text) => params.onText(text));
+    stream.on("streamEvent", (event) => {
+      if (
+        event.type === "content_block_start" &&
+        event.content_block.type === "server_tool_use"
+      ) {
+        params.onSearch();
+      }
+    });
 
-  // Declined by the provider's safety check. In automatic mode the next one
-  // gets a chance to answer.
-  if (message.stop_reason === "refusal") {
-    throw new Error("Claude declined to answer this message.");
+    let message: Anthropic.Message;
+
+    try {
+      message = await stream.finalMessage();
+    } catch (error) {
+      // The search can be switched off for the account in the Claude Console
+      if (params.webSearch && isWebSearchRejected(error)) {
+        return streamClaude({ ...params, webSearch: false });
+      }
+
+      throw error;
+    }
+
+    // Declined by the provider's safety check. In automatic mode the next one
+    // gets a chance to answer.
+    if (message.stop_reason === "refusal") {
+      throw new Error("Claude declined to answer this message.");
+    }
+
+    for (const block of message.content) {
+      for (const citation of (block.type === "text" && block.citations) || []) {
+        if (citation.type === "web_search_result_location") {
+          sources.set(citation.url, citation.title || citation.url);
+        }
+      }
+    }
+
+    if (message.stop_reason !== "pause_turn") {
+      break;
+    }
+
+    messages.push({ role: "assistant", content: message.content });
   }
+
+  if (sources.size > 0) {
+    params.onText(formatSources(sources, params.language));
+  }
+}
+
+function withWebSearchRules(systemPrompt: string): string {
+  // Local date as YYYY-MM-DD
+  const today = new Date().toLocaleDateString("sv-SE");
+
+  return `${systemPrompt}\n\nToday is ${today}. You can search the web. Do so when the answer depends on current information or when the user asks you to, and never claim that you have no access to the internet. Do not announce a search. Sources are listed below your answer automatically, so do not list them yourself.`;
+}
+
+function isWebSearchRejected(error: unknown): boolean {
+  const { status, message } = (error || {}) as {
+    status?: number;
+    message?: string;
+  };
+
+  return status === 400 && /web.?search/i.test(message || "");
+}
+
+/**
+ * The cited pages as a line of Markdown links
+ */
+function formatSources(
+  sources: Map<string, string>,
+  language?: Language,
+): string {
+  const links = [...sources]
+    .filter(([url]) => /^https?:\/\//i.test(url))
+    .slice(0, MAX_SOURCES)
+    .map(([url, title]) => {
+      const label = title.replace(/[[\]\\\n]/g, " ").trim();
+      const target = url.replace(/[()\s<>]/g, encodeURIComponent);
+
+      return `[${label}](${target.replace(/\(/g, "%28").replace(/\)/g, "%29")})`;
+    });
+
+  return `\n\n${translate(language, "chat.sources")} ${links.join(" · ")}`;
 }
 
 async function streamGemini(params: StreamParams) {
