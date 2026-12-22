@@ -8,6 +8,7 @@ import {
 import { useChat } from "../contexts/ChatContext";
 import { log } from "../logging";
 import { useDebugState } from "../contexts/DebugContext";
+import { VoiceButton } from "./VoiceButton";
 
 const WAIT_TIME = 6000;
 
@@ -124,6 +125,7 @@ export function Clippy() {
         draggable={false}
         alt="Clippy"
       />
+      <VoiceButton />
     </div>
   );
 }

@@ -112,6 +112,24 @@ const BUBBLE_PALETTES: Record<BubbleColor, Record<string, string>> = {
   },
 };
 
+type SwapLabelProps = {
+  label: string;
+  activeLabel: string;
+  isActive: boolean;
+};
+
+/**
+ * A button label with two texts that keeps the width of the longer one.
+ */
+function SwapLabel({ label, activeLabel, isActive }: SwapLabelProps) {
+  return (
+    <span className="swap-label">
+      <span aria-hidden={isActive}>{label}</span>
+      <span aria-hidden={!isActive}>{activeLabel}</span>
+    </span>
+  );
+}
+
 /**
  * The chat window, drawn as a speech bubble with a tail that points down
  * towards the character. In the chat view the bubble is only as tall as
@@ -268,12 +286,18 @@ export function Bubble() {
           <div className="speech-bubble-title">{title}</div>
           <div className="app-no-drag" style={{ display: "flex", gap: "2px" }}>
             <button onClick={handleChatsClick}>
-              {currentView === "chats" ? t("bubble.back") : t("bubble.chats")}
+              <SwapLabel
+                label={t("bubble.chats")}
+                activeLabel={t("bubble.back")}
+                isActive={currentView === "chats"}
+              />
             </button>
             <button onClick={handleSettingsClick}>
-              {currentView.startsWith("settings")
-                ? t("bubble.back")
-                : t("bubble.settings")}
+              <SwapLabel
+                label={t("bubble.settings")}
+                activeLabel={t("bubble.back")}
+                isActive={currentView.startsWith("settings")}
+              />
             </button>
             <button
               aria-label={t("bubble.close")}

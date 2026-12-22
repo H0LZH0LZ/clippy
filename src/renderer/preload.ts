@@ -33,6 +33,7 @@ const clippyApi: ClippyApi = {
     ipcRenderer.removeAllListeners(IpcMessages.SET_BUBBLE_VIEW);
   },
   popupAppMenu: () => ipcRenderer.invoke(IpcMessages.POPUP_APP_MENU),
+  startVoiceInput: () => ipcRenderer.invoke(IpcMessages.START_VOICE_INPUT),
 
   // State
   getFullState: () => ipcRenderer.invoke(IpcMessages.STATE_GET_FULL),

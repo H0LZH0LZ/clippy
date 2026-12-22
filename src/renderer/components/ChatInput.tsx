@@ -67,6 +67,7 @@ export function ChatInput({ onSend, onAbort }: ChatInputProps) {
   return (
     <div style={{ display: "flex", alignItems: "flex-end" }}>
       <textarea
+        className="chat-input"
         rows={1}
         ref={textareaRef}
         value={message}

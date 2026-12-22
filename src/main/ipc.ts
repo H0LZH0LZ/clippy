@@ -16,6 +16,7 @@ import { getClippyDebugInfo } from "./debug-clippy";
 import { getDebugManager } from "./debug";
 import { getCloudManager } from "./cloud";
 import { ChatProvider } from "../sharedState";
+import { startVoiceInput } from "./voice";
 
 export function setupIpcListeners() {
   // Window
@@ -26,6 +27,7 @@ export function setupIpcListeners() {
     resizeChatWindow(height),
   );
   ipcMain.handle(IpcMessages.POPUP_APP_MENU, () => getMainAppMenu().popup());
+  ipcMain.handle(IpcMessages.START_VOICE_INPUT, () => startVoiceInput());
 
   // App
   ipcMain.handle(IpcMessages.APP_CHECK_FOR_UPDATES, () => checkForUpdates());

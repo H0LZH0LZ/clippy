@@ -47,7 +47,7 @@ export const SettingsAppearance: React.FC = () => {
       <fieldset>
         <legend>{t("appearance.language")}</legend>
         <div className="field-row">
-          <label htmlFor="language" style={{ width: 90 }}>
+          <label htmlFor="language" style={{ width: "7.5em" }}>
             {t("appearance.languageLabel")}
           </label>
           <select
@@ -68,7 +68,7 @@ export const SettingsAppearance: React.FC = () => {
       <fieldset>
         <legend>{t("appearance.bubble")}</legend>
         <div className="field-row">
-          <label htmlFor="bubbleColor" style={{ width: 90 }}>
+          <label htmlFor="bubbleColor" style={{ width: "7.5em" }}>
             {t("appearance.bubbleColor")}
           </label>
           <select
@@ -86,7 +86,7 @@ export const SettingsAppearance: React.FC = () => {
           </select>
         </div>
         <div className="field-row">
-          <label htmlFor="bubbleTransparency" style={{ width: 90 }}>
+          <label htmlFor="bubbleTransparency" style={{ width: "7.5em" }}>
             {t("appearance.transparency")}
           </label>
           <input
@@ -157,7 +157,7 @@ export const SettingsAppearance: React.FC = () => {
       <fieldset>
         <legend>{t("appearance.font")}</legend>
         <div className="field-row">
-          <label style={{ width: 90 }}>{t("appearance.fontSize")}</label>
+          <label style={{ width: "7.5em" }}>{t("appearance.fontSize")}</label>
           <label>8px</label>
           <input
             type="range"
@@ -170,7 +170,7 @@ export const SettingsAppearance: React.FC = () => {
           <label>20px</label>
         </div>
         <div className="field-row">
-          <label htmlFor="defaultFont" style={{ width: 90 }}>
+          <label htmlFor="defaultFont" style={{ width: "7.5em" }}>
             {t("appearance.fontFamily")}
           </label>
           <select

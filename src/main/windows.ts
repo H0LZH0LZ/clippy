@@ -54,6 +54,7 @@ export async function createMainWindow() {
   });
 
   setupDocking(mainWindow);
+  setupChatWindowCompanion(mainWindow);
 
   if (MAIN_WINDOW_VITE_DEV_SERVER_URL) {
     mainWindow.loadURL(MAIN_WINDOW_VITE_DEV_SERVER_URL);
@@ -157,11 +158,42 @@ function setupDocking(window: BrowserWindow) {
   });
 }
 
+/**
+ * On Windows the speech bubble is not a child of the main window (see
+ * setupWindowOpenHandler), so it has to be minimized and closed along with it.
+ */
+function setupChatWindowCompanion(window: BrowserWindow) {
+  if (process.platform !== "win32") {
+    return;
+  }
+
+  let wasChatVisible = false;
+
+  window.on("minimize", () => {
+    const chatWindow = getChatWindow();
+
+    wasChatVisible = !!chatWindow?.isVisible();
+    chatWindow?.hide();
+  });
+
+  window.on("restore", () => {
+    if (wasChatVisible) {
+      getChatWindow()?.showInactive();
+      repositionChatWindow();
+    }
+
+    wasChatVisible = false;
+  });
+
+  window.on("closed", () => getChatWindow()?.destroy());
+}
+
 export function setupWindowListener() {
   app.on(
     "browser-window-created",
     (_event: Electron.Event, browserWindow: BrowserWindow) => {
-      const isMainWindow = !browserWindow.getParentWindow();
+      // The main window is announced before createMainWindow() has stored it
+      const isMainWindow = !mainWindow || mainWindow.isDestroyed();
 
       getLogger().info(`Creating window (${isMainWindow ? "main" : "child"})`);
 
@@ -229,7 +261,12 @@ export function setupWindowOpenHandler(browserWindow: BrowserWindow) {
         y: newWindowPosition?.y,
         roundedCorners: false,
         alwaysOnTop: getStateManager().store.get("settings").chatAlwaysOnTop,
-        parent: browserWindow,
+        // Windows keeps a child and its parent in the same "always on top"
+        // state: switching it off for the bubble also switched it off for the
+        // character. Without a parent both settings work independently.
+        ...(process.platform === "win32"
+          ? { skipTaskbar: true }
+          : { parent: browserWindow }),
       },
     };
   });
@@ -309,14 +346,31 @@ export function toggleChatWindow() {
   if (chatWindow.isVisible()) {
     chatWindow.hide();
   } else {
-    const mainWindow = getMainWindow();
-    const [width, height] = chatWindow.getSize();
-    const position = getPopoverWindowPosition(mainWindow, { width, height });
-
-    chatWindow.setPosition(position.x, position.y);
-    chatWindow.show();
-    chatWindow.focus();
+    showChatWindow();
   }
+}
+
+/**
+ * Show the chat window next to the character and give it the focus
+ *
+ * @returns The chat window, if there is one
+ */
+export function showChatWindow(): BrowserWindow | undefined {
+  const mainWindow = getMainWindow();
+  const chatWindow = getChatWindow();
+
+  if (!mainWindow || !chatWindow) {
+    return undefined;
+  }
+
+  const [width, height] = chatWindow.getSize();
+  const position = getPopoverWindowPosition(mainWindow, { width, height });
+
+  chatWindow.setPosition(position.x, position.y);
+  chatWindow.show();
+  chatWindow.focus();
+
+  return chatWindow;
 }
 
 // The speech bubble grows with its content between these heights

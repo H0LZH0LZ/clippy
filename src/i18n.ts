@@ -21,21 +21,20 @@ const en = {
 
   // Chat
   "chat.placeholder": "Type a message, press Enter to send...",
-  "chat.placeholderNoKey":
-    "Add an API key in Settings > Provider to start chatting...",
+  "chat.placeholderNoKey": "Add an API key in Settings > Provider...",
   "chat.send": "Send",
   "chat.avatarAi": "AI",
   "chat.abort": "Abort",
   "chat.error": "Sorry, that request did not go through:",
+  "chat.voice": "Voice input",
 
   // Chat history
   "chats.heading": "Chats",
   "chats.restore": "Open",
   "chats.deleteSelected": "Delete",
   "chats.deleteAll": "Delete all",
-  "chats.confirmDelete": "Are you sure you want to delete this chat?",
-  "chats.confirmDeleteAll":
-    "Are you sure you want to delete ALL chats? This cannot be undone.",
+  "chats.confirmDelete": "Delete this chat?",
+  "chats.confirmDeleteAll": "Delete ALL chats? This cannot be undone.",
   "chats.preview": "Preview",
   "chats.lastUpdated": "Last Updated",
 
@@ -50,16 +49,12 @@ const en = {
   "appearance.language": "Language",
   "appearance.languageLabel": "Language:",
   "appearance.startup": "Startup and Position",
-  "appearance.openAtLogin":
-    "Start Clippy automatically when I sign in to this computer",
-  "appearance.lockBottomRight":
-    "Lock Clippy to the bottom right corner (cannot be moved)",
+  "appearance.openAtLogin": "Start Clippy automatically at sign-in",
+  "appearance.lockBottomRight": "Lock Clippy to the bottom right",
   "appearance.window": "Window Options",
-  "appearance.clippyOnTop": "Keep Clippy always on top of all other windows",
-  "appearance.chatOnTop":
-    "Keep the speech bubble always on top of all other windows",
-  "appearance.alwaysOpenChat":
-    "Always open the speech bubble when Clippy starts",
+  "appearance.clippyOnTop": "Clippy always on top",
+  "appearance.chatOnTop": "Speech bubble always on top",
+  "appearance.alwaysOpenChat": "Open the speech bubble at startup",
   "appearance.bubble": "Speech Bubble",
   "appearance.bubbleColor": "Color:",
   "color.yellow": "Yellow",
@@ -76,16 +71,16 @@ const en = {
   "provider.who": "Who answers?",
   "provider.auto": "Automatic",
   "provider.autoDescription":
-    "short questions go to Gemini, demanding ones to Claude",
-  "provider.autoNeedsKeys": " (needs a key for both providers)",
+    "short questions to Gemini, demanding ones to Claude",
+  "provider.autoNeedsKeys": " (needs both keys)",
   "provider.claudeDescription": "Anthropic's Claude",
   "provider.geminiDescription": "Google's Gemini",
-  "provider.needsKey": " (add an API key below first)",
+  "provider.needsKey": " (key missing)",
   "provider.connected": "(connected)",
   "provider.notSetUp": "(not set up)",
-  "provider.howTo": "How to get a {provider} API key",
+  "provider.howTo": "Get a {provider} API key",
   "provider.apiKey": "API key",
-  "provider.replaceKey": "Replace the saved API key",
+  "provider.replaceKey": "Replace API key",
   "provider.saveKey": "Save key",
   "provider.removeKey": "Remove key",
   "provider.model": "Model",
@@ -93,7 +88,7 @@ const en = {
     "No keychain available: the key is kept only until Clippy quits.",
   "provider.geminiKeyPlaceholder": "Paste your Gemini API key",
   "provider.storageNote":
-    "Keys are encrypted with your operating system's keychain and stay on this computer. Your messages are sent to the provider you choose, and usage is billed to the account the key belongs to.",
+    "Keys are stored encrypted on this computer only. Your messages go to the chosen provider, which bills the usage to your account there.",
 
   // Setup guide
   "setup.welcome": "Welcome to Clippy!",
@@ -107,15 +102,15 @@ const en = {
   // Prompt
   "prompt.legend": "System Prompt",
   "prompt.label":
-    'Sent to Claude or Gemini with every message. The key "[LIST OF ANIMATIONS]" will be automatically replaced by a full list of all available animations.',
+    'Sent with every message. "[LIST OF ANIMATIONS]" is replaced by the available animations.',
   "prompt.reset": "Reset",
   "prompt.confirmReset":
-    "Are you sure you want to reset the system prompt to the default? This will overwrite any customizations you have made.",
+    "Reset the system prompt to the default? Your changes will be lost.",
 
   // Advanced
   "advanced.legend": "Configuration",
   "advanced.text":
-    "Clippy keeps its configuration in JSON files. Click these buttons to open them in your default JSON editor. After editing, restart Clippy to apply the changes.",
+    "Clippy keeps its configuration in JSON files. Restart Clippy after editing them.",
   "advanced.openConfig": "Open Configuration File",
   "advanced.openDebug": "Open Debug File",
 
@@ -173,19 +168,20 @@ const de: Record<TranslationKey, string> = {
 
   "chat.placeholder": "Nachricht eingeben, mit Enter senden...",
   "chat.placeholderNoKey":
-    "Zum Chatten einen API-Schlüssel unter Einstellungen > Anbieter hinzufügen...",
+    "API-Schlüssel unter Einstellungen > Anbieter hinzufügen...",
   "chat.send": "Senden",
   "chat.avatarAi": "KI",
   "chat.abort": "Abbrechen",
   "chat.error": "Die Anfrage ist leider fehlgeschlagen:",
+  "chat.voice": "Spracheingabe",
 
   "chats.heading": "Chats",
   "chats.restore": "Öffnen",
   "chats.deleteSelected": "Löschen",
   "chats.deleteAll": "Alle löschen",
-  "chats.confirmDelete": "Soll dieser Chat wirklich gelöscht werden?",
+  "chats.confirmDelete": "Diesen Chat löschen?",
   "chats.confirmDeleteAll":
-    "Sollen wirklich ALLE Chats gelöscht werden? Das lässt sich nicht rückgängig machen.",
+    "ALLE Chats löschen? Das lässt sich nicht rückgängig machen.",
   "chats.preview": "Vorschau",
   "chats.lastUpdated": "Zuletzt geändert",
 
@@ -198,15 +194,12 @@ const de: Record<TranslationKey, string> = {
   "appearance.language": "Sprache",
   "appearance.languageLabel": "Sprache:",
   "appearance.startup": "Start und Position",
-  "appearance.openAtLogin":
-    "Clippy automatisch starten, wenn ich mich an diesem Computer anmelde",
-  "appearance.lockBottomRight":
-    "Clippy unten rechts einrasten (nicht verschiebbar)",
+  "appearance.openAtLogin": "Clippy automatisch starten bei Anmeldung",
+  "appearance.lockBottomRight": "Clippy unten rechts fixieren",
   "appearance.window": "Fensteroptionen",
-  "appearance.clippyOnTop": "Clippy immer über allen anderen Fenstern anzeigen",
-  "appearance.chatOnTop":
-    "Sprechblase immer über allen anderen Fenstern anzeigen",
-  "appearance.alwaysOpenChat": "Sprechblase beim Start von Clippy immer öffnen",
+  "appearance.clippyOnTop": "Clippy immer im Vordergrund",
+  "appearance.chatOnTop": "Sprechblase immer im Vordergrund",
+  "appearance.alwaysOpenChat": "Sprechblase beim Start öffnen",
   "appearance.bubble": "Sprechblase",
   "appearance.bubbleColor": "Farbe:",
   "color.yellow": "Gelb",
@@ -221,17 +214,16 @@ const de: Record<TranslationKey, string> = {
 
   "provider.who": "Wer antwortet?",
   "provider.auto": "Automatisch",
-  "provider.autoDescription":
-    "kurze Fragen an Gemini, anspruchsvolle an Claude",
-  "provider.autoNeedsKeys": " (braucht einen Schlüssel für beide Anbieter)",
+  "provider.autoDescription": "kurze Fragen an Gemini, schwierige an Claude",
+  "provider.autoNeedsKeys": " (braucht beide Schlüssel)",
   "provider.claudeDescription": "Claude von Anthropic",
   "provider.geminiDescription": "Gemini von Google",
-  "provider.needsKey": " (zuerst unten einen API-Schlüssel hinzufügen)",
+  "provider.needsKey": " (Schlüssel fehlt)",
   "provider.connected": "(verbunden)",
   "provider.notSetUp": "(nicht eingerichtet)",
-  "provider.howTo": "So bekommst du einen API-Schlüssel für {provider}",
+  "provider.howTo": "API-Schlüssel für {provider} erstellen",
   "provider.apiKey": "API-Schlüssel",
-  "provider.replaceKey": "Gespeicherten API-Schlüssel ersetzen",
+  "provider.replaceKey": "API-Schlüssel ersetzen",
   "provider.saveKey": "Schlüssel speichern",
   "provider.removeKey": "Schlüssel entfernen",
   "provider.model": "Modell",
@@ -239,7 +231,7 @@ const de: Record<TranslationKey, string> = {
     "Kein Schlüsselbund verfügbar: Der Schlüssel bleibt nur erhalten, bis Clippy beendet wird.",
   "provider.geminiKeyPlaceholder": "Gemini-API-Schlüssel einfügen",
   "provider.storageNote":
-    "Schlüssel werden mit dem Schlüsselbund deines Betriebssystems verschlüsselt und bleiben auf diesem Computer. Deine Nachrichten gehen an den gewählten Anbieter, und die Nutzung wird über das Konto abgerechnet, zu dem der Schlüssel gehört.",
+    "Schlüssel werden verschlüsselt und nur auf diesem Computer gespeichert. Deine Nachrichten gehen an den gewählten Anbieter, der die Nutzung über dein Konto dort abrechnet.",
 
   "setup.welcome": "Willkommen bei Clippy!",
   "setup.homage":
@@ -251,14 +243,14 @@ const de: Record<TranslationKey, string> = {
 
   "prompt.legend": "System-Prompt",
   "prompt.label":
-    'Wird mit jeder Nachricht an Claude oder Gemini gesendet. Der Platzhalter "[LIST OF ANIMATIONS]" wird automatisch durch die Liste aller verfügbaren Animationen ersetzt.',
+    'Wird mit jeder Nachricht gesendet. "[LIST OF ANIMATIONS]" wird durch die verfügbaren Animationen ersetzt.',
   "prompt.reset": "Zurücksetzen",
   "prompt.confirmReset":
-    "Soll der System-Prompt wirklich auf den Standard zurückgesetzt werden? Deine Anpassungen gehen dabei verloren.",
+    "System-Prompt auf den Standard zurücksetzen? Deine Anpassungen gehen verloren.",
 
   "advanced.legend": "Konfiguration",
   "advanced.text":
-    "Clippy speichert seine Konfiguration in JSON-Dateien. Mit diesen Schaltflächen öffnest du sie in deinem Standard-Editor für JSON. Starte Clippy nach dem Bearbeiten neu, damit die Änderungen wirken.",
+    "Clippy speichert seine Konfiguration in JSON-Dateien. Starte Clippy nach dem Bearbeiten neu.",
   "advanced.openConfig": "Konfigurationsdatei öffnen",
   "advanced.openDebug": "Debug-Datei öffnen",
 

@@ -6,6 +6,7 @@ export const IpcMessages = {
   RESIZE_CHAT_WINDOW: "clippy_resize_chat_window",
   SET_BUBBLE_VIEW: "clippy_set_bubble_view",
   POPUP_APP_MENU: "clippy_popup_app_menu",
+  START_VOICE_INPUT: "clippy_start_voice_input",
 
   // State messages
   STATE_CHANGED: "clippy_state_changed",
