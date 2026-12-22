@@ -783,15 +783,77 @@
   user-select: none;
 }
 
-/* Microphone button between the message field and "Send" */
-.speech-bubble button.voice-button {
+/* Message field and "Send" have the same height at every font size */
+.speech-bubble .chat-input-row {
+  --row-line: calc(var(--font-size, 12px) * 1.4);
+  --row-height: max(26px, calc(var(--row-line) + 10px));
   display: flex;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+.speech-bubble .chat-input-row button.primary {
+  box-sizing: border-box;
   flex: none;
-  align-items: center;
-  align-self: flex-end;
-  justify-content: center;
-  width: 30px;
+  height: var(--row-height);
+  min-height: var(--row-height);
+  margin: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.speech-bubble .chat-field {
+  position: relative;
+  display: flex;
+  flex: 1;
   min-width: 0;
-  margin-right: 8px;
+}
+
+/* Grows with the text up to six lines, then it scrolls */
+.speech-bubble .chat-field .chat-input {
+  --row-padding: calc((var(--row-height) - var(--row-line)) / 2 - 1px);
+  field-sizing: content;
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--row-height);
+  max-height: calc(var(--row-height) + 5 * var(--row-line));
+  margin: 0;
+  padding: var(--row-padding) 30px var(--row-padding) 8px;
+  line-height: var(--row-line);
+  resize: none;
+}
+
+.speech-bubble .chat-field .chat-input::placeholder {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Microphone at the right end of the message field, just the symbol */
+.speech-bubble .chat-field button.voice-button,
+.speech-bubble .chat-field button.voice-button:hover,
+.speech-bubble .chat-field button.voice-button:active {
+  position: absolute;
+  right: 3px;
+  bottom: calc((var(--row-height) - 22px) / 2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 22px;
+  min-width: 0;
+  height: 22px;
+  min-height: 0;
+  margin: 0;
   padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  opacity: 0.65;
+}
+
+.speech-bubble .chat-field button.voice-button:hover,
+.speech-bubble .chat-field button.voice-button:focus-visible {
+  opacity: 1;
 }

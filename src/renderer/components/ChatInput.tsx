@@ -38,11 +38,6 @@ export function ChatInput({ onSend, onAbort }: ChatInputProps) {
     }
   }, [status, handleSend, handleAbort]);
 
-  const buttonStyle: React.CSSProperties = {
-    alignSelf: "flex-end",
-    height: "23px",
-  };
-
   useEffect(() => {
     if (isModelLoaded && textareaRef.current) {
       textareaRef.current.focus();
@@ -68,35 +63,29 @@ export function ChatInput({ onSend, onAbort }: ChatInputProps) {
     : t("chat.placeholderNoKey");
 
   return (
-    <div style={{ display: "flex", alignItems: "flex-end" }}>
-      <textarea
-        className="chat-input"
-        rows={1}
-        ref={textareaRef}
-        value={message}
-        onChange={(e) => {
-          if (!message && e.target.value) {
-            animator.react("typing");
-          }
+    <div className="chat-input-row">
+      <div className="chat-field">
+        <textarea
+          className="chat-input"
+          rows={1}
+          ref={textareaRef}
+          value={message}
+          onChange={(e) => {
+            if (!message && e.target.value) {
+              animator.react("typing");
+            }
 
-          setMessage(e.target.value);
-        }}
-        disabled={!isModelLoaded}
-        onKeyDown={handleKeyDown}
-        placeholder={placeholder}
-        style={{
-          flex: 1,
-          marginRight: "8px",
-          resize: "vertical",
-          minHeight: "23px",
-          width: 80,
-        }}
-      />
-      <VoiceButton />
+            setMessage(e.target.value);
+          }}
+          disabled={!isModelLoaded}
+          onKeyDown={handleKeyDown}
+          placeholder={placeholder}
+        />
+        <VoiceButton />
+      </div>
       <button
         className="primary"
         disabled={!isModelLoaded}
-        style={buttonStyle}
         onClick={handleSendOrAbort}
       >
         {status === "responding" ? t("chat.abort") : t("chat.send")}

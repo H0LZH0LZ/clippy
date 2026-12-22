@@ -9,7 +9,7 @@ import { useTranslation } from "../contexts/useTranslation";
 const IS_WINDOWS = navigator.userAgent.includes("Windows");
 
 /**
- * Microphone next to "Send": starts Windows voice typing in the message field.
+ * Microphone inside the message field: starts Windows voice typing there.
  */
 export function VoiceButton() {
   const { activeProvider } = useChat();
