@@ -73,17 +73,12 @@ const en = {
 
   // Provider
   "provider.who": "Who answers?",
-  "provider.auto": "Automatic",
-  "provider.autoDescription":
-    "short questions to Gemini, demanding ones to Claude",
-  "provider.autoCodeDescription":
-    "short questions to Gemini, demanding ones to Claude, programming to Claude Code",
-  "provider.useClaudeCode":
-    "Programming to Claude Code (stronger model, costs more)",
+  "provider.auto": "Automatic model choice",
+  "provider.useClaudeCode": "Programming questions to Claude Code",
   "provider.autoNeedsKeys": " (needs at least two keys)",
-  "provider.claudeDescription": "Anthropic's Claude",
-  "provider.geminiDescription": "Google's Gemini",
-  "provider.openaiDescription": "OpenAI's ChatGPT",
+  "provider.claudeDescription": "by Anthropic",
+  "provider.geminiDescription": "by Google",
+  "provider.openaiDescription": "by OpenAI",
   "provider.needsKey": " (key missing)",
   "provider.connected": "(connected)",
   "provider.notSetUp": "(not set up)",
@@ -94,13 +89,13 @@ const en = {
   "provider.removeKey": "Remove key",
   "provider.model": "Model",
   "provider.useWebSearch":
-    "Allow free web search (with Gemini)",
+    "Allow free web search",
   "chat.searchSuggestions": "Search suggestions from Google",
   "provider.searchUsage.day": "Today: {used} of {limit} used, {left} left",
   "provider.searchUsage.month":
     "This month: {used} of {limit} used, {left} left",
   "chat.sources": "Sources:",
-  "provider.codeModel": "Claude Code model (programming, automatic only)",
+  "provider.codeModel": "Model for programming questions",
   "provider.noKeychain":
     "No keychain available: the key is kept only until Clippy quits.",
   "provider.geminiKeyPlaceholder": "Paste your Gemini API key",
@@ -263,17 +258,12 @@ const de: Record<TranslationKey, string> = {
   "appearance.reset": "Zurücksetzen",
 
   "provider.who": "Wer antwortet?",
-  "provider.auto": "Automatisch",
-  "provider.autoDescription":
-    "kurze Fragen an Gemini, schwierige an Claude",
-  "provider.autoCodeDescription":
-    "kurze Fragen an Gemini, schwierige an Claude, Programmierfragen an Claude Code",
-  "provider.useClaudeCode":
-    "Programmierfragen an Claude Code (stärkeres Modell, kostet mehr)",
+  "provider.auto": "Automatische Modellauswahl",
+  "provider.useClaudeCode": "Programmierfragen an Claude Code",
   "provider.autoNeedsKeys": " (braucht mindestens zwei Schlüssel)",
-  "provider.claudeDescription": "Claude von Anthropic",
-  "provider.geminiDescription": "Gemini von Google",
-  "provider.openaiDescription": "ChatGPT von OpenAI",
+  "provider.claudeDescription": "von Anthropic",
+  "provider.geminiDescription": "von Google",
+  "provider.openaiDescription": "von OpenAI",
   "provider.needsKey": " (Schlüssel fehlt)",
   "provider.connected": "(verbunden)",
   "provider.notSetUp": "(nicht eingerichtet)",
@@ -284,14 +274,14 @@ const de: Record<TranslationKey, string> = {
   "provider.removeKey": "Schlüssel entfernen",
   "provider.model": "Modell",
   "provider.useWebSearch":
-    "Kostenlose Internetsuche erlauben (über Gemini)",
+    "Kostenlose Internetsuche erlauben",
   "chat.searchSuggestions": "Suchvorschläge von Google",
   "provider.searchUsage.day":
     "Heute: {used} von {limit} verbraucht, noch {left}",
   "provider.searchUsage.month":
     "Diesen Monat: {used} von {limit} verbraucht, noch {left}",
   "chat.sources": "Quellen:",
-  "provider.codeModel": "Modell für Claude Code (Programmierfragen, nur automatisch)",
+  "provider.codeModel": "Modell für Programmierfragen",
   "provider.noKeychain":
     "Kein Schlüsselbund verfügbar: Der Schlüssel bleibt nur erhalten, bis Clippy beendet wird.",
   "provider.geminiKeyPlaceholder": "Gemini-API-Schlüssel einfügen",

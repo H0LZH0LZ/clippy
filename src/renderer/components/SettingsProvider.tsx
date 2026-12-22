@@ -43,12 +43,7 @@ export const SettingsProvider: React.FC = () => {
             onChange={() => clippyApi.setState("settings.providerMode", "auto")}
           />
           <label htmlFor="provider-auto">
-            <strong>{t("provider.auto")}</strong>:{" "}
-            {t(
-              useClaudeCode && connected.includes("claude")
-                ? "provider.autoCodeDescription"
-                : "provider.autoDescription",
-            )}
+            <strong>{t("provider.auto")}</strong>
             {canUseAuto ? "" : t("provider.autoNeedsKeys")}
           </label>
         </div>
@@ -76,7 +71,7 @@ export const SettingsProvider: React.FC = () => {
               }}
             />
             <label htmlFor={`provider-${key}`}>
-              <strong>{PROVIDER_LABELS[key]}</strong>:{" "}
+              <strong>{PROVIDER_LABELS[key]}</strong>{" "}
               {t(`provider.${key}Description`)}
               {connected.includes(key) ? "" : t("provider.needsKey")}
             </label>
