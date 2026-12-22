@@ -11,7 +11,7 @@
   --bubble-field: #fffdf3;
   --bubble-menu: #fffdf3;
   --bubble-ink: #1f2430;
-  --bubble-line: #3a3423;
+  --bubble-line: #6d7078;
   --bubble-muted: #726a4d;
   --bubble-soft: #f0e4b4;
   --bubble-accent: #0f766e;
@@ -25,6 +25,20 @@
   color: var(--bubble-ink);
 }
 
+/* Fill, outline and tail, drawn as one shape behind the content */
+.speech-bubble-shape {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.speech-bubble-shape path {
+  fill: var(--bubble-bg);
+  stroke: var(--bubble-line);
+  stroke-width: var(--bubble-border, 2px);
+  stroke-linejoin: round;
+}
+
 .speech-bubble {
   position: relative;
   box-sizing: border-box;
@@ -32,33 +46,9 @@
   flex-direction: column;
   width: 100%;
   height: 100%;
-  background: var(--bubble-bg);
-  border: 2px solid var(--bubble-line);
+  /* Keeps the content clear of the outline drawn by the shape */
+  border: var(--bubble-border, 2px) solid transparent;
   border-radius: 18px;
-}
-
-/* Tail pointing down towards the character */
-.speech-bubble::before,
-.speech-bubble::after {
-  content: "";
-  position: absolute;
-  right: 44px;
-  width: 0;
-  height: 0;
-  border-style: solid;
-}
-
-.speech-bubble::before {
-  bottom: calc(var(--bubble-tail) * -1);
-  border-width: var(--bubble-tail) 4px 0 22px;
-  border-color: var(--bubble-line) transparent transparent transparent;
-}
-
-.speech-bubble::after {
-  bottom: calc(var(--bubble-tail) * -1 + 5px);
-  right: 46px;
-  border-width: calc(var(--bubble-tail) - 4px) 3px 0 17px;
-  border-color: var(--bubble-bg) transparent transparent transparent;
 }
 
 .speech-bubble-header {
@@ -189,7 +179,7 @@
 }
 
 .speech-bubble legend {
-  background: var(--bubble-bg);
+  background: transparent;
   padding: 0 6px;
   font-weight: bold;
 }
@@ -346,35 +336,6 @@
 .speech-bubble table > tbody > tr.highlighted td {
   background: var(--bubble-ink);
   color: var(--bubble-bg);
-}
-
-/*
- * See-through fill: the tail is a single shape that sits below the bubble
- * instead of two stacked triangles, which would show through each other.
- */
-.is-translucent .speech-bubble::before {
-  display: none;
-}
-
-.is-translucent .speech-bubble::after {
-  right: 44px;
-  bottom: calc(var(--bubble-tail) * -1 - var(--bubble-border, 2px));
-  border-width: var(--bubble-tail) 4px 0 22px;
-  border-color: var(--bubble-bg) transparent transparent transparent;
-}
-
-.is-translucent .speech-bubble legend {
-  /* A solid patch behind the legend would stand out on a see-through fill */
-  background: transparent;
-}
-
-/* Dark bubble: thin light outline and see-through controls */
-.is-glass {
-  --bubble-border: 1px;
-}
-
-.is-glass .speech-bubble {
-  border-width: 1px;
 }
 
 .is-glass .speech-bubble button,

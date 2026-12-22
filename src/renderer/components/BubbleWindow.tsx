@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { clippyApi } from "../clippyApi";
 import { Chat } from "./Chat";
@@ -22,12 +22,62 @@ const BUBBLE_RGB: Record<BubbleColor, string> = {
   darkgray: "34, 37, 43",
 };
 
+// Width of the outline per color, in pixels
+const BUBBLE_BORDER: Record<BubbleColor, number> = {
+  yellow: 1.5,
+  white: 2,
+  darkgray: 1,
+};
+
+// Geometry of the bubble shape. FRAME_PADDING and TAIL_HEIGHT match the
+// padding of .speech-bubble-frame in Bubble.css.
+const FRAME_PADDING = 4;
+const TAIL_HEIGHT = 18;
+const TAIL_WIDTH = 26;
+const TAIL_RIGHT = 44;
+const TAIL_TIP_OFFSET = 22;
+const CORNER_RADIUS = 18;
+
+/**
+ * Outline of the bubble with its tail as one closed path. Drawing body and
+ * tail as a single shape keeps the outline continuous and lets a see-through
+ * fill stay even, with no overlapping layers.
+ */
+function getBubblePath(width: number, height: number, border: number) {
+  const inset = FRAME_PADDING + border / 2;
+  const left = inset;
+  const top = inset;
+  const right = width - inset;
+  const bottom = height - FRAME_PADDING - TAIL_HEIGHT - border / 2;
+  const r = Math.max(0, Math.min(CORNER_RADIUS, (bottom - top) / 2));
+  const tailRight = right - TAIL_RIGHT;
+  const tailLeft = tailRight - TAIL_WIDTH;
+  const tipX = tailLeft + TAIL_TIP_OFFSET;
+  const tipY = bottom + TAIL_HEIGHT;
+
+  return [
+    `M ${left + r} ${top}`,
+    `H ${right - r}`,
+    `A ${r} ${r} 0 0 1 ${right} ${top + r}`,
+    `V ${bottom - r}`,
+    `A ${r} ${r} 0 0 1 ${right - r} ${bottom}`,
+    `H ${tailRight}`,
+    `L ${tipX} ${tipY}`,
+    `L ${tailLeft} ${bottom}`,
+    `H ${left + r}`,
+    `A ${r} ${r} 0 0 1 ${left} ${bottom - r}`,
+    `V ${top + r}`,
+    `A ${r} ${r} 0 0 1 ${left + r} ${top}`,
+    "Z",
+  ].join(" ");
+}
+
 // Colors of the bubble: fill, input fields, soft highlights and outline
 const BUBBLE_PALETTES: Record<BubbleColor, Record<string, string>> = {
   yellow: {
     "--bubble-field": "#fffdf3",
     "--bubble-soft": "#f0e4b4",
-    "--bubble-line": "#3a3423",
+    "--bubble-line": "#6d7078",
     "--bubble-ink": "#1f2430",
     "--bubble-muted": "#726a4d",
     "--bubble-accent": "#0f766e",
@@ -75,19 +125,42 @@ export function Bubble() {
     MAX_BUBBLE_TRANSPARENCY,
     Math.max(0, settings.bubbleTransparency ?? 15),
   );
-  // A see-through fill needs the one-piece tail, see Bubble.css
-  const isTranslucent = isGlass || transparency > 0;
+  const border = BUBBLE_BORDER[bubbleColor];
   const palette = {
     ...BUBBLE_PALETTES[bubbleColor],
     "--bubble-bg": `rgba(${BUBBLE_RGB[bubbleColor]}, ${1 - transparency / 100})`,
+    "--bubble-border": `${border}px`,
   };
-  const frameClass = [
-    "speech-bubble-frame",
-    isTranslucent ? "is-translucent" : "",
-    isGlass ? "is-glass" : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
+  const frameClass = `speech-bubble-frame${isGlass ? " is-glass" : ""}`;
+  const [frameSize, setFrameSize] = useState({ width: 0, height: 0 });
+
+  // The shape is drawn to the exact size of the window
+  useEffect(() => {
+    const frame = frameRef.current;
+
+    if (!frame) {
+      return;
+    }
+
+    const view = frame.ownerDocument.defaultView || currentWindow;
+    const update = () => {
+      setFrameSize((previous) =>
+        previous.width === frame.clientWidth &&
+        previous.height === frame.clientHeight
+          ? previous
+          : { width: frame.clientWidth, height: frame.clientHeight },
+      );
+    };
+
+    update();
+
+    const ObserverClass =
+      (view as Window & typeof globalThis).ResizeObserver || ResizeObserver;
+    const observer = new ObserverClass(update);
+    observer.observe(frame);
+
+    return () => observer.disconnect();
+  }, [currentWindow]);
   const frameRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -134,7 +207,7 @@ export function Bubble() {
         parseFloat(scrollerStyle.paddingTop) +
         parseFloat(scrollerStyle.paddingBottom) +
         // Bubble border, top and bottom
-        4;
+        border * 2;
 
       clippyApi.resizeChatWindow(
         Math.ceil(header.offsetHeight + inner.scrollHeight + chrome),
@@ -149,7 +222,7 @@ export function Bubble() {
     observer.observe(inner);
 
     return () => observer.disconnect();
-  }, [isChat, currentWindow]);
+  }, [isChat, currentWindow, border]);
 
   const handleSettingsClick = useCallback(() => {
     if (currentView.startsWith("settings")) {
@@ -173,6 +246,17 @@ export function Bubble() {
       ref={frameRef}
       style={palette as React.CSSProperties}
     >
+      {frameSize.width > 0 && frameSize.height > 0 && (
+        <svg
+          className="speech-bubble-shape"
+          width={frameSize.width}
+          height={frameSize.height}
+          viewBox={`0 0 ${frameSize.width} ${frameSize.height}`}
+          aria-hidden="true"
+        >
+          <path d={getBubblePath(frameSize.width, frameSize.height, border)} />
+        </svg>
+      )}
       <div className="bubble-container speech-bubble">
         <div className="speech-bubble-header app-drag" ref={headerRef}>
           <div className="speech-bubble-title">{title}</div>
