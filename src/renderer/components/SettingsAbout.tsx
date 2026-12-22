@@ -14,9 +14,9 @@ const Link: React.FC<{ href: string; children: React.ReactNode }> = ({
   </a>
 );
 
-const FORK = (
-  <Link href="https://github.com/H0LZH0LZ/clippy">H0LZH0LZ/clippy</Link>
-);
+// Written out, so it can also be typed
+const FORK_URL = "https://github.com/H0LZH0LZ/clippy";
+const FORK = <Link href={FORK_URL}>{FORK_URL}</Link>;
 const ORIGINAL = (
   <Link href="https://github.com/felixrieseberg/clippy">Felix Rieseberg</Link>
 );
@@ -46,15 +46,14 @@ const SECTIONS: Record<Language, (versions: Partial<Versions>) => Section[]> = {
     {
       title: "Neu in dieser Fassung",
       content: (
-        <ul>
-          <li>Antworten von Claude, Gemini oder ChatGPT, auch automatisch</li>
-          <li>Aktuelles sucht Clippy bei Google im Browser</li>
-          <li>Spracheingabe über das Mikrofon</li>
-          <li>Sprechblase in drei Designs mit einstellbarer Transparenz</li>
-          <li>Größe und Animationen von Clippy einstellbar</li>
-          <li>Symbol mit Menü neben der Uhr</li>
-          <li>Deutsch und Englisch</li>
-        </ul>
+        <p>
+          Clippy antwortet jetzt mit Claude, Gemini oder ChatGPT und wählt auf
+          Wunsch selbst das passende Modell. Aktuelles sucht Clippy bei Google
+          im Browser, und Fragen kannst du auch sprechen. Die Sprechblase gibt
+          es in drei Designs mit einstellbarer Transparenz, dazu lassen sich
+          Größe und Animationen von Clippy anpassen. Das Menü liegt neben der
+          Uhr, und die Oberfläche gibt es auf Deutsch und Englisch.
+        </p>
       ),
     },
     {
@@ -101,15 +100,14 @@ const SECTIONS: Record<Language, (versions: Partial<Versions>) => Section[]> = {
     {
       title: "New in this edition",
       content: (
-        <ul>
-          <li>Answers from Claude, Gemini or ChatGPT, also automatically</li>
-          <li>Clippy looks up current topics on Google in the browser</li>
-          <li>Voice input with the microphone</li>
-          <li>Speech bubble in three designs with adjustable transparency</li>
-          <li>Adjustable size and animations of Clippy</li>
-          <li>Icon with a menu next to the clock</li>
-          <li>English and German</li>
-        </ul>
+        <p>
+          Clippy now answers with Claude, Gemini or ChatGPT and picks the right
+          model by itself if you like. It looks up current topics on Google in
+          the browser, and you can also speak your questions. The speech bubble
+          comes in three designs with adjustable transparency, and the size and
+          animations of Clippy can be changed. The menu is next to the clock,
+          and the interface is available in English and German.
+        </p>
       ),
     },
     {
