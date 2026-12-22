@@ -22,6 +22,8 @@ const clippyApi: ClippyApi = {
     ipcRenderer.invoke(IpcMessages.MINIMIZE_CHAT_WINDOW),
   maximizeChatWindow: () =>
     ipcRenderer.invoke(IpcMessages.MAXIMIZE_CHAT_WINDOW),
+  resizeChatWindow: (height: number) =>
+    ipcRenderer.invoke(IpcMessages.RESIZE_CHAT_WINDOW, height),
   onSetBubbleView(callback: (bubbleView: BubbleView) => void) {
     ipcRenderer.on(IpcMessages.SET_BUBBLE_VIEW, (_event, bubbleView) =>
       callback(bubbleView),

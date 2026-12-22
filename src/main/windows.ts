@@ -319,6 +319,40 @@ export function toggleChatWindow() {
   }
 }
 
+// The speech bubble grows with its content between these heights
+export const CHAT_WINDOW_MIN_HEIGHT = 130;
+export const CHAT_WINDOW_MAX_HEIGHT = 540;
+
+/**
+ * Resize the speech bubble to fit its content. The bubble keeps its bottom
+ * edge next to the character and grows upwards.
+ *
+ * @param requestedHeight The height the content would like to have
+ */
+export function resizeChatWindow(requestedHeight: number) {
+  const mainWindow = getMainWindow();
+  const chatWindow = getChatWindow();
+
+  if (!mainWindow || !chatWindow || !Number.isFinite(requestedHeight)) {
+    return;
+  }
+
+  const { workArea } = screen.getDisplayMatching(mainWindow.getBounds());
+  const maxHeight = Math.min(CHAT_WINDOW_MAX_HEIGHT, workArea.height);
+  const height = Math.round(
+    Math.max(CHAT_WINDOW_MIN_HEIGHT, Math.min(maxHeight, requestedHeight)),
+  );
+  const [width, currentHeight] = chatWindow.getSize();
+
+  if (height === currentHeight) {
+    return;
+  }
+
+  const position = getPopoverWindowPosition(mainWindow, { width, height });
+
+  chatWindow.setBounds({ x: position.x, y: position.y, width, height });
+}
+
 /**
  * Minimize the chat window
  */

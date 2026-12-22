@@ -17,6 +17,7 @@ export type ClippyApi = {
   toggleChatWindow: () => Promise<void>;
   minimizeChatWindow: () => Promise<void>;
   maximizeChatWindow: () => Promise<void>;
+  resizeChatWindow: (height: number) => Promise<void>;
   onSetBubbleView: (callback: (bubbleView: BubbleView) => void) => void;
   offSetBubbleView: () => void;
   popupAppMenu: () => void;

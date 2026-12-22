@@ -33,7 +33,7 @@ export function App() {
               }}
             >
               <Clippy />
-              <WindowPortal width={400} height={540}>
+              <WindowPortal width={380} height={540}>
                 <Bubble />
               </WindowPortal>
             </div>
