@@ -15,7 +15,6 @@ export const SettingsAbout: React.FC = () => {
 
   return (
     <div>
-      <h1>{t("about.heading")}</h1>
       <fieldset>
         <legend>{t("about.version")}</legend>
         <p>

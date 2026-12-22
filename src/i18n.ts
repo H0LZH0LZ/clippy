@@ -12,12 +12,10 @@ export const LANGUAGES: Record<Language, string> = {
 
 const en = {
   // Bubble
-  "bubble.chats": "Chats",
+  "bubble.chat": "Chat",
+  "bubble.history": "History",
   "bubble.settings": "Settings",
-  "bubble.back": "Back",
   "bubble.close": "Close",
-  "bubble.title.settings": "Settings",
-  "bubble.title.chats": "Chat history",
 
   // Chat
   "chat.placeholder": "Type a message, press Enter to send...",
@@ -115,7 +113,6 @@ const en = {
   "advanced.openDebug": "Open Debug File",
 
   // About
-  "about.heading": "About",
   "about.version": "Version",
   "about.unknown": "Unknown",
   "about.withElectron": "with Electron",
@@ -145,7 +142,7 @@ const en = {
   "menu.learnSpelling": "Learn Spelling",
   "menu.inspect": "Inspect Element",
   "menu.newChat": "New Chat",
-  "bubble.newChatHint": "Start a new chat. The old one stays under Chats.",
+  "bubble.newChatHint": "Start a new chat. The old one stays under History.",
   "menu.quit": "Quit Clippy",
   "menu.settings": "Settings",
   "menu.language": "Language",
@@ -181,12 +178,10 @@ const en = {
 export type TranslationKey = keyof typeof en;
 
 const de: Record<TranslationKey, string> = {
-  "bubble.chats": "Chats",
+  "bubble.chat": "Chat",
+  "bubble.history": "Verlauf",
   "bubble.settings": "Einstellungen",
-  "bubble.back": "Zurück",
   "bubble.close": "Schließen",
-  "bubble.title.settings": "Einstellungen",
-  "bubble.title.chats": "Chatverlauf",
 
   "chat.placeholder": "Nachricht eingeben, mit Enter senden...",
   "chat.placeholderNoKey":
@@ -276,7 +271,6 @@ const de: Record<TranslationKey, string> = {
   "advanced.openConfig": "Konfigurationsdatei öffnen",
   "advanced.openDebug": "Debug-Datei öffnen",
 
-  "about.heading": "Info",
   "about.version": "Version",
   "about.unknown": "Unbekannt",
   "about.withElectron": "mit Electron",
@@ -306,7 +300,7 @@ const de: Record<TranslationKey, string> = {
   "menu.inspect": "Element untersuchen",
   "menu.newChat": "Neuer Chat",
   "bubble.newChatHint":
-    "Neuen Chat beginnen. Der alte bleibt unter „Chats“ erhalten.",
+    "Neuen Chat beginnen. Der alte bleibt unter „Verlauf“ erhalten.",
   "menu.quit": "Clippy beenden",
   "menu.settings": "Einstellungen",
   "menu.language": "Sprache",

@@ -4,7 +4,7 @@ import { clippyApi } from "../clippyApi";
 import { animator } from "../clippy-animation-helpers";
 import { Chat } from "./Chat";
 import { Settings } from "./Settings";
-import { useBubbleView } from "../contexts/BubbleViewContext";
+import { BubbleView, useBubbleView } from "../contexts/BubbleViewContext";
 import { useWindow } from "../contexts/WindowContext";
 import { useChat } from "../contexts/ChatContext";
 import { Chats } from "./Chats";
@@ -159,24 +159,6 @@ const BUBBLE_PALETTES: Record<BubbleColor, Record<string, string>> = {
   },
 };
 
-type SwapLabelProps = {
-  label: string;
-  activeLabel: string;
-  isActive: boolean;
-};
-
-/**
- * A button label with two texts that keeps the width of the longer one.
- */
-function SwapLabel({ label, activeLabel, isActive }: SwapLabelProps) {
-  return (
-    <span className="swap-label">
-      <span aria-hidden={isActive}>{label}</span>
-      <span aria-hidden={!isActive}>{activeLabel}</span>
-    </span>
-  );
-}
-
 /**
  * The chat window, drawn as a speech bubble with a tail that points down
  * towards the character. In the chat view the bubble is only as tall as
@@ -248,16 +230,13 @@ export function Bubble() {
   const isChat = currentView === "chat";
 
   let content = null;
-  let title = "";
 
   if (isChat) {
     content = <Chat />;
   } else if (currentView.startsWith("settings")) {
     content = <Settings onClose={() => setCurrentView("chat")} />;
-    title = t("bubble.title.settings");
   } else if (currentView === "chats") {
     content = <Chats onClose={() => setCurrentView("chat")} />;
-    title = t("bubble.title.chats");
   }
 
   // Keep the window as tall as the bubble needs to be
@@ -304,28 +283,28 @@ export function Bubble() {
     return () => observer.disconnect();
   }, [isChat, currentWindow, border]);
 
-  const handleSettingsClick = useCallback(() => {
-    if (currentView.startsWith("settings")) {
-      setCurrentView("chat");
-    } else {
-      setCurrentView("settings");
-    }
-  }, [setCurrentView, currentView]);
-
-  const handleChatsClick = useCallback(() => {
-    if (currentView === "chats") {
-      setCurrentView("chat");
-    } else {
-      setCurrentView("chats");
-    }
-  }, [setCurrentView, currentView]);
+  // The same buttons in every view, only the highlighted one changes
+  const views: Array<{ view: BubbleView; label: string; isActive: boolean }> = [
+    { view: "chat", label: t("bubble.chat"), isActive: isChat },
+    {
+      view: "chats",
+      label: t("bubble.history"),
+      isActive: currentView === "chats",
+    },
+    {
+      view: "settings",
+      label: t("bubble.settings"),
+      isActive: currentView.startsWith("settings"),
+    },
+  ];
 
   // The old chat stays in the chat history
   const handleNewChatClick = useCallback(async () => {
     animator.react("newChat");
+    setCurrentView("chat");
     await startNewChat();
     frameRef.current?.querySelector<HTMLElement>(".chat-input")?.focus();
-  }, [startNewChat]);
+  }, [startNewChat, setCurrentView]);
 
   return (
     <div
@@ -352,46 +331,47 @@ export function Bubble() {
         </svg>
       )}
       <div className="bubble-container speech-bubble">
-        <div className="speech-bubble-header app-drag" ref={headerRef}>
-          <div className="speech-bubble-title">
-            {isChat && isModelLoaded ? (
+        <div className="speech-bubble-top" ref={headerRef}>
+          <div className="speech-bubble-header app-drag">
+            <div className="speech-bubble-new">
+              {isModelLoaded && (
+                <button
+                  className="new-chat-button app-no-drag"
+                  title={t("bubble.newChatHint")}
+                  // An answer that is still coming in belongs to the old chat
+                  disabled={
+                    status !== "idle" || (isChat && messages.length === 0)
+                  }
+                  onClick={handleNewChatClick}
+                >
+                  +<span> {t("menu.newChat")}</span>
+                </button>
+              )}
+            </div>
+            <div className="speech-bubble-actions app-no-drag">
+              {views.map(({ view, label, isActive }) => (
+                <button
+                  key={view}
+                  className={isActive ? "is-active" : undefined}
+                  aria-current={isActive ? "page" : undefined}
+                  onClick={() => {
+                    // Keep the open tab of the settings
+                    if (!isActive) {
+                      setCurrentView(view);
+                    }
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
               <button
-                className="new-chat-button app-no-drag"
-                title={t("bubble.newChatHint")}
-                // An answer that is still coming in belongs to the old chat
-                disabled={messages.length === 0 || status !== "idle"}
-                onClick={handleNewChatClick}
+                aria-label={t("bubble.close")}
+                title={t("bubble.close")}
+                onClick={() => setIsChatWindowOpen(false)}
               >
-                +<span> {t("menu.newChat")}</span>
-              </button>
-            ) : (
-              <span className="speech-bubble-title-text">{title}</span>
-            )}
-          </div>
-          <div className="speech-bubble-actions app-no-drag">
-            <div>
-              <button onClick={handleChatsClick}>
-                <SwapLabel
-                  label={t("bubble.chats")}
-                  activeLabel={t("bubble.back")}
-                  isActive={currentView === "chats"}
-                />
-              </button>
-              <button onClick={handleSettingsClick}>
-                <SwapLabel
-                  label={t("bubble.settings")}
-                  activeLabel={t("bubble.back")}
-                  isActive={currentView.startsWith("settings")}
-                />
+                ✕
               </button>
             </div>
-            <button
-              aria-label={t("bubble.close")}
-              title={t("bubble.close")}
-              onClick={() => setIsChatWindowOpen(false)}
-            >
-              ✕
-            </button>
           </div>
         </div>
         <div

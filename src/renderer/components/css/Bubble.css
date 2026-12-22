@@ -56,20 +56,27 @@
   align-items: center;
   gap: 4px;
   padding: 6px 8px 4px 14px;
+  /* Stops growing at some point, so all buttons fit at every font size */
+  font-size: min(1em, 15px);
   flex-shrink: 0;
 }
 
-.speech-bubble-title {
+/* The bubble measures this block to find its height, so the margin of the bar
+   has to stay inside of it */
+.speech-bubble-top {
+  display: flow-root;
+  flex-shrink: 0;
+}
+
+/* Holds "New Chat" */
+.speech-bubble-new {
   flex: 1;
-  font-weight: bold;
   min-width: 0;
   /* Room for the frame of the button inside */
   margin-left: -9px;
   padding-left: 9px;
-  color: var(--bubble-muted);
-  white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
+  container-type: inline-size;
 }
 
 .speech-bubble-content {
@@ -166,40 +173,27 @@
   padding: 1px 8px;
 }
 
-/* "Chats" and "Settings" are equally wide, "Close" only as wide as needed */
+/* The buttons never change their text or place, only the highlight moves */
 .speech-bubble-actions {
-  display: grid;
-  grid-template-columns: auto auto;
-  gap: 2px;
-}
-
-.speech-bubble-actions > div {
-  display: grid;
-  grid-auto-columns: 1fr;
-  grid-auto-flow: column;
+  display: flex;
   gap: 2px;
 }
 
 .speech-bubble .speech-bubble-actions button {
+  flex: none;
   min-width: 0;
 }
 
-/* With large fonts only the plus of "New Chat" is left, and a title that would
-   be cut off is hidden: the view is easy to recognize without it */
-.speech-bubble-title {
-  container-type: inline-size;
+.speech-bubble .speech-bubble-header button.is-active,
+.speech-bubble .speech-bubble-header button.is-active:hover {
+  color: var(--bubble-ink);
+  background: var(--bubble-soft);
+  border-color: transparent;
 }
 
+/* With large fonts only the plus of "New Chat" is left */
 @container (max-width: 7.5em) {
-  .new-chat-button > span,
-  .speech-bubble-title-text {
-    display: none;
-  }
-}
-
-/* Capital letters need more room */
-@container (max-width: 9.8em) {
-  .is-glass .speech-bubble-title-text {
+  .new-chat-button > span {
     display: none;
   }
 }
@@ -217,21 +211,6 @@
 
 .speech-bubble .speech-bubble-header .new-chat-button:disabled {
   opacity: 0.5;
-}
-
-/* Both labels of a header button share one cell. The button is always as wide
-   as the longer one, so its neighbors stay in place when the label changes. */
-.speech-bubble .swap-label {
-  display: inline-grid;
-}
-
-.speech-bubble .swap-label > span {
-  grid-area: 1 / 1;
-  text-align: center;
-}
-
-.speech-bubble .swap-label > span[aria-hidden="true"] {
-  visibility: hidden;
 }
 
 .speech-bubble input[type="text"],
@@ -930,13 +909,8 @@
   border-radius: 6px 6px 0 0;
 }
 
-.is-glass .speech-bubble-title {
-  color: var(--bubble-ink);
-  text-transform: uppercase;
-}
-
-.is-glass .speech-bubble-title .new-chat-button {
-  text-transform: none;
+.is-glass .speech-bubble .speech-bubble-header button.is-active {
+  background: var(--bubble-soft);
 }
 
 .is-glass .speech-bubble fieldset {
@@ -982,10 +956,6 @@
   border-radius: 14px;
 }
 
-.is-white .speech-bubble-title {
-  color: var(--bubble-ink);
-}
-
 /* Buttons are filled softly instead of outlined */
 .is-white .speech-bubble button:not(.primary),
 .is-white .speech-bubble select {
@@ -1009,6 +979,11 @@
 .is-white .speech-bubble .chat-field button.voice-button {
   background: transparent;
   border-color: transparent;
+}
+
+.is-white .speech-bubble .speech-bubble-header button.is-active,
+.is-white .speech-bubble .speech-bubble-header button.is-active:hover:not(:disabled) {
+  background: rgba(0, 0, 0, 0.1);
 }
 
 .is-white .speech-bubble .speech-bubble-header button:hover:not(:disabled) {
