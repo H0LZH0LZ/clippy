@@ -1293,3 +1293,18 @@
   margin: 4px 0 0;
   color: var(--bubble-muted);
 }
+
+/* A slider starts where the selects start, its value ends where they end */
+.speech-bubble .field-row > input[type="range"] {
+  margin-right: 0;
+  margin-left: 6px;
+}
+
+.speech-bubble .field-row > .slider-value {
+  flex: none;
+  /* Room for "90 %", so the slider does not move while dragging */
+  width: 2.8em;
+  margin-left: 6px;
+  text-align: right;
+  white-space: nowrap;
+}

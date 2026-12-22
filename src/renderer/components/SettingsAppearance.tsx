@@ -109,7 +109,7 @@ export const SettingsAppearance: React.FC = () => {
               );
             }}
           />
-          <label style={{ width: 40 }}>{transparency} %</label>
+          <span className="slider-value">{transparency} %</span>
         </div>
       </fieldset>
       <fieldset>
@@ -206,9 +206,11 @@ export const SettingsAppearance: React.FC = () => {
       <fieldset>
         <legend>{t("appearance.font")}</legend>
         <div className="field-row">
-          <label style={{ width: "7.5em" }}>{t("appearance.fontSize")}</label>
-          <label>8px</label>
+          <label htmlFor="defaultFontSize" style={{ width: "7.5em" }}>
+            {t("appearance.fontSize")}
+          </label>
           <input
+            id="defaultFontSize"
             type="range"
             min="8"
             max="20"
@@ -216,7 +218,7 @@ export const SettingsAppearance: React.FC = () => {
             value={settings.defaultFontSize}
             onChange={onChangeFontSize}
           />
-          <label>20px</label>
+          <span className="slider-value">{settings.defaultFontSize} px</span>
         </div>
         <div className="field-row">
           <label htmlFor="defaultFont" style={{ width: "7.5em" }}>
