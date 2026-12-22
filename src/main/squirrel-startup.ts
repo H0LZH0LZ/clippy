@@ -1,6 +1,7 @@
 import path from "path";
 import { spawn } from "child_process";
 import { app } from "electron";
+import { removeLoginItem } from "./autostart";
 
 // More or less the same code as electron-squirrel-startup, but with some
 // changes to make it work with TypeScript.
@@ -28,6 +29,7 @@ function check() {
     }
 
     if (cmd === "--squirrel-uninstall") {
+      removeLoginItem();
       run(["--removeShortcut=" + target + ""], app.quit);
       return true;
     }

@@ -1,6 +1,12 @@
 import Store from "electron-store";
 
-import { getChatWindow, getMainWindow, setFont, setFontSize } from "./windows";
+import {
+  dockMainWindow,
+  getChatWindow,
+  getMainWindow,
+  setFont,
+  setFontSize,
+} from "./windows";
 import { IpcMessages } from "../ipc-messages";
 import {
   DEFAULT_SETTINGS,
@@ -9,6 +15,7 @@ import {
   SharedState,
   getActiveProvider,
 } from "../sharedState";
+import { applyOpenAtLogin } from "./autostart";
 import { getCloudManager } from "./cloud";
 import { getLogger } from "./logger";
 import { setupAppMenu } from "./menu";
@@ -54,6 +61,15 @@ export class StateManager {
       settings.systemPrompt = DEFAULT_SETTINGS.systemPrompt;
     }
 
+    // Settings added after the first release default to on
+    if (settings.openAtLogin === undefined) {
+      settings.openAtLogin = DEFAULT_SETTINGS.openAtLogin;
+    }
+
+    if (settings.dockBottomRight === undefined) {
+      settings.dockBottomRight = DEFAULT_SETTINGS.dockBottomRight;
+    }
+
     settings.hasClaudeKey = getCloudManager().hasApiKey("claude");
     settings.hasGeminiKey = getCloudManager().hasApiKey("gemini");
     settings.provider = getActiveProvider(settings) || settings.provider;
@@ -86,6 +102,14 @@ export class StateManager {
 
     if (oldValue.defaultFont !== newValue.defaultFont) {
       setFont(newValue.defaultFont);
+    }
+
+    if (oldValue.openAtLogin !== newValue.openAtLogin) {
+      applyOpenAtLogin(!!newValue.openAtLogin);
+    }
+
+    if (!oldValue.dockBottomRight && newValue.dockBottomRight) {
+      dockMainWindow();
     }
 
     // Update the menu, which contains state

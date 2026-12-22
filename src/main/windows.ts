@@ -53,6 +53,8 @@ export async function createMainWindow() {
     },
   });
 
+  setupDocking(mainWindow);
+
   if (MAIN_WINDOW_VITE_DEV_SERVER_URL) {
     mainWindow.loadURL(MAIN_WINDOW_VITE_DEV_SERVER_URL);
   } else {
@@ -69,6 +71,66 @@ export async function createMainWindow() {
   mainWindow.webContents.on("context-menu", (event) => {
     event.preventDefault();
     popupAppMenu();
+  });
+}
+
+// Gap between the character and the edges of the usable screen area
+const DOCK_MARGIN = 16;
+
+/**
+ * Where the main window sits when docked: the bottom right corner of the
+ * primary display, above the taskbar.
+ */
+function getDockPosition(window: BrowserWindow): { x: number; y: number } {
+  const { workArea } = screen.getPrimaryDisplay();
+  const [width, height] = window.getSize();
+
+  return {
+    x: workArea.x + workArea.width - width - DOCK_MARGIN,
+    y: workArea.y + workArea.height - height - DOCK_MARGIN,
+  };
+}
+
+/**
+ * Move the main window to the bottom right corner if docking is enabled.
+ */
+export function dockMainWindow() {
+  const window = getMainWindow();
+
+  if (!window || window.isDestroyed()) {
+    return;
+  }
+
+  if (!getStateManager().store.get("settings").dockBottomRight) {
+    return;
+  }
+
+  const { x, y } = getDockPosition(window);
+  const [currentX, currentY] = window.getPosition();
+
+  if (currentX !== x || currentY !== y) {
+    window.setPosition(x, y);
+  }
+}
+
+/**
+ * Dock the window now and keep it docked: after it was dragged and whenever
+ * the screen layout changes (resolution, scaling, taskbar, monitors).
+ */
+function setupDocking(window: BrowserWindow) {
+  dockMainWindow();
+
+  // "moved" fires once after a drag has finished (Windows and macOS)
+  window.on("moved", dockMainWindow);
+
+  screen.on("display-metrics-changed", dockMainWindow);
+  screen.on("display-added", dockMainWindow);
+  screen.on("display-removed", dockMainWindow);
+
+  window.on("closed", () => {
+    screen.off("display-metrics-changed", dockMainWindow);
+    screen.off("display-added", dockMainWindow);
+    screen.off("display-removed", dockMainWindow);
   });
 }
 

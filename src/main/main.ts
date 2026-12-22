@@ -10,6 +10,8 @@ import { setupIpcListeners } from "./ipc";
 import { createMainWindow, setupWindowListener } from "./windows";
 import { setupAutoUpdater } from "./update";
 import { setupAppMenu } from "./menu";
+import { applyOpenAtLogin } from "./autostart";
+import { getStateManager } from "./state";
 
 async function onReady() {
   console.info(`Welcome to Clippy v${app.getVersion()}`);
@@ -19,6 +21,9 @@ async function onReady() {
   setupIpcListeners();
   setupWindowListener();
   await createMainWindow();
+
+  // Keep the login item in line with the setting, also after an update
+  applyOpenAtLogin(!!getStateManager().store.get("settings").openAtLogin);
 }
 
 app.on("ready", onReady);

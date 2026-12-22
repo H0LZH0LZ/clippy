@@ -34,6 +34,25 @@ export const SettingsAppearance: React.FC = () => {
   return (
     <div>
       <fieldset>
+        <legend>Startup and Position</legend>
+        <Checkbox
+          id="openAtLogin"
+          label="Start Clippy automatically when I sign in to this computer"
+          checked={settings.openAtLogin}
+          onChange={(checked) => {
+            clippyApi.setState("settings.openAtLogin", checked);
+          }}
+        />
+        <Checkbox
+          id="dockBottomRight"
+          label="Keep Clippy in the bottom right corner of the screen"
+          checked={settings.dockBottomRight}
+          onChange={(checked) => {
+            clippyApi.setState("settings.dockBottomRight", checked);
+          }}
+        />
+      </fieldset>
+      <fieldset>
         <legend>Window Options</legend>
         <Checkbox
           id="clippyAlwaysOnTop"
