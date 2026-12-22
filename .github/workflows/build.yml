@@ -104,7 +104,7 @@ jobs:
       - name: Test
         run: |
           mkdir test && ditto -x -k "$FILE" test
-          bash tools/smoke-test.sh test/Clippy.app/Contents/MacOS/Clippy
+          bash tools/report.sh "Smoke test macOS" node tools/smoke-test.mjs test/Clippy.app/Contents/MacOS/Clippy screenshots
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -135,13 +135,13 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y rpm fakeroot xvfb x11-xserver-utils openbox picom imagemagick
       - name: Make
         run: |
-          npm run make -- --arch=x64
+          bash tools/report.sh "Make" npm run make -- --arch=x64
           cp "$(find out/make -name '*.deb' | head -n 1)" Clippy-Linux-x64.deb
           cp "$(find out/make -name '*.rpm' | head -n 1)" Clippy-Linux-x64.rpm
       - name: Test
         # The installed package on a virtual screen with a window manager
         run: |
-          sudo apt-get install -y ./Clippy-Linux-x64.deb
+          bash tools/report.sh "Install" sudo apt-get install -y ./Clippy-Linux-x64.deb
           export DISPLAY=:99
           Xvfb :99 -screen 0 1280x800x24 &
           sleep 2
@@ -149,7 +149,8 @@ jobs:
           picom --backend xrender &
           sleep 2
           xsetroot -solid '#7fb2e5' || true
-          bash tools/smoke-test.sh "$(dpkg -L clippy | grep -E '/lib/.*/clippy$' -i | while read -r file; do [ -f "$file" ] && [ -x "$file" ] && echo "$file"; done | head -n 1)"
+          app="$(dpkg -L clippy | grep -iE '/lib/.*/clippy$' | while read -r file; do [ -f "$file" ] && [ -x "$file" ] && echo "$file"; done | head -n 1)"
+          bash tools/report.sh "Smoke test Linux" node tools/smoke-test.mjs "$app" screenshots
       - uses: actions/upload-artifact@v4
         if: always()
         with:
