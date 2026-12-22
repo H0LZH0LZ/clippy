@@ -44,6 +44,9 @@ export async function createMainWindow() {
     backgroundMaterial: "none",
     resizable: false,
     maximizable: false,
+    // Not in the taskbar. A minimized window could not be brought back then.
+    skipTaskbar: true,
+    minimizable: false,
     roundedCorners: false,
     thickFrame: false,
     title: "Clippy",
@@ -265,7 +268,7 @@ export function setupWindowOpenHandler(browserWindow: BrowserWindow) {
         // state: switching it off for the bubble also switched it off for the
         // character. Without a parent both settings work independently.
         ...(process.platform === "win32"
-          ? { skipTaskbar: true }
+          ? { skipTaskbar: true, minimizable: false }
           : { parent: browserWindow }),
       },
     };
@@ -348,6 +351,25 @@ export function toggleChatWindow() {
   } else {
     showChatWindow();
   }
+}
+
+/**
+ * Bring the character to the front, for example after a second start
+ */
+export function showMainWindow() {
+  const window = getMainWindow();
+
+  if (!window || window.isDestroyed()) {
+    return;
+  }
+
+  if (window.isMinimized()) {
+    window.restore();
+  }
+
+  window.show();
+  window.moveTop();
+  window.focus();
 }
 
 /**

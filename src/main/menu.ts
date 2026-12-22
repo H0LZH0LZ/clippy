@@ -174,6 +174,8 @@ function getFileMenu(): MenuItemConstructorOptions[] {
         label: t("menu.checkForUpdates"),
         click: () => checkForUpdates(),
       },
+      { type: "separator" },
+      { label: t("menu.quit"), role: "quit" },
     );
   }
 

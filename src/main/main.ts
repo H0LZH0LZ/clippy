@@ -7,13 +7,31 @@ if (shouldQuit) {
 
 import { app, BrowserWindow } from "electron";
 import { setupIpcListeners } from "./ipc";
-import { createMainWindow, setupWindowListener } from "./windows";
+import {
+  createMainWindow,
+  setupWindowListener,
+  showMainWindow,
+} from "./windows";
 import { setupAutoUpdater } from "./update";
 import { setupAppMenu } from "./menu";
 import { applyOpenAtLogin } from "./autostart";
 import { getStateManager } from "./state";
 
+// Without a taskbar button, starting Clippy again is the way to bring it to
+// the front. It must not open a second character.
+const isFirstInstance = shouldQuit || app.requestSingleInstanceLock();
+
+if (!isFirstInstance) {
+  app.quit();
+}
+
+app.on("second-instance", showMainWindow);
+
 async function onReady() {
+  if (!isFirstInstance) {
+    return;
+  }
+
   console.info(`Welcome to Clippy v${app.getVersion()}`);
 
   await setupAutoUpdater();
