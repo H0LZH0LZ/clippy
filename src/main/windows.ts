@@ -7,6 +7,7 @@ import { getStateManager } from "./state";
 import { CLIPPY_ZOOM_LEVELS } from "../sharedState";
 import { getDebugManager } from "./debug";
 import { popupAppMenu } from "./menu";
+import { hasTray } from "./tray";
 import { IpcMessages } from "../ipc-messages";
 import { TranslationKey, translate } from "../i18n";
 import type { ClippyEvent } from "../clippy-events";
@@ -82,13 +83,23 @@ export async function createMainWindow() {
 
   mainWindow.on("system-context-menu", (event) => {
     event.preventDefault();
-    popupAppMenu();
+    openCharacterMenu();
   });
 
   mainWindow.webContents.on("context-menu", (event) => {
     event.preventDefault();
-    popupAppMenu();
+    openCharacterMenu();
   });
+}
+
+/**
+ * The menu is next to the clock. The character only has it where there is no
+ * such icon.
+ */
+function openCharacterMenu() {
+  if (!hasTray()) {
+    popupAppMenu();
+  }
 }
 
 // Size of the window around the character at its original size

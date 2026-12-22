@@ -131,6 +131,7 @@ const en = {
 
   // Menu
   "menu.file": "File",
+  "menu.showClippy": "Show Clippy",
   "menu.view": "View",
   "menu.edit": "Edit",
   "menu.window": "Window",
@@ -301,6 +302,7 @@ const de: Record<TranslationKey, string> = {
   "about.acknowledgments": "Danksagungen",
 
   "menu.file": "Datei",
+  "menu.showClippy": "Clippy anzeigen",
   "menu.view": "Ansicht",
   "menu.edit": "Bearbeiten",
   "menu.window": "Fenster",

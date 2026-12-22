@@ -14,6 +14,7 @@ import {
 } from "./windows";
 import { setupAutoUpdater } from "./update";
 import { setupAppMenu } from "./menu";
+import { setupTray } from "./tray";
 import { applyOpenAtLogin, isAutostart } from "./autostart";
 import { getStateManager } from "./state";
 
@@ -41,6 +42,7 @@ async function onReady() {
   setupIpcListeners();
   setupWindowListener();
   await createMainWindow();
+  await setupTray();
 
   // Keep the login item in line with the setting, also after an update
   applyOpenAtLogin(!!getStateManager().store.get("settings").openAtLogin);

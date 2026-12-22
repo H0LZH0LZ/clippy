@@ -17,6 +17,7 @@ import {
   getMainWindow,
   resetClippyZoom,
   sendClippyEvent,
+  showMainWindow,
   stepClippyZoom,
 } from "./windows";
 import { GOOD_BYE_TIME } from "../clippy-events";
@@ -120,48 +121,95 @@ export function getMainAppMenu(): Menu {
   // Insert window options
   const windowMenu = menu.getMenuItemById("windowMenu");
   windowMenu?.submenu?.append(new MenuItem({ type: "separator" }));
-  windowMenu?.submenu?.append(
-    new MenuItem({
+  getWindowOptions().forEach((option) =>
+    windowMenu?.submenu?.append(new MenuItem(option)),
+  );
+
+  return menu;
+}
+
+/**
+ * The menu of the icon next to the clock
+ */
+export function getTrayMenu(): Menu {
+  return Menu.buildFromTemplate([
+    {
+      label: t("menu.showClippy"),
+      click: () => showMainWindow({ openChat: true }),
+    },
+    { type: "separator" },
+    {
+      label: t("menu.newChat"),
+      click: () => {
+        getMainWindow()?.webContents.send(IpcMessages.CHAT_NEW_CHAT);
+        openView("chat");
+      },
+    },
+    { label: t("menu.chatHistory"), click: () => openView("chats") },
+    {
+      label: t("menu.settings"),
+      click: () => openView("settings-general"),
+    },
+    { type: "separator" },
+    getLanguageMenuItem(),
+    {
+      label: t("menu.view"),
+      submenu: [
+        { label: t("menu.zoomIn"), click: () => stepClippyZoom(1) },
+        { label: t("menu.zoomOut"), click: () => stepClippyZoom(-1) },
+        { label: t("menu.resetZoom"), click: () => resetClippyZoom() },
+        { type: "separator" },
+        ...getWindowOptions(),
+      ],
+    },
+    {
+      label: t("menu.help"),
+      submenu: [
+        ...getHelpMenu(),
+        { label: t("menu.toggleDevTools"), click: () => toggleDevTools() },
+        { type: "separator" },
+        {
+          label: t("menu.checkForUpdates"),
+          click: () => {
+            sendClippyEvent("checkUpdates");
+            checkForUpdates();
+          },
+        },
+      ],
+    },
+    { type: "separator" },
+    { label: t("menu.quit"), click: () => quitWithGoodBye() },
+  ]);
+}
+
+function getWindowOptions(): MenuItemConstructorOptions[] {
+  const { store } = getStateManager();
+
+  return [
+    {
       label: t("menu.clippyOnTop"),
       type: "checkbox",
-      checked: getStateManager().store.get("settings").clippyAlwaysOnTop,
+      checked: store.get("settings").clippyAlwaysOnTop,
       click: (menuItem) => {
-        getStateManager().store.set(
-          "settings.clippyAlwaysOnTop",
-          menuItem.checked,
-        );
+        store.set("settings.clippyAlwaysOnTop", menuItem.checked);
       },
-    }),
-  );
-  windowMenu?.submenu?.append(
-    new MenuItem({
+    },
+    {
       label: t("menu.chatOnTop"),
       type: "checkbox",
-      checked: getStateManager().store.get("settings").chatAlwaysOnTop,
+      checked: store.get("settings").chatAlwaysOnTop,
       click: (menuItem) => {
-        getStateManager().store.set(
-          "settings.chatAlwaysOnTop",
-          menuItem.checked,
-        );
+        store.set("settings.chatAlwaysOnTop", menuItem.checked);
       },
-    }),
-  );
-  windowMenu?.submenu?.append(
-    new MenuItem({
-      type: "separator",
-    }),
-  );
-  windowMenu?.submenu?.append(
-    new MenuItem({
+    },
+    { type: "separator" },
+    {
       label: t("menu.toggleChat"),
       click: () => {
         getMainWindow()?.webContents.send(IpcMessages.TOGGLE_BUBBLE);
       },
-      accelerator: "Cmd+`",
-    }),
-  );
-
-  return menu;
+    },
+  ];
 }
 
 function getFileMenu(): MenuItemConstructorOptions[] {
