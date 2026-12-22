@@ -122,12 +122,12 @@ const clippyApi: ClippyApi = {
   // Cloud providers
   cloudPrompt: async (
     request: CloudPromptRequest,
-    onChunk: (text: string | null) => void,
+    onChunk: (text: string) => void,
   ) => {
     const listener = (
       _event: Electron.IpcRendererEvent,
       requestUUID: string,
-      text: string | null,
+      text: string,
     ) => {
       if (requestUUID === request.requestUUID) {
         onChunk(text);
@@ -146,7 +146,11 @@ const clippyApi: ClippyApi = {
         throw new Error(result.error || "The request failed.");
       }
 
-      return { provider: result.provider, model: result.model };
+      return {
+        text: result.text,
+        provider: result.provider,
+        model: result.model,
+      };
     } finally {
       ipcRenderer.removeListener(IpcMessages.CLOUD_CHUNK, listener);
     }

@@ -199,7 +199,7 @@ export class CloudManager {
       );
 
       if (query) {
-        return this.searchWeb(sender, request.requestUUID, query);
+        return this.searchWeb(query);
       }
     }
 
@@ -271,7 +271,7 @@ export class CloudManager {
     try {
       for (const attempt of attempts) {
         const candidate = getRouteProvider(attempt.route);
-        let hasSentText = false;
+        let text = "";
 
         const params: StreamParams = {
           apiKey: this.getApiKey(candidate)!,
@@ -286,10 +286,10 @@ export class CloudManager {
           ),
           messages,
           signal: controller.signal,
-          onText: (text: string) => {
-            if (text && !sender.isDestroyed()) {
-              hasSentText = true;
-              sender.send(IpcMessages.CLOUD_CHUNK, request.requestUUID, text);
+          onText: (chunk: string) => {
+            if (chunk && !sender.isDestroyed()) {
+              text += chunk;
+              sender.send(IpcMessages.CLOUD_CHUNK, request.requestUUID, chunk);
             }
           },
         };
@@ -305,6 +305,7 @@ export class CloudManager {
 
           return {
             ok: true,
+            text,
             provider: candidate,
             model: this.getModelLabel(candidate, params.model),
           };
@@ -327,7 +328,7 @@ export class CloudManager {
           }
 
           // Part of an answer is already on screen: do not start over
-          if (hasSentText) {
+          if (text) {
             break;
           }
         }
@@ -342,11 +343,7 @@ export class CloudManager {
   /**
    * Open the search in the browser and say so in the chat
    */
-  private async searchWeb(
-    sender: WebContents,
-    requestUUID: string,
-    query: string,
-  ): Promise<CloudPromptResult> {
+  private async searchWeb(query: string): Promise<CloudPromptResult> {
     const { language } = getStateManager().store.get("settings");
     const url = getWebSearchUrl(query);
 
@@ -358,20 +355,13 @@ export class CloudManager {
       return { ok: false, error: translate(language, "error.noBrowser") };
     }
 
-    if (!sender.isDestroyed()) {
-      // Shows the searching animation
-      sender.send(IpcMessages.CLOUD_CHUNK, requestUUID, null);
-      sender.send(
-        IpcMessages.CLOUD_CHUNK,
-        requestUUID,
-        translate(language, "chat.webSearch", {
-          // Brackets and backslashes would end the Markdown link
-          link: `[${query.replace(/[[\]\\]/g, " ")}](${url.replace(/[()]/g, (c) => (c === "(" ? "%28" : "%29"))})`,
-        }),
-      );
-    }
-
-    return { ok: true };
+    return {
+      ok: true,
+      text: translate(language, "chat.webSearch", {
+        // Brackets and backslashes would end the Markdown link
+        link: `[${query.replace(/[[\]\\]/g, " ")}](${url.replace(/[()]/g, (c) => (c === "(" ? "%28" : "%29"))})`,
+      }),
+    };
   }
 
   /**

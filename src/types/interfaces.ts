@@ -53,6 +53,9 @@ export interface CloudPromptRequest {
 }
 
 export interface CloudPromptResult {
+  // The whole answer. The chunks are only for showing it as it is written: the
+  // last ones can arrive after this result and would be lost.
+  text?: string;
   ok: boolean;
   // The provider that answered
   provider?: "claude" | "gemini" | "openai";

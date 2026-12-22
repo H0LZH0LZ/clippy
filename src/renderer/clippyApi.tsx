@@ -64,9 +64,10 @@ export type ClippyApi = {
   // Cloud providers
   cloudPrompt: (
     request: CloudPromptRequest,
-    // null: a web search starts
-    onChunk: (text: string | null) => void,
+    onChunk: (text: string) => void,
   ) => Promise<{
+    // The whole answer, also when chunks came too late
+    text?: string;
     provider?: "claude" | "gemini" | "openai";
     model?: string;
   }>;

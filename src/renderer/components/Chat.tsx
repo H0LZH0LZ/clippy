@@ -59,17 +59,7 @@ export function Chat({ style }: ChatProps) {
       let filteredContent = "";
       let hasPlayedAnimation = false;
 
-      const handleChunk = (chunk: string | null) => {
-        if (chunk === null) {
-          fullContent = "";
-          filteredContent = "";
-          hasPlayedAnimation = false;
-          setStreamingMessageContent("");
-          setStatus("thinking");
-          animator.react("searching");
-          return;
-        }
-
+      const handleChunk = (chunk: string) => {
         if (fullContent === "") {
           setStatus("responding");
         }
@@ -109,6 +99,12 @@ export function Chat({ style }: ChatProps) {
         { requestUUID, messages: history, systemPrompt: getSystemPrompt() },
         handleChunk,
       );
+
+      // Add what has not arrived in chunks
+      if (answeredBy.text && answeredBy.text !== fullContent) {
+        fullContent = "";
+        handleChunk(answeredBy.text);
+      }
 
       // An aborted request may end before any text arrived
       if (!filteredContent) {

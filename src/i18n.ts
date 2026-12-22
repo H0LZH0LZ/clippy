@@ -90,7 +90,7 @@ const en = {
   "provider.model": "Model",
   "provider.useWebSearch": "Search Google for current topics",
   "chat.webSearch":
-    "[Searching] I do not know what is going on today, but Google does. I opened the search in your browser: {link}",
+    "[Searching] I opened your browser and searched Google for: {link}",
   "error.noBrowser": "The browser could not be opened.",
   "provider.codeModel": "Model for programming questions",
   "provider.noKeychain":
@@ -266,7 +266,7 @@ const de: Record<TranslationKey, string> = {
   "provider.model": "Modell",
   "provider.useWebSearch": "Aktuelles bei Google suchen",
   "chat.webSearch":
-    "[Searching] Das weiß Google besser. Ich habe die Suche in deinem Browser geöffnet: {link}",
+    "[Searching] Ich habe deinen Browser geöffnet und bei Google gesucht: {link}",
   "error.noBrowser": "Der Browser ließ sich nicht öffnen.",
   "provider.codeModel": "Modell für Programmierfragen",
   "provider.noKeychain":
