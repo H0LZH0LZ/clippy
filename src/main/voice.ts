@@ -33,16 +33,19 @@ while (($frame = $api::FindWindowEx($none, $frame, 'ApplicationFrameWindow', $no
   $panel = $element::FromHandle($content).FindFirst('Children', (New-IdCondition 'Windows.Shell.InputApp.VoiceTypingUI'))
   if (-not $panel) { continue }
   $button = $panel.FindFirst('Descendants', (New-IdCondition 'CloseButton'))
-  if ($button) { $button.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke() }
+  if ($button) {
+    $button.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+    'closed'
+  }
 }
 `;
 
 /**
  * Run a script in a hidden PowerShell process
  *
- * @returns True if it ran without an error
+ * @returns Its output, or null if it failed
  */
-function runPowerShell(script: string): Promise<boolean> {
+function runPowerShell(script: string): Promise<string | null> {
   return new Promise((resolve) => {
     execFile(
       path.join(
@@ -54,12 +57,12 @@ function runPowerShell(script: string): Promise<boolean> {
       ),
       ["-NoProfile", "-NonInteractive", "-Command", script],
       { windowsHide: true, timeout: 10000 },
-      (error) => {
+      (error, stdout) => {
         if (error) {
           getLogger().warn("Voice input: PowerShell failed", error);
         }
 
-        resolve(!error);
+        resolve(error ? null : `${stdout}`.trim());
       },
     );
   });
@@ -67,11 +70,13 @@ function runPowerShell(script: string): Promise<boolean> {
 
 /**
  * Close the panel of Windows voice typing, if it is open
+ *
+ * @returns True if it was open
  */
-export async function stopVoiceInput(): Promise<void> {
-  if (process.platform === "win32") {
-    await runPowerShell(CLOSE_PANEL);
-  }
+export async function stopVoiceInput(): Promise<boolean> {
+  return (
+    process.platform === "win32" && !!(await runPowerShell(CLOSE_PANEL))
+  );
 }
 
 /**
@@ -106,5 +111,5 @@ export async function startVoiceInput(): Promise<boolean> {
     return false;
   }
 
-  return runPowerShell(PRESS_WIN_H);
+  return (await runPowerShell(PRESS_WIN_H)) !== null;
 }

@@ -1,8 +1,7 @@
 import { useCallback } from "react";
 
-import { clippyApi } from "../clippyApi";
 import { animator } from "../clippy-animation-helpers";
-import { startVoiceTimeout } from "../voice-timeout";
+import { toggleVoiceInput } from "../voice-timeout";
 import { useChat } from "../contexts/ChatContext";
 import { useTranslation } from "../contexts/useTranslation";
 
@@ -10,16 +9,16 @@ import { useTranslation } from "../contexts/useTranslation";
 const IS_WINDOWS = navigator.userAgent.includes("Windows");
 
 /**
- * Microphone inside the message field: starts Windows voice typing there.
+ * Microphone inside the message field: starts Windows voice typing there, another
+ * click ends it.
  */
 export function VoiceButton() {
   const { activeProvider } = useChat();
   const { t } = useTranslation();
 
   const handleClick = useCallback(async () => {
-    if (await clippyApi.startVoiceInput()) {
+    if (await toggleVoiceInput()) {
       animator.react("listening");
-      startVoiceTimeout();
     }
   }, []);
 

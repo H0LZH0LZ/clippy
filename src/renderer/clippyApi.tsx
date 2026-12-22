@@ -25,7 +25,8 @@ export type ClippyApi = {
   offSetBubbleView: () => void;
   popupAppMenu: () => void;
   startVoiceInput: () => Promise<boolean>;
-  stopVoiceInput: () => Promise<void>;
+  // True if voice typing was open
+  stopVoiceInput: () => Promise<boolean>;
   isStartedByUser: () => Promise<boolean>;
   getCursorOffset: () => Promise<{ x: number; y: number } | null>;
   onClippyEvent: (callback: (event: ClippyEvent) => void) => void;
