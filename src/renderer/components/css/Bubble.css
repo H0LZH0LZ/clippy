@@ -718,6 +718,8 @@
 /* Small note under an answer naming the provider that wrote it */
 .speech-bubble .message-provider {
   margin: 2px 0 4px 0;
-  font-size: 0.85em;
+  font-size: 0.72em;
+  letter-spacing: 0.02em;
   color: var(--bubble-muted);
+  opacity: 0.85;
 }
