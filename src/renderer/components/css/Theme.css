@@ -11,6 +11,10 @@
   font-family: Tahoma, Arial, sans-serif;
 }
 
+.clippy[data-font="Trebuchet MS"] {
+  font-family: "Trebuchet MS", "Segoe UI", Tahoma, Arial, sans-serif;
+}
+
 .clippy[data-font="Raleway"] {
   font-family: "Raleway", "Segoe UI", Tahoma, Arial, sans-serif;
 }

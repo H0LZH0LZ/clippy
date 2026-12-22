@@ -16,13 +16,47 @@ import { BubbleColor, MAX_BUBBLE_TRANSPARENCY } from "../../sharedState";
 // process caps it at the largest size the bubble may have.
 const FULL_HEIGHT = 10000;
 
-// Fill color of each bubble as R, G, B. The transparency setting supplies
+// Fill color of each bubble as R, G, B. The dark one is mixed below. The transparency setting supplies
 // the alpha, so every color fades by the same amount.
-const BUBBLE_RGB: Record<BubbleColor, string> = {
+const BUBBLE_RGB: Record<Exclude<BubbleColor, "darkgray">, string> = {
   yellow: "255, 248, 220",
   white: "255, 255, 255",
-  darkgray: "34, 37, 43",
 };
+
+/**
+ * The dark bubble is black like the skin it follows. When it gets solid, it
+ * turns into a dark gray, or the black bars behind headings would disappear.
+ */
+function getBubbleRgb(color: BubbleColor, opacity: number) {
+  if (color !== "darkgray") {
+    return BUBBLE_RGB[color];
+  }
+
+  const gray = Math.round(30 * Math.max(0, (opacity - 0.38) / 0.62));
+
+  return `${gray}, ${gray}, ${gray}`;
+}
+
+/**
+ * Opacity of the bubble for a transparency in percent. The dark bubble looks
+ * like the "illustro" skin of Rainmeter: there a transparency of 30% leaves
+ * the black background 38% opaque. It still starts out solid at 0%.
+ */
+function getBubbleOpacity(color: BubbleColor, transparency: number) {
+  const opacity = 1 - transparency / 100;
+
+  return color === "darkgray"
+    ? Math.max(0.15, Math.pow(opacity, 2.69))
+    : opacity;
+}
+
+/**
+ * Opacity of the darker bar behind headings. The less can be seen through the
+ * bubble, the stronger it has to be to stand out.
+ */
+function getBarOpacity(opacity: number) {
+  return 0.16 + 0.34 * Math.max(0, (opacity - 0.38) / 0.62);
+}
 
 // Width of the outline per color, in pixels
 const BUBBLE_BORDER: Record<BubbleColor, number> = {
@@ -38,20 +72,29 @@ const TAIL_HEIGHT = 18;
 const TAIL_WIDTH = 26;
 const TAIL_RIGHT = 44;
 const TAIL_TIP_OFFSET = 22;
-const CORNER_RADIUS = 18;
+const CORNER_RADIUS: Record<BubbleColor, number> = {
+  yellow: 18,
+  white: 18,
+  darkgray: 7,
+};
 
 /**
  * Outline of the bubble with its tail as one closed path. Drawing body and
  * tail as a single shape keeps the outline continuous and lets a see-through
  * fill stay even, with no overlapping layers.
  */
-function getBubblePath(width: number, height: number, border: number) {
+function getBubblePath(
+  width: number,
+  height: number,
+  border: number,
+  radius: number,
+) {
   const inset = FRAME_PADDING + border / 2;
   const left = inset;
   const top = inset;
   const right = width - inset;
   const bottom = height - FRAME_PADDING - TAIL_HEIGHT - border / 2;
-  const r = Math.max(0, Math.min(CORNER_RADIUS, (bottom - top) / 2));
+  const r = Math.max(0, Math.min(radius, (bottom - top) / 2));
   const tailRight = right - TAIL_RIGHT;
   const tailLeft = tailRight - TAIL_WIDTH;
   const tipX = tailLeft + TAIL_TIP_OFFSET;
@@ -102,15 +145,16 @@ const BUBBLE_PALETTES: Record<BubbleColor, Record<string, string>> = {
     "--bubble-primary-ink": "#ffffff",
   },
   darkgray: {
-    "--bubble-field": "rgba(255, 255, 255, 0.09)",
-    "--bubble-soft": "rgba(255, 255, 255, 0.16)",
-    "--bubble-line": "rgba(255, 255, 255, 0.34)",
-    "--bubble-ink": "#f5f7f9",
-    "--bubble-muted": "rgba(255, 255, 255, 0.68)",
-    // Warm amber accent on the dark glass
-    "--bubble-accent": "#edb65c",
+    // Text, accent and outline are the values of the "illustro" skin
+    "--bubble-field": "rgba(255, 255, 255, 0.06)",
+    "--bubble-soft": "rgba(255, 255, 255, 0.12)",
+    "--bubble-line": "rgba(255, 255, 255, 0.26)",
+    "--bubble-outline": "rgba(104, 104, 104, 0.31)",
+    "--bubble-ink": "rgba(255, 255, 255, 0.8)",
+    "--bubble-muted": "rgba(255, 255, 255, 0.6)",
+    "--bubble-accent": "#ebaa00",
     "--bubble-accent-ink": "#14161a",
-    "--bubble-menu": "#22252b",
+    "--bubble-menu": "#181818",
   },
 };
 
@@ -159,9 +203,11 @@ export function Bubble() {
     Math.max(0, settings.bubbleTransparency ?? 15),
   );
   const border = BUBBLE_BORDER[bubbleColor];
+  const opacity = getBubbleOpacity(bubbleColor, transparency);
   const palette = {
     ...BUBBLE_PALETTES[bubbleColor],
-    "--bubble-bg": `rgba(${BUBBLE_RGB[bubbleColor]}, ${1 - transparency / 100})`,
+    "--bubble-bg": `rgba(${getBubbleRgb(bubbleColor, opacity)}, ${opacity})`,
+    "--bubble-bar": `rgba(0, 0, 0, ${getBarOpacity(opacity)})`,
     "--bubble-border": `${border}px`,
   };
   const frameClass = `speech-bubble-frame${isGlass ? " is-glass" : ""}`;
@@ -294,7 +340,14 @@ export function Bubble() {
           viewBox={`0 0 ${frameSize.width} ${frameSize.height}`}
           aria-hidden="true"
         >
-          <path d={getBubblePath(frameSize.width, frameSize.height, border)} />
+          <path
+            d={getBubblePath(
+              frameSize.width,
+              frameSize.height,
+              border,
+              CORNER_RADIUS[bubbleColor],
+            )}
+          />
         </svg>
       )}
       <div className="bubble-container speech-bubble">
@@ -308,27 +361,29 @@ export function Bubble() {
                 disabled={messages.length === 0 || status !== "idle"}
                 onClick={handleNewChatClick}
               >
-                + {t("menu.newChat")}
+                +<span> {t("menu.newChat")}</span>
               </button>
             ) : (
-              title
+              <span className="speech-bubble-title-text">{title}</span>
             )}
           </div>
-          <div className="app-no-drag" style={{ display: "flex", gap: "2px" }}>
-            <button onClick={handleChatsClick}>
-              <SwapLabel
-                label={t("bubble.chats")}
-                activeLabel={t("bubble.back")}
-                isActive={currentView === "chats"}
-              />
-            </button>
-            <button onClick={handleSettingsClick}>
-              <SwapLabel
-                label={t("bubble.settings")}
-                activeLabel={t("bubble.back")}
-                isActive={currentView.startsWith("settings")}
-              />
-            </button>
+          <div className="speech-bubble-actions app-no-drag">
+            <div>
+              <button onClick={handleChatsClick}>
+                <SwapLabel
+                  label={t("bubble.chats")}
+                  activeLabel={t("bubble.back")}
+                  isActive={currentView === "chats"}
+                />
+              </button>
+              <button onClick={handleSettingsClick}>
+                <SwapLabel
+                  label={t("bubble.settings")}
+                  activeLabel={t("bubble.back")}
+                  isActive={currentView.startsWith("settings")}
+                />
+              </button>
+            </div>
             <button
               aria-label={t("bubble.close")}
               title={t("bubble.close")}

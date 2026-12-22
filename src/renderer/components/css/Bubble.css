@@ -34,7 +34,7 @@
 
 .speech-bubble-shape path {
   fill: var(--bubble-bg);
-  stroke: var(--bubble-line);
+  stroke: var(--bubble-outline, var(--bubble-line));
   stroke-width: var(--bubble-border, 2px);
   stroke-linejoin: round;
 }
@@ -164,6 +164,44 @@
 /* Same size as at rest, so nothing moves while the button is pressed */
 .speech-bubble .speech-bubble-header button:active:not(:disabled) {
   padding: 1px 8px;
+}
+
+/* "Chats" and "Settings" are equally wide, "Close" only as wide as needed */
+.speech-bubble-actions {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 2px;
+}
+
+.speech-bubble-actions > div {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: 2px;
+}
+
+.speech-bubble .speech-bubble-actions button {
+  min-width: 0;
+}
+
+/* With large fonts only the plus of "New Chat" is left, and a title that would
+   be cut off is hidden: the view is easy to recognize without it */
+.speech-bubble-title {
+  container-type: inline-size;
+}
+
+@container (max-width: 7.5em) {
+  .new-chat-button > span,
+  .speech-bubble-title-text {
+    display: none;
+  }
+}
+
+/* Capital letters need more room */
+@container (max-width: 9.8em) {
+  .is-glass .speech-bubble-title-text {
+    display: none;
+  }
 }
 
 .speech-bubble .speech-bubble-header .new-chat-button {
@@ -875,4 +913,65 @@
 .speech-bubble .chat-field button.voice-button:hover,
 .speech-bubble .chat-field button.voice-button:focus-visible {
   opacity: 1;
+}
+
+/* ---- Dark bubble in the look of the Rainmeter skin "illustro" ---- */
+
+.is-glass .speech-bubble {
+  border-radius: 7px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+/* Every heading sits on a darker bar, like the title of a skin */
+.is-glass .speech-bubble-header {
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  background: var(--bubble-bar);
+  border-radius: 6px 6px 0 0;
+}
+
+.is-glass .speech-bubble-title {
+  color: var(--bubble-ink);
+  text-transform: uppercase;
+}
+
+.is-glass .speech-bubble-title .new-chat-button {
+  text-transform: none;
+}
+
+.is-glass .speech-bubble fieldset {
+  overflow: hidden;
+  padding: 0 12px 10px;
+  border-color: var(--bubble-outline);
+  border-radius: 6px;
+}
+
+/* Floating takes the legend out of the frame and into the box */
+.is-glass .speech-bubble fieldset > legend {
+  float: left;
+  box-sizing: border-box;
+  width: calc(100% + 24px);
+  margin: 0 -12px 10px;
+  padding: 5px 12px;
+  text-align: center;
+  text-transform: uppercase;
+  background: var(--bubble-bar);
+}
+
+.is-glass .speech-bubble fieldset > legend + * {
+  clear: both;
+}
+
+.is-glass .speech-bubble button,
+.is-glass .speech-bubble select,
+.is-glass .speech-bubble textarea,
+.is-glass .speech-bubble input[type="text"],
+.is-glass .speech-bubble input[type="password"],
+.is-glass .speech-bubble menu[role="tablist"] > li,
+.is-glass .speech-bubble .sunken-panel {
+  border-radius: 4px;
+}
+
+.is-glass .speech-bubble table > thead > tr > * {
+  background: var(--bubble-bar);
 }
