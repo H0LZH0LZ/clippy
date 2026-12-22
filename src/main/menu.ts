@@ -14,11 +14,39 @@ import type { BubbleView } from "../renderer/contexts/BubbleViewContext";
 import { getMainWindow, toggleChatWindow } from "./windows";
 import { IpcMessages } from "../ipc-messages";
 import { checkForUpdates } from "./update";
+import { LANGUAGES, Language, TranslationKey, translate } from "../i18n";
 import {
   closeInspector,
   getIsInspectorEnabled,
   openInspector,
 } from "./debugger";
+
+/**
+ * Translate a menu text into the language chosen in the settings
+ */
+function t(key: TranslationKey, values?: Record<string, string>) {
+  return translate(
+    getStateManager().store.get("settings").language,
+    key,
+    values,
+  );
+}
+
+function getLanguageMenuItem(): MenuItemConstructorOptions {
+  const current = getStateManager().store.get("settings").language || "en";
+
+  return {
+    label: t("menu.language"),
+    submenu: (Object.keys(LANGUAGES) as Language[]).map((language) => ({
+      label: LANGUAGES[language],
+      type: "radio" as const,
+      checked: current === language,
+      click: () => {
+        getStateManager().store.set("settings.language", language);
+      },
+    })),
+  };
+}
 
 /**
  * Setup the application menu
@@ -47,11 +75,11 @@ export function getMainAppMenu(): Menu {
       ? ([{ role: "appMenu", id: "appMenu" }] as MenuItemConstructorOptions[])
       : []),
     {
-      label: "File",
+      label: t("menu.file"),
       submenu: getFileMenu(),
     },
     { role: "editMenu" },
-    { label: "View", submenu: getViewMenu() },
+    { label: t("menu.view"), submenu: getViewMenu() },
     {
       role: "windowMenu",
       id: "windowMenu",
@@ -68,7 +96,7 @@ export function getMainAppMenu(): Menu {
     appMenu?.submenu?.insert(
       4,
       new MenuItem({
-        label: "Check for Updates…",
+        label: t("menu.checkForUpdates"),
         click: () => checkForUpdates(),
       }),
     );
@@ -80,7 +108,7 @@ export function getMainAppMenu(): Menu {
   windowMenu?.submenu?.append(new MenuItem({ type: "separator" }));
   windowMenu?.submenu?.append(
     new MenuItem({
-      label: "Always Show Clippy on Top",
+      label: t("menu.clippyOnTop"),
       type: "checkbox",
       checked: getStateManager().store.get("settings").clippyAlwaysOnTop,
       click: (menuItem) => {
@@ -93,7 +121,7 @@ export function getMainAppMenu(): Menu {
   );
   windowMenu?.submenu?.append(
     new MenuItem({
-      label: "Always Show Chat Window on Top",
+      label: t("menu.chatOnTop"),
       type: "checkbox",
       checked: getStateManager().store.get("settings").chatAlwaysOnTop,
       click: (menuItem) => {
@@ -111,7 +139,7 @@ export function getMainAppMenu(): Menu {
   );
   windowMenu?.submenu?.append(
     new MenuItem({
-      label: "Toggle Chat Window",
+      label: t("menu.toggleChat"),
       click: () => toggleChatWindow(),
       accelerator: "Cmd+`",
     }),
@@ -123,7 +151,7 @@ export function getMainAppMenu(): Menu {
 function getFileMenu(): MenuItemConstructorOptions[] {
   const template: MenuItemConstructorOptions[] = [
     {
-      label: "New Chat",
+      label: t("menu.newChat"),
       accelerator: "CmdOrCtrl+N",
       click: () => {
         getMainWindow()?.webContents.send(IpcMessages.CHAT_NEW_CHAT);
@@ -136,13 +164,14 @@ function getFileMenu(): MenuItemConstructorOptions[] {
     template.push(
       { type: "separator" },
       {
-        label: "Settings",
+        label: t("menu.settings"),
         click: () => openView("settings-general"),
         accelerator: "CmdOrCtrl+,",
       },
+      getLanguageMenuItem(),
       { type: "separator" },
       {
-        label: "Check for Updates…",
+        label: t("menu.checkForUpdates"),
         click: () => checkForUpdates(),
       },
     );
@@ -154,14 +183,15 @@ function getFileMenu(): MenuItemConstructorOptions[] {
 function getViewMenu(): MenuItemConstructorOptions[] {
   return [
     {
-      label: "Chat",
+      label: t("menu.chat"),
       click: () => openView("chat"),
     },
     {
-      label: "Chat History",
+      label: t("menu.chatHistory"),
       click: () => openView("chats"),
     },
     { type: "separator" },
+    ...(process.platform === "win32" ? [] : [getLanguageMenuItem()]),
     { role: "toggleDevTools" },
     { type: "separator" },
     { role: "resetZoom" },
@@ -172,27 +202,27 @@ function getViewMenu(): MenuItemConstructorOptions[] {
 
 function getSettingsMenuItem(): MenuItem {
   return new MenuItem({
-    label: "Settings",
+    label: t("menu.settings"),
     submenu: Menu.buildFromTemplate([
       {
-        label: "General",
+        label: t("menu.general"),
         click: () => openView("settings-general"),
         accelerator: "CmdOrCtrl+,",
       },
       {
-        label: "Provider",
+        label: t("tab.provider"),
         click: () => openView("settings-provider"),
       },
       {
-        label: "Parameters",
+        label: t("tab.parameters"),
         click: () => openView("settings-parameters"),
       },
       {
-        label: "Advanced",
+        label: t("tab.advanced"),
         click: () => openView("settings-advanced"),
       },
       {
-        label: "About",
+        label: t("tab.about"),
         click: () => openView("settings-about"),
       },
     ]),
@@ -202,13 +232,13 @@ function getSettingsMenuItem(): MenuItem {
 function getHelpMenu(): MenuItemConstructorOptions[] {
   return [
     {
-      label: "Open Clippy Website",
+      label: t("menu.website"),
       click: () => {
         shell.openExternal("https://felixrieseberg.github.io/clippy/");
       },
     },
     {
-      label: "Report an Issue",
+      label: t("menu.reportIssue"),
       click: () => {
         shell.openExternal("https://github.com/felixrieseberg/clippy/issues");
       },
@@ -217,7 +247,7 @@ function getHelpMenu(): MenuItemConstructorOptions[] {
       type: "separator",
     },
     {
-      label: "Open All Developer Tools",
+      label: t("menu.devTools"),
       click: () => {
         const windows = BrowserWindow.getAllWindows();
         for (const window of windows) {
@@ -226,7 +256,7 @@ function getHelpMenu(): MenuItemConstructorOptions[] {
       },
     },
     {
-      label: "Enable Main Process Debugger",
+      label: t("menu.debugger"),
       type: "checkbox",
       checked: getIsInspectorEnabled(),
       click: () => {
@@ -237,7 +267,7 @@ function getHelpMenu(): MenuItemConstructorOptions[] {
       type: "separator",
     },
     {
-      label: "Open Logs",
+      label: t("menu.openLogs"),
       click: () => {
         try {
           const fileTransport = getLogger().transports.file as FileTransport;
@@ -251,8 +281,8 @@ function getHelpMenu(): MenuItemConstructorOptions[] {
           getLogger().error("Failed to open logs", error);
           dialog.showMessageBox({
             type: "error",
-            title: "Error",
-            message: `Failed to open logs. The error was: ${error}. I'd normally tell you to check the logs for more details, but... well, you can't.`,
+            title: t("menu.logsErrorTitle"),
+            message: t("menu.logsError", { error: `${error}` }),
           });
         }
       },

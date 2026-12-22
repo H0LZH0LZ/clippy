@@ -2,9 +2,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { clippyApi } from "../clippyApi";
 import { useSharedState } from "../contexts/SharedStateContext";
 import { DEFAULT_SYSTEM_PROMPT } from "../../sharedState";
+import { useTranslation } from "../contexts/useTranslation";
 
 export const SettingsParameters: React.FC = () => {
   const { settings } = useSharedState();
+  const { t } = useTranslation();
   const [tempSystemPrompt, setTempSystemPrompt] = useState(
     settings.systemPrompt,
   );
@@ -23,24 +25,18 @@ export const SettingsParameters: React.FC = () => {
   }, []);
 
   const handleSystemPromptReset = useCallback(() => {
-    const confirmed = window.confirm(
-      "Are you sure you want to reset the system prompt to the default? This will overwrite any customizations you have made.",
-    );
+    const confirmed = window.confirm(t("prompt.confirmReset"));
 
     if (confirmed) {
       setTempSystemPrompt(DEFAULT_SYSTEM_PROMPT);
     }
-  }, []);
+  }, [t]);
 
   return (
     <fieldset>
-      <legend>System Prompt</legend>
+      <legend>{t("prompt.legend")}</legend>
       <div className="field-row-stacked">
-        <label htmlFor="systemPrompt">
-          Sent to Claude or Gemini with every message. The key "[LIST OF
-          ANIMATIONS]" will be automatically replaced by a full list of all
-          available animations.
-        </label>
+        <label htmlFor="systemPrompt">{t("prompt.label")}</label>
         <textarea
           id="systemPrompt"
           rows={8}
@@ -53,7 +49,7 @@ export const SettingsParameters: React.FC = () => {
       </div>
       <div className="field-row-stacked">
         <button onClick={handleSystemPromptReset} style={{ width: 100 }}>
-          Reset
+          {t("prompt.reset")}
         </button>
       </div>
     </fieldset>

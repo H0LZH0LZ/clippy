@@ -6,10 +6,45 @@ import { Settings } from "./Settings";
 import { useBubbleView } from "../contexts/BubbleViewContext";
 import { useWindow } from "../contexts/WindowContext";
 import { Chats } from "./Chats";
+import { useSharedState } from "../contexts/SharedStateContext";
+import { useTranslation } from "../contexts/useTranslation";
+import { BubbleColor } from "../../sharedState";
 
 // Asked for by views that should use all the room there is. The main
 // process caps it at the largest size the bubble may have.
 const FULL_HEIGHT = 10000;
+
+// Colors of the bubble: fill, input fields, soft highlights and outline
+const BUBBLE_PALETTES: Record<BubbleColor, Record<string, string>> = {
+  yellow: {
+    "--bubble-bg": "#ffeeaa",
+    "--bubble-field": "#fff9e0",
+    "--bubble-soft": "#f6dd7c",
+    "--bubble-line": "#33290a",
+    "--bubble-muted": "#6f6235",
+  },
+  white: {
+    "--bubble-bg": "#ffffff",
+    "--bubble-field": "#ffffff",
+    "--bubble-soft": "#eef1f5",
+    "--bubble-line": "#1f2430",
+    "--bubble-muted": "#6b7280",
+  },
+  mint: {
+    "--bubble-bg": "#d9f5e3",
+    "--bubble-field": "#f2fcf5",
+    "--bubble-soft": "#b6e8c8",
+    "--bubble-line": "#12331f",
+    "--bubble-muted": "#44664f",
+  },
+  sky: {
+    "--bubble-bg": "#d8ebfb",
+    "--bubble-field": "#f1f8fe",
+    "--bubble-soft": "#b5d7f4",
+    "--bubble-line": "#12283d",
+    "--bubble-muted": "#47607a",
+  },
+};
 
 /**
  * The chat window, drawn as a speech bubble with a tail that points down
@@ -19,6 +54,10 @@ const FULL_HEIGHT = 10000;
 export function Bubble() {
   const { currentView, setCurrentView } = useBubbleView();
   const { currentWindow } = useWindow();
+  const { settings } = useSharedState();
+  const { t } = useTranslation();
+  const palette =
+    BUBBLE_PALETTES[settings.bubbleColor || "yellow"] || BUBBLE_PALETTES.yellow;
   const frameRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -32,10 +71,10 @@ export function Bubble() {
     content = <Chat />;
   } else if (currentView.startsWith("settings")) {
     content = <Settings onClose={() => setCurrentView("chat")} />;
-    title = "Settings";
+    title = t("bubble.title.settings");
   } else if (currentView === "chats") {
     content = <Chats onClose={() => setCurrentView("chat")} />;
-    title = "Chat history";
+    title = t("bubble.title.chats");
   }
 
   // Keep the window as tall as the bubble needs to be
@@ -99,20 +138,26 @@ export function Bubble() {
   }, [setCurrentView, currentView]);
 
   return (
-    <div className="speech-bubble-frame" ref={frameRef}>
+    <div
+      className="speech-bubble-frame"
+      ref={frameRef}
+      style={palette as React.CSSProperties}
+    >
       <div className="bubble-container speech-bubble">
         <div className="speech-bubble-header app-drag" ref={headerRef}>
           <div className="speech-bubble-title">{title}</div>
           <div className="app-no-drag" style={{ display: "flex", gap: "2px" }}>
             <button onClick={handleChatsClick}>
-              {currentView === "chats" ? "Back" : "Chats"}
+              {currentView === "chats" ? t("bubble.back") : t("bubble.chats")}
             </button>
             <button onClick={handleSettingsClick}>
-              {currentView.startsWith("settings") ? "Back" : "Settings"}
+              {currentView.startsWith("settings")
+                ? t("bubble.back")
+                : t("bubble.settings")}
             </button>
             <button
-              aria-label="Close"
-              title="Close"
+              aria-label={t("bubble.close")}
+              title={t("bubble.close")}
               onClick={() => clippyApi.toggleChatWindow()}
             >
               ✕

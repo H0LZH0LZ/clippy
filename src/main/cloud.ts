@@ -19,6 +19,7 @@ import {
 } from "../types/interfaces";
 import { getLogger } from "./logger";
 import { getStateManager } from "./state";
+import { Language, translate } from "../i18n";
 
 const MAX_OUTPUT_TOKENS = 4096;
 
@@ -103,7 +104,7 @@ export class CloudManager {
     if (!provider || !apiKey) {
       return {
         ok: false,
-        error: "No API key saved yet. Add one in Settings > Provider.",
+        error: translate(settings.language, "error.noKey"),
       };
     }
 
@@ -139,7 +140,7 @@ export class CloudManager {
         return { ok: false, aborted: true };
       }
 
-      const message = describeError(error);
+      const message = describeError(error, settings.language);
       getLogger().warn(
         `Cloud: ${PROVIDER_LABELS[provider]} request failed`,
         message,
@@ -263,20 +264,20 @@ export function normalizeMessages(
   return result;
 }
 
-function describeError(error: unknown): string {
+function describeError(error: unknown, language?: Language): string {
   const status = (error as { status?: number })?.status;
   const message = error instanceof Error ? error.message : String(error);
 
   if (status === 401 || status === 403) {
-    return "The API key was rejected. Check it in Settings > Provider.";
+    return translate(language, "error.keyRejected");
   }
 
   if (status === 404) {
-    return `The model was not found. Check the model name in Settings > Provider. (${message})`;
+    return translate(language, "error.modelNotFound", { message });
   }
 
   if (status === 429) {
-    return "Rate limit or quota reached. Try again in a moment.";
+    return translate(language, "error.rateLimit");
   }
 
   return message;

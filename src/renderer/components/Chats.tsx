@@ -3,6 +3,8 @@ import { TableView } from "./TableView";
 import { formatDistance } from "date-fns";
 import { clippyApi } from "../clippyApi";
 import { useState } from "react";
+import { de as deLocale } from "date-fns/locale";
+import { useTranslation } from "../contexts/useTranslation";
 
 export type SettingsTab = "general" | "model" | "advanced" | "about";
 
@@ -18,6 +20,7 @@ export const Chats: React.FC<SettingsProps> = ({ onClose }) => {
     deleteChat,
     deleteAllChats,
   } = useChat();
+  const { t, language } = useTranslation();
   const [isDeleting, setIsDeleting] = useState(false);
   const [selectedChatIndex, setSelectedChatIndex] = useState<number | null>(
     null,
@@ -27,6 +30,7 @@ export const Chats: React.FC<SettingsProps> = ({ onClose }) => {
     id: chat.id,
     lastUpdated: formatDistance(chat.updatedAt, new Date(), {
       addSuffix: true,
+      locale: language === "de" ? deLocale : undefined,
     }),
     preview: chat.preview,
   }));
@@ -48,7 +52,7 @@ export const Chats: React.FC<SettingsProps> = ({ onClose }) => {
   };
 
   const handleDeleteChat = async (chatId: string) => {
-    if (!confirm("Are you sure you want to delete this chat?")) {
+    if (!confirm(t("chats.confirmDelete"))) {
       return;
     }
 
@@ -76,11 +80,7 @@ export const Chats: React.FC<SettingsProps> = ({ onClose }) => {
   };
 
   const handleDeleteAllChats = async () => {
-    if (
-      !confirm(
-        "Are you sure you want to delete ALL chats? This cannot be undone.",
-      )
-    ) {
+    if (!confirm(t("chats.confirmDeleteAll"))) {
       return;
     }
 
@@ -96,8 +96,8 @@ export const Chats: React.FC<SettingsProps> = ({ onClose }) => {
   };
 
   const columns = [
-    { key: "preview", header: "Preview" },
-    { key: "lastUpdated", header: "Last Updated" },
+    { key: "preview", header: t("chats.preview") },
+    { key: "lastUpdated", header: t("chats.lastUpdated") },
   ];
 
   return (
@@ -118,22 +118,22 @@ export const Chats: React.FC<SettingsProps> = ({ onClose }) => {
           alignItems: "center",
         }}
       >
-        <h1>Chats</h1>
+        <h1>{t("chats.heading")}</h1>
         <div style={{ display: "flex", gap: "8px" }}>
           <button
             onClick={handleRestoreChat}
             disabled={selectedChatIndex === null}
           >
-            Restore Chat
+            {t("chats.restore")}
           </button>
           <button
             onClick={handleDeleteSelected}
             disabled={isDeleting || selectedChatIndex === null}
           >
-            Delete Selected
+            {t("chats.deleteSelected")}
           </button>
           <button onClick={handleDeleteAllChats} disabled={isDeleting}>
-            Delete All Chats
+            {t("chats.deleteAll")}
           </button>
         </div>
       </div>

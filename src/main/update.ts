@@ -1,5 +1,7 @@
 import { app, autoUpdater, dialog, shell } from "electron";
 import { getLogger } from "./logger";
+import { getStateManager } from "./state";
+import { translate } from "../i18n";
 
 const IS_UPDATE_FEED_CONFIGURED = false;
 
@@ -43,11 +45,12 @@ export function getIsNewUpdateAvailable() {
  */
 export async function checkForUpdates() {
   if (!IS_UPDATE_FEED_CONFIGURED) {
+    const language = getStateManager().store.get("settings").language;
+
     return dialog.showMessageBox({
       type: "info",
-      title: "Update Check",
-      message:
-        "This is a custom build of Clippy without an update feed. To update, install a newer setup file.",
+      title: translate(language, "update.title"),
+      message: translate(language, "update.noFeed"),
     });
   }
 

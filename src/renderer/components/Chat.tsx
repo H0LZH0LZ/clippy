@@ -6,6 +6,7 @@ import { ANIMATION_KEYS_BRACKETS } from "../clippy-animation-helpers";
 import { useChat } from "../contexts/ChatContext";
 import { clippyApi } from "../clippyApi";
 import { SetupGuide } from "./SetupGuide";
+import { useTranslation } from "../contexts/useTranslation";
 import { CloudChatMessage } from "../../types/interfaces";
 
 export type ChatProps = {
@@ -22,6 +23,7 @@ export function Chat({ style }: ChatProps) {
     activeProvider,
     getSystemPrompt,
   } = useChat();
+  const { t } = useTranslation();
   const [streamingMessageContent, setStreamingMessageContent] =
     useState<string>("");
   const [lastRequestUUID, setLastRequestUUID] = useState<string>(
@@ -115,7 +117,7 @@ export function Chat({ style }: ChatProps) {
         id: crypto.randomUUID(),
         children: (
           <p>
-            Sorry, that request did not go through:{" "}
+            {t("chat.error")}{" "}
             {error instanceof Error ? error.message : String(error)}
           </p>
         ),

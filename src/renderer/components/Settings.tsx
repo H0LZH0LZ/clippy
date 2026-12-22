@@ -8,6 +8,7 @@ import { SettingsAppearance } from "./SettingsAppearance";
 import { SettingsAbout } from "./SettingsAbout";
 import { SettingsParameters } from "./SettingsParameters";
 import { SettingsProvider } from "./SettingsProvider";
+import { useTranslation } from "../contexts/useTranslation";
 
 export type SettingsTab =
   | "appearance"
@@ -22,6 +23,7 @@ export type SettingsProps = {
 
 export const Settings: React.FC<SettingsProps> = ({ onClose }) => {
   const { currentView, setCurrentView } = useBubbleView();
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<SettingsTab>(
     bubbleViewToSettingsTab(currentView),
   );
@@ -35,11 +37,27 @@ export const Settings: React.FC<SettingsProps> = ({ onClose }) => {
   }, [currentView, activeTab]);
 
   const tabs = [
-    { label: "Appearance", key: "appearance", content: <SettingsAppearance /> },
-    { label: "Provider", key: "provider", content: <SettingsProvider /> },
-    { label: "Prompt", key: "parameters", content: <SettingsParameters /> },
-    { label: "Advanced", key: "advanced", content: <SettingsAdvanced /> },
-    { label: "About", key: "about", content: <SettingsAbout /> },
+    {
+      label: t("tab.appearance"),
+      key: "appearance",
+      content: <SettingsAppearance />,
+    },
+    {
+      label: t("tab.provider"),
+      key: "provider",
+      content: <SettingsProvider />,
+    },
+    {
+      label: t("tab.parameters"),
+      key: "parameters",
+      content: <SettingsParameters />,
+    },
+    {
+      label: t("tab.advanced"),
+      key: "advanced",
+      content: <SettingsAdvanced />,
+    },
+    { label: t("tab.about"), key: "about", content: <SettingsAbout /> },
   ];
 
   return (
@@ -50,7 +68,7 @@ export const Settings: React.FC<SettingsProps> = ({ onClose }) => {
         onTabChange={(tab) => setCurrentView(`settings-${tab}` as BubbleView)}
       />
       <BubbleWindowBottomBar>
-        <button onClick={onClose}>Back to Chat</button>
+        <button onClick={onClose}>{t("chats.backToChat")}</button>
       </BubbleWindowBottomBar>
     </>
   );

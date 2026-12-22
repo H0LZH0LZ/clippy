@@ -15,7 +15,9 @@ import {
   SharedState,
   getActiveProvider,
 } from "../sharedState";
+import { app } from "electron";
 import { applyOpenAtLogin } from "./autostart";
+import { languageFromLocale } from "../i18n";
 import { getCloudManager } from "./cloud";
 import { getLogger } from "./logger";
 import { setupAppMenu } from "./menu";
@@ -68,6 +70,15 @@ export class StateManager {
 
     if (settings.lockBottomRight === undefined) {
       settings.lockBottomRight = DEFAULT_SETTINGS.lockBottomRight;
+    }
+
+    if (!settings.bubbleColor) {
+      settings.bubbleColor = DEFAULT_SETTINGS.bubbleColor;
+    }
+
+    // First start: follow the language of the system
+    if (settings.language !== "en" && settings.language !== "de") {
+      settings.language = languageFromLocale(app.getLocale());
     }
 
     settings.hasClaudeKey = getCloudManager().hasApiKey("claude");

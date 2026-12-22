@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useChat } from "../contexts/ChatContext";
+import { useTranslation } from "../contexts/useTranslation";
 export type ChatInputProps = {
   onSend: (message: string) => void;
   onAbort: () => void;
@@ -9,6 +10,7 @@ export function ChatInput({ onSend, onAbort }: ChatInputProps) {
   const { status } = useChat();
   const [message, setMessage] = useState("");
   const { isModelLoaded } = useChat();
+  const { t } = useTranslation();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const handleSend = useCallback(() => {
@@ -59,8 +61,8 @@ export function ChatInput({ onSend, onAbort }: ChatInputProps) {
   };
 
   const placeholder = isModelLoaded
-    ? "Type a message, press Enter to send..."
-    : "Add an API key in Settings > Provider to start chatting...";
+    ? t("chat.placeholder")
+    : t("chat.placeholderNoKey");
 
   return (
     <div style={{ display: "flex", alignItems: "flex-end" }}>
@@ -85,7 +87,7 @@ export function ChatInput({ onSend, onAbort }: ChatInputProps) {
         style={buttonStyle}
         onClick={handleSendOrAbort}
       >
-        {status === "responding" ? "Abort" : "Send"}
+        {status === "responding" ? t("chat.abort") : t("chat.send")}
       </button>
     </div>
   );

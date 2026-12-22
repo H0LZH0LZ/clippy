@@ -5,7 +5,10 @@ export type DefaultFont =
   | "System Default";
 export type DefaultFontSize = number;
 
+import type { Language } from "./i18n";
+
 export type ChatProvider = "claude" | "gemini";
+export type BubbleColor = "yellow" | "white" | "mint" | "sky";
 
 export interface SettingsState {
   // Which hosted model answers. Undefined until the first key has been saved.
@@ -19,6 +22,9 @@ export interface SettingsState {
   clippyAlwaysOnTop?: boolean;
   chatAlwaysOnTop?: boolean;
   alwaysOpenChat?: boolean;
+  // Language of the interface. Set from the system language on first start.
+  language?: Language;
+  bubbleColor?: BubbleColor;
   // Start the app when the user signs in to the computer
   openAtLogin?: boolean;
   // Pin the character to the bottom right corner so it cannot be moved away.
@@ -51,6 +57,7 @@ export const DEFAULT_SETTINGS: SettingsState = {
   clippyAlwaysOnTop: true,
   chatAlwaysOnTop: true,
   alwaysOpenChat: true,
+  bubbleColor: "yellow",
   openAtLogin: true,
   lockBottomRight: false,
   defaultFont: "Tahoma",

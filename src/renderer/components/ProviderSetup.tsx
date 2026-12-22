@@ -8,11 +8,12 @@ import {
   DEFAULT_GEMINI_MODEL,
   PROVIDER_LABELS,
 } from "../../sharedState";
+import { Language } from "../../i18n";
+import { useTranslation } from "../contexts/useTranslation";
 
 type ProviderGuide = {
   intro: string;
   steps: Array<React.ReactNode>;
-  keyPlaceholder: string;
 };
 
 const ExternalLink: React.FC<{ href: string; children: React.ReactNode }> = ({
@@ -24,58 +25,108 @@ const ExternalLink: React.FC<{ href: string; children: React.ReactNode }> = ({
   </a>
 );
 
-const GUIDES: Record<ChatProvider, ProviderGuide> = {
-  claude: {
-    intro:
-      "Claude is made by Anthropic. The API has its own account and billing, separate from a Claude chat subscription.",
-    steps: [
-      <>
-        Open the{" "}
-        <ExternalLink href="https://platform.claude.com/">
-          Claude Console
-        </ExternalLink>{" "}
-        and sign in or create an account.
-      </>,
-      <>
-        Add credits on the{" "}
-        <ExternalLink href="https://platform.claude.com/settings/billing">
-          Billing page
-        </ExternalLink>
-        . Requests are paid from this balance.
-      </>,
-      <>
-        Open{" "}
-        <ExternalLink href="https://platform.claude.com/settings/keys">
-          Settings &gt; API keys
-        </ExternalLink>{" "}
-        and click <strong>Create key</strong>.
-      </>,
-      <>Copy the key right away (it is shown only once) and paste it below.</>,
-    ],
-    keyPlaceholder: "sk-ant-...",
+const CLAUDE_CONSOLE = "https://platform.claude.com/";
+const CLAUDE_BILLING = "https://platform.claude.com/settings/billing";
+const CLAUDE_KEYS = "https://platform.claude.com/settings/keys";
+const GEMINI_KEYS = "https://aistudio.google.com/apikey";
+
+const GUIDES: Record<Language, Record<ChatProvider, ProviderGuide>> = {
+  en: {
+    claude: {
+      intro:
+        "Claude is made by Anthropic. The API has its own account and billing, separate from a Claude chat subscription.",
+      steps: [
+        <>
+          Open the{" "}
+          <ExternalLink href={CLAUDE_CONSOLE}>Claude Console</ExternalLink> and
+          sign in or create an account.
+        </>,
+        <>
+          Add credits on the{" "}
+          <ExternalLink href={CLAUDE_BILLING}>Billing page</ExternalLink>.
+          Requests are paid from this balance.
+        </>,
+        <>
+          Open{" "}
+          <ExternalLink href={CLAUDE_KEYS}>Settings &gt; API keys</ExternalLink>{" "}
+          and click <strong>Create key</strong>.
+        </>,
+        <>
+          Copy the key right away (it is shown only once) and paste it below.
+        </>,
+      ],
+    },
+    gemini: {
+      intro:
+        "Gemini is made by Google. You need a Google account; the key comes from Google AI Studio.",
+      steps: [
+        <>
+          Open{" "}
+          <ExternalLink href={GEMINI_KEYS}>
+            Google AI Studio &gt; API keys
+          </ExternalLink>{" "}
+          and sign in with your Google account.
+        </>,
+        <>
+          Click <strong>Create API key</strong> and pick or create a project
+          when asked.
+        </>,
+        <>Copy the key and paste it below.</>,
+        <>
+          Limits and prices depend on the plan of that project. You can check
+          them in AI Studio.
+        </>,
+      ],
+    },
   },
-  gemini: {
-    intro:
-      "Gemini is made by Google. You need a Google account; the key comes from Google AI Studio.",
-    steps: [
-      <>
-        Open{" "}
-        <ExternalLink href="https://aistudio.google.com/apikey">
-          Google AI Studio &gt; API keys
-        </ExternalLink>{" "}
-        and sign in with your Google account.
-      </>,
-      <>
-        Click <strong>Create API key</strong> and pick or create a project when
-        asked.
-      </>,
-      <>Copy the key and paste it below.</>,
-      <>
-        Limits and prices depend on the plan of that project. You can check them
-        in AI Studio.
-      </>,
-    ],
-    keyPlaceholder: "Paste your Gemini API key",
+  de: {
+    claude: {
+      intro:
+        "Claude stammt von Anthropic. Die API hat ein eigenes Konto und eine eigene Abrechnung, getrennt von einem Claude-Abo für den Chat.",
+      steps: [
+        <>
+          Öffne die{" "}
+          <ExternalLink href={CLAUDE_CONSOLE}>Claude Console</ExternalLink> und
+          melde dich an oder erstelle ein Konto.
+        </>,
+        <>
+          Lade auf der{" "}
+          <ExternalLink href={CLAUDE_BILLING}>Billing-Seite</ExternalLink>{" "}
+          Guthaben auf. Anfragen werden von diesem Guthaben bezahlt.
+        </>,
+        <>
+          Öffne{" "}
+          <ExternalLink href={CLAUDE_KEYS}>Settings &gt; API keys</ExternalLink>{" "}
+          und klicke auf <strong>Create key</strong>.
+        </>,
+        <>
+          Kopiere den Schlüssel sofort (er wird nur einmal angezeigt) und füge
+          ihn unten ein.
+        </>,
+      ],
+    },
+    gemini: {
+      intro:
+        "Gemini stammt von Google. Du brauchst ein Google-Konto, den Schlüssel gibt es in Google AI Studio.",
+      steps: [
+        <>
+          Öffne{" "}
+          <ExternalLink href={GEMINI_KEYS}>
+            Google AI Studio &gt; API keys
+          </ExternalLink>{" "}
+          und melde dich mit deinem Google-Konto an.
+        </>,
+        <>
+          Klicke auf <strong>Create API key</strong> und wähle oder erstelle ein
+          Projekt, wenn du danach gefragt wirst.
+        </>,
+        <>Kopiere den Schlüssel und füge ihn unten ein.</>,
+        <>
+          Limits und Preise hängen vom Tarif dieses Projekts ab. Du kannst sie
+          in AI Studio einsehen.
+        </>,
+      ],
+    },
   },
 };
 
@@ -105,7 +156,10 @@ export const ProviderSetup: React.FC<ProviderSetupProps> = ({
       : settings.geminiModel || DEFAULT_GEMINI_MODEL;
   const modelSetting =
     provider === "claude" ? "settings.claudeModel" : "settings.geminiModel";
-  const guide = GUIDES[provider];
+  const { t, language } = useTranslation();
+  const guide = GUIDES[language][provider];
+  const keyPlaceholder =
+    provider === "claude" ? "sk-ant-..." : t("provider.geminiKeyPlaceholder");
 
   const [apiKey, setApiKey] = useState("");
   const [tempModel, setTempModel] = useState(model);
@@ -115,11 +169,7 @@ export const ProviderSetup: React.FC<ProviderSetupProps> = ({
     const result = await clippyApi.setCloudApiKey(provider, apiKey);
 
     setApiKey("");
-    setNotice(
-      result.ok && !result.persisted
-        ? "No keychain available: the key is kept only until Clippy quits."
-        : "",
-    );
+    setNotice(result.ok && !result.persisted ? t("provider.noKeychain") : "");
   };
 
   const handleRemoveKey = async () => {
@@ -140,11 +190,12 @@ export const ProviderSetup: React.FC<ProviderSetupProps> = ({
   return (
     <fieldset style={{ marginTop: "16px" }}>
       <legend>
-        {PROVIDER_LABELS[provider]} {hasKey ? "(connected)" : "(not set up)"}
+        {PROVIDER_LABELS[provider]}{" "}
+        {hasKey ? t("provider.connected") : t("provider.notSetUp")}
       </legend>
       <details open={guideOpen && !hasKey}>
         <summary style={{ cursor: "pointer" }}>
-          How to get a {PROVIDER_LABELS[provider]} API key
+          {t("provider.howTo", { provider: PROVIDER_LABELS[provider] })}
         </summary>
         <p>{guide.intro}</p>
         <ol style={{ paddingLeft: "20px" }}>
@@ -157,7 +208,7 @@ export const ProviderSetup: React.FC<ProviderSetupProps> = ({
       </details>
       <div className="field-row-stacked">
         <label htmlFor={`${provider}-key`}>
-          {hasKey ? "Replace the saved API key" : "API key"}
+          {hasKey ? t("provider.replaceKey") : t("provider.apiKey")}
         </label>
         <input
           id={`${provider}-key`}
@@ -165,7 +216,7 @@ export const ProviderSetup: React.FC<ProviderSetupProps> = ({
           autoComplete="off"
           spellCheck={false}
           value={apiKey}
-          placeholder={guide.keyPlaceholder}
+          placeholder={keyPlaceholder}
           onChange={(e) => setApiKey(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter" && apiKey.trim()) {
@@ -176,14 +227,16 @@ export const ProviderSetup: React.FC<ProviderSetupProps> = ({
       </div>
       <div className="field-row">
         <button disabled={!apiKey.trim()} onClick={handleSaveKey}>
-          Save key
+          {t("provider.saveKey")}
         </button>
-        {hasKey && <button onClick={handleRemoveKey}>Remove key</button>}
+        {hasKey && (
+          <button onClick={handleRemoveKey}>{t("provider.removeKey")}</button>
+        )}
       </div>
       {notice && <p>{notice}</p>}
       {showModel && (
         <div className="field-row-stacked">
-          <label htmlFor={`${provider}-model`}>Model</label>
+          <label htmlFor={`${provider}-model`}>{t("provider.model")}</label>
           <input
             id={`${provider}-model`}
             type="text"
@@ -198,10 +251,8 @@ export const ProviderSetup: React.FC<ProviderSetupProps> = ({
   );
 };
 
-export const KeyStorageNote: React.FC = () => (
-  <p style={{ marginTop: "16px" }}>
-    Keys are encrypted with your operating system's keychain and stay on this
-    computer. Your messages are sent to the provider you choose, and usage is
-    billed to the account the key belongs to.
-  </p>
-);
+export const KeyStorageNote: React.FC = () => {
+  const { t } = useTranslation();
+
+  return <p style={{ marginTop: "16px" }}>{t("provider.storageNote")}</p>;
+};

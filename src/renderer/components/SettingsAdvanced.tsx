@@ -1,20 +1,19 @@
 import { clippyApi } from "../clippyApi";
+import { useTranslation } from "../contexts/useTranslation";
 
 export const SettingsAdvanced: React.FC = () => {
+  const { t } = useTranslation();
+
   return (
     <div>
       <fieldset>
-        <legend>Configuration</legend>
-        <p>
-          Clippy keeps its configuration in JSON files. Click these buttons to
-          open them in your default JSON editor. After editing, restart Clippy
-          to apply the changes.
-        </p>
+        <legend>{t("advanced.legend")}</legend>
+        <p>{t("advanced.text")}</p>
         <button onClick={clippyApi.openStateInEditor}>
-          Open Configuration File
+          {t("advanced.openConfig")}
         </button>
         <button onClick={clippyApi.openDebugStateInEditor}>
-          Open Debug File
+          {t("advanced.openDebug")}
         </button>
       </fieldset>
     </div>

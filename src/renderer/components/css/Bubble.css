@@ -7,7 +7,8 @@
  */
 
 .speech-bubble-frame {
-  --bubble-bg: #ffffff;
+  --bubble-bg: #ffeeaa;
+  --bubble-field: #fff9e0;
   --bubble-ink: #1f2430;
   --bubble-line: #1f2430;
   --bubble-muted: #6b7280;
@@ -132,7 +133,7 @@
 
 .speech-bubble button:disabled {
   color: var(--bubble-muted);
-  border-color: #c5cad3;
+  border-color: var(--bubble-soft);
   text-shadow: none;
   cursor: default;
 }
@@ -159,7 +160,7 @@
   min-height: 26px;
   padding: 4px 8px;
   color: var(--bubble-ink);
-  background: var(--bubble-bg);
+  background: var(--bubble-field);
   border: 1px solid var(--bubble-line);
   border-radius: 8px;
   box-shadow: none;
@@ -178,7 +179,7 @@
 }
 
 .speech-bubble fieldset {
-  border: 1px solid #c5cad3;
+  border: 1px solid var(--bubble-soft);
   border-radius: 10px;
   box-shadow: none;
   padding: 10px 12px;
@@ -224,7 +225,7 @@
   gap: 4px;
   margin: 0 0 12px 0;
   padding: 0 0 8px 0;
-  border-bottom: 1px solid #c5cad3;
+  border-bottom: 1px solid var(--bubble-soft);
   text-indent: 0;
 }
 
@@ -262,15 +263,15 @@
 /* Tables (chat history) */
 .speech-bubble .sunken-panel {
   box-shadow: none;
-  border: 1px solid #c5cad3;
+  border: 1px solid var(--bubble-soft);
   border-radius: 8px;
-  background: var(--bubble-bg);
+  background: var(--bubble-field);
 }
 
 .speech-bubble table > thead > tr > * {
   box-shadow: none;
   background: var(--bubble-soft);
-  border-bottom: 1px solid #c5cad3;
+  border-bottom: 1px solid var(--bubble-soft);
 }
 
 .speech-bubble table > tbody > tr.highlighted {
