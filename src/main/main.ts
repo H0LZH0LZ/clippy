@@ -38,7 +38,9 @@ if (process.platform === "linux") {
 }
 
 async function onReady() {
-  if (!isFirstInstance) {
+  // Squirrel starts the app during an update only to adjust the shortcuts. It
+  // must not show a second character meanwhile.
+  if (shouldQuit || !isFirstInstance) {
     return;
   }
 
