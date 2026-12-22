@@ -72,7 +72,13 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 0 14px 12px 14px;
+  /*
+   * 14px of space on both sides of the content. On the right it is made up
+   * of 3px margin, the 8px scrollbar lane and 3px padding, so the content
+   * sits centered whether or not a scrollbar is showing.
+   */
+  margin-right: 3px;
+  padding: 0 3px 12px 14px;
   border-radius: 0 0 16px 16px;
 }
 
