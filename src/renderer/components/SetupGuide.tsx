@@ -15,6 +15,7 @@ export const SetupGuide: React.FC = () => {
 
       <ProviderSetup provider="claude" showModel={false} guideOpen />
       <ProviderSetup provider="gemini" showModel={false} guideOpen />
+      <ProviderSetup provider="openai" showModel={false} guideOpen />
 
       <KeyStorageNote />
       <p>{t("setup.outro")}</p>

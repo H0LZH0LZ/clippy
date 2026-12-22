@@ -8,7 +8,9 @@ import {
   DEFAULT_CLAUDE_CODE_MODEL,
   DEFAULT_CLAUDE_MODEL,
   DEFAULT_GEMINI_MODEL,
+  DEFAULT_OPENAI_MODEL,
   PROVIDER_LABELS,
+  getConnectedProviders,
 } from "../../sharedState";
 import { Language } from "../../i18n";
 import { CloudModel } from "../../types/interfaces";
@@ -32,6 +34,10 @@ const CLAUDE_CONSOLE = "https://platform.claude.com/";
 const CLAUDE_BILLING = "https://platform.claude.com/settings/billing";
 const CLAUDE_KEYS = "https://platform.claude.com/settings/keys";
 const GEMINI_KEYS = "https://aistudio.google.com/apikey";
+const OPENAI_KEYS =
+  "https://platform.openai.com/settings/organization/api-keys";
+const OPENAI_BILLING =
+  "https://platform.openai.com/settings/organization/billing";
 
 const GUIDES: Record<Language, Record<ChatProvider, ProviderGuide>> = {
   en: {
@@ -78,6 +84,24 @@ const GUIDES: Record<Language, Record<ChatProvider, ProviderGuide>> = {
         <>
           Limits and prices depend on the plan of that project. You can check
           them in AI Studio.
+        </>,
+      ],
+    },
+    openai: {
+      intro:
+        "ChatGPT is made by OpenAI. The API has its own billing, separate from a ChatGPT subscription.",
+      steps: [
+        <>
+          Open the{" "}
+          <ExternalLink href={OPENAI_BILLING}>billing page</ExternalLink> of the
+          OpenAI platform, sign in and add credit.
+        </>,
+        <>
+          Open <ExternalLink href={OPENAI_KEYS}>API keys</ExternalLink> and
+          create a new secret key.
+        </>,
+        <>
+          Copy the key right away (it is shown only once) and paste it below.
         </>,
       ],
     },
@@ -130,6 +154,26 @@ const GUIDES: Record<Language, Record<ChatProvider, ProviderGuide>> = {
         </>,
       ],
     },
+    openai: {
+      intro:
+        "ChatGPT stammt von OpenAI. Die API wird getrennt von einem ChatGPT-Abo abgerechnet.",
+      steps: [
+        <>
+          Öffne die{" "}
+          <ExternalLink href={OPENAI_BILLING}>Abrechnungsseite</ExternalLink>{" "}
+          der OpenAI-Plattform, melde dich an und lade Guthaben auf.
+        </>,
+        <>
+          Öffne{" "}
+          <ExternalLink href={OPENAI_KEYS}>API-Schlüssel</ExternalLink> und
+          erstelle einen neuen geheimen Schlüssel.
+        </>,
+        <>
+          Kopiere den Schlüssel sofort (er wird nur einmal angezeigt) und füge
+          ihn unten ein.
+        </>,
+      ],
+    },
   },
 };
 
@@ -151,18 +195,20 @@ export const ProviderSetup: React.FC<ProviderSetupProps> = ({
   guideOpen = false,
 }) => {
   const { settings } = useSharedState();
-  const hasKey =
-    provider === "claude" ? !!settings.hasClaudeKey : !!settings.hasGeminiKey;
-  const model =
-    provider === "claude"
-      ? settings.claudeModel || DEFAULT_CLAUDE_MODEL
-      : settings.geminiModel || DEFAULT_GEMINI_MODEL;
-  const modelSetting =
-    provider === "claude" ? "settings.claudeModel" : "settings.geminiModel";
+  const hasKey = getConnectedProviders(settings).includes(provider);
+  const model = {
+    claude: settings.claudeModel || DEFAULT_CLAUDE_MODEL,
+    gemini: settings.geminiModel || DEFAULT_GEMINI_MODEL,
+    openai: settings.openaiModel || DEFAULT_OPENAI_MODEL,
+  }[provider];
+  const modelSetting = `settings.${provider}Model`;
   const { t, language } = useTranslation();
   const guide = GUIDES[language][provider];
-  const keyPlaceholder =
-    provider === "claude" ? "sk-ant-..." : t("provider.geminiKeyPlaceholder");
+  const keyPlaceholder = {
+    claude: "sk-ant-...",
+    gemini: t("provider.geminiKeyPlaceholder"),
+    openai: "sk-...",
+  }[provider];
 
   const [apiKey, setApiKey] = useState("");
   const [tempModel, setTempModel] = useState(model);
@@ -263,7 +309,7 @@ export const ProviderSetup: React.FC<ProviderSetupProps> = ({
           }}
         />
       </div>
-      <div className="button-row">
+      <div className="button-row is-even">
         <button
           className="primary"
           disabled={!apiKey.trim()}

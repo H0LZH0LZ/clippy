@@ -1,28 +1,33 @@
+import { useEffect, useState } from "react";
+
 import { clippyApi } from "../clippyApi";
+import { SearchUsage } from "../../types/interfaces";
 import { useSharedState } from "../contexts/SharedStateContext";
 import {
-  ChatProvider,
+  PROVIDERS,
   PROVIDER_LABELS,
   getActiveProvider,
+  getConnectedProviders,
   isAutoModeActive,
 } from "../../sharedState";
 import { Checkbox } from "./Checkbox";
 import { KeyStorageNote, ProviderSetup } from "./ProviderSetup";
 import { useTranslation } from "../contexts/useTranslation";
 
-const PROVIDERS: ChatProvider[] = ["claude", "gemini"];
-
 export const SettingsProvider: React.FC = () => {
   const { settings } = useSharedState();
   const { t } = useTranslation();
   const activeProvider = getActiveProvider(settings);
-  const hasKey: Record<ChatProvider, boolean> = {
-    claude: !!settings.hasClaudeKey,
-    gemini: !!settings.hasGeminiKey,
-  };
-  const hasBothKeys = hasKey.claude && hasKey.gemini;
+  const connected = getConnectedProviders(settings);
+  const canUseAuto = connected.length > 1;
   const isAuto = isAutoModeActive(settings);
   const useClaudeCode = settings.useClaudeCode !== false;
+
+  const [searchUsage, setSearchUsage] = useState<SearchUsage | null>(null);
+
+  useEffect(() => {
+    clippyApi.getSearchUsage().then(setSearchUsage);
+  }, []);
 
   return (
     <>
@@ -33,31 +38,29 @@ export const SettingsProvider: React.FC = () => {
             type="radio"
             id="provider-auto"
             name="provider"
-            disabled={!hasBothKeys}
+            disabled={!canUseAuto}
             checked={isAuto}
             onChange={() => clippyApi.setState("settings.providerMode", "auto")}
           />
           <label htmlFor="provider-auto">
             <strong>{t("provider.auto")}</strong>:{" "}
             {t(
-              useClaudeCode
+              useClaudeCode && connected.includes("claude")
                 ? "provider.autoCodeDescription"
                 : "provider.autoDescription",
             )}
-            {hasBothKeys ? "" : t("provider.autoNeedsKeys")}
+            {canUseAuto ? "" : t("provider.autoNeedsKeys")}
           </label>
         </div>
-        {isAuto && (
-          <div style={{ marginLeft: "20px" }}>
-            <Checkbox
-              id="useClaudeCode"
-              label={t("provider.useClaudeCode")}
-              checked={useClaudeCode}
-              onChange={(checked) => {
-                clippyApi.setState("settings.useClaudeCode", checked);
-              }}
-            />
-          </div>
+        {isAuto && connected.includes("claude") && (
+          <Checkbox
+            id="useClaudeCode"
+            label={t("provider.useClaudeCode")}
+            checked={useClaudeCode}
+            onChange={(checked) => {
+              clippyApi.setState("settings.useClaudeCode", checked);
+            }}
+          />
         )}
         {PROVIDERS.map((key) => (
           <div className="field-row" key={key}>
@@ -65,7 +68,7 @@ export const SettingsProvider: React.FC = () => {
               type="radio"
               id={`provider-${key}`}
               name="provider"
-              disabled={!hasKey[key]}
+              disabled={!connected.includes(key)}
               checked={!isAuto && activeProvider === key}
               onChange={() => {
                 clippyApi.setState("settings.providerMode", "manual");
@@ -75,11 +78,11 @@ export const SettingsProvider: React.FC = () => {
             <label htmlFor={`provider-${key}`}>
               <strong>{PROVIDER_LABELS[key]}</strong>:{" "}
               {t(`provider.${key}Description`)}
-              {hasKey[key] ? "" : t("provider.needsKey")}
+              {connected.includes(key) ? "" : t("provider.needsKey")}
             </label>
           </div>
         ))}
-        {activeProvider && (
+        {connected.includes("gemini") && (
           <Checkbox
             id="useWebSearch"
             label={t("provider.useWebSearch")}
@@ -89,10 +92,22 @@ export const SettingsProvider: React.FC = () => {
             }}
           />
         )}
+        {connected.includes("gemini") &&
+          settings.useWebSearch !== false &&
+          searchUsage && (
+            <p className="search-usage">
+              {t("provider.searchUsage", {
+                used: `${searchUsage.used}`,
+                limit: `${searchUsage.limit}`,
+                left: `${Math.max(0, searchUsage.limit - searchUsage.used)}`,
+              })}
+            </p>
+          )}
       </fieldset>
 
       <ProviderSetup provider="claude" />
       <ProviderSetup provider="gemini" />
+      <ProviderSetup provider="openai" />
 
       <KeyStorageNote />
     </>

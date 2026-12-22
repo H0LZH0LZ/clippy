@@ -45,7 +45,8 @@ export function TabList({ tabs, activeTab, onTabChange }: TabListProps) {
           </li>
         ))}
       </menu>
-      <div className="window" role="tabpanel">
+      {/* A new panel for each tab, so it starts scrolled to the top */}
+      <div className="window" role="tabpanel" key={activeTabIndex}>
         <div className="window-body">{tabs[activeTabIndex]?.content}</div>
       </div>
     </div>

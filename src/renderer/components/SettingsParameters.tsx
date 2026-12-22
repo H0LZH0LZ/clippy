@@ -53,10 +53,8 @@ export const SettingsParameters: React.FC = () => {
           }}
         />
       </div>
-      <div className="field-row-stacked">
-        <button onClick={handleSystemPromptReset} style={{ width: 100 }}>
-          {t("prompt.reset")}
-        </button>
+      <div className="button-row is-even">
+        <button onClick={handleSystemPromptReset}>{t("prompt.reset")}</button>
       </div>
     </fieldset>
   );

@@ -9,7 +9,7 @@ export const SettingsAdvanced: React.FC = () => {
       <fieldset>
         <legend>{t("advanced.legend")}</legend>
         <p>{t("advanced.text")}</p>
-        <div className="button-row">
+        <div className="button-row is-even">
           <button onClick={clippyApi.openStateInEditor}>
             {t("advanced.openConfig")}
           </button>

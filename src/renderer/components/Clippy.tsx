@@ -4,6 +4,7 @@ import { Animation } from "../clippy-animations";
 import { EMPTY_ANIMATION, animator } from "../clippy-animation-helpers";
 import type { ClippyEvent } from "../../clippy-events";
 import { clippyApi } from "../clippyApi";
+import { stopVoiceInput } from "../voice-timeout";
 import { BubbleView, useBubbleView } from "../contexts/BubbleViewContext";
 import { useChat } from "../contexts/ChatContext";
 import { useDebugState } from "../contexts/DebugContext";
@@ -90,6 +91,10 @@ export function Clippy() {
     if (wasOpen.current !== isChatWindowOpen) {
       wasOpen.current = isChatWindowOpen;
       animator.react(isChatWindowOpen ? "openBubble" : "closeBubble");
+
+      if (!isChatWindowOpen) {
+        stopVoiceInput();
+      }
     }
   }, [isChatWindowOpen]);
 

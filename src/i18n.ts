@@ -80,9 +80,10 @@ const en = {
     "short questions to Gemini, demanding ones to Claude, programming to Claude Code",
   "provider.useClaudeCode":
     "Programming to Claude Code (stronger model, costs more)",
-  "provider.autoNeedsKeys": " (needs both keys)",
+  "provider.autoNeedsKeys": " (needs at least two keys)",
   "provider.claudeDescription": "Anthropic's Claude",
   "provider.geminiDescription": "Google's Gemini",
+  "provider.openaiDescription": "OpenAI's ChatGPT",
   "provider.needsKey": " (key missing)",
   "provider.connected": "(connected)",
   "provider.notSetUp": "(not set up)",
@@ -93,8 +94,9 @@ const en = {
   "provider.removeKey": "Remove key",
   "provider.model": "Model",
   "provider.useWebSearch":
-    "Allow web search (free with Gemini up to a daily limit, otherwise with Claude for about 1 cent)",
+    "Allow free web search (with Gemini, up to 500 a day)",
   "chat.searchSuggestions": "Search suggestions from Google",
+  "provider.searchUsage": "Today: {used} of {limit} used, {left} left",
   "chat.sources": "Sources:",
   "provider.codeModel": "Claude Code model (programming, automatic only)",
   "provider.noKeychain":
@@ -108,7 +110,7 @@ const en = {
   "setup.homage":
     "This app is a love letter and homage to the late, great Clippy, the assistant from Microsoft Office 1997. It is not affiliated, approved, or supported by Microsoft.",
   "setup.intro":
-    "Before we can chat, connect at least one AI service. You need an API key from Anthropic (Claude) or Google (Gemini). One is enough, and you can add the other later in Settings > Provider.",
+    "Before we can chat, connect at least one AI service. You need an API key from Anthropic (Claude), Google (Gemini) or OpenAI (ChatGPT). One is enough, and you can add the others later in Settings > Provider.",
   "setup.outro":
     "As soon as a key is saved, the chat opens here. By the way, you can open or close this speech bubble by clicking right on Clippy's head.",
 
@@ -187,6 +189,12 @@ const en = {
     "The API key was rejected. Check it in Settings > Provider.",
   "error.modelNotFound":
     "The model was not found. Check the model name in Settings > Provider. ({message})",
+  "error.searchLimit":
+    "The free web search is used up for today. It is available again tomorrow.",
+  "error.searchUnavailable":
+    "The usage limit of the free web search has been reached. Try again later or tomorrow.",
+  "error.noCredit":
+    "The account has no credit left. Add some in the billing settings of the provider.",
   "error.rateLimit": "Rate limit or quota reached. Try again in a moment.",
 };
 
@@ -258,9 +266,10 @@ const de: Record<TranslationKey, string> = {
     "kurze Fragen an Gemini, schwierige an Claude, Programmierfragen an Claude Code",
   "provider.useClaudeCode":
     "Programmierfragen an Claude Code (stärkeres Modell, kostet mehr)",
-  "provider.autoNeedsKeys": " (braucht beide Schlüssel)",
+  "provider.autoNeedsKeys": " (braucht mindestens zwei Schlüssel)",
   "provider.claudeDescription": "Claude von Anthropic",
   "provider.geminiDescription": "Gemini von Google",
+  "provider.openaiDescription": "ChatGPT von OpenAI",
   "provider.needsKey": " (Schlüssel fehlt)",
   "provider.connected": "(verbunden)",
   "provider.notSetUp": "(nicht eingerichtet)",
@@ -271,8 +280,9 @@ const de: Record<TranslationKey, string> = {
   "provider.removeKey": "Schlüssel entfernen",
   "provider.model": "Modell",
   "provider.useWebSearch":
-    "Internetsuche erlauben (mit Gemini bis zu einem Tageslimit kostenlos, sonst mit Claude für etwa 1 Cent)",
+    "Kostenlose Internetsuche erlauben (über Gemini, bis zu 500 am Tag)",
   "chat.searchSuggestions": "Suchvorschläge von Google",
+  "provider.searchUsage": "Heute: {used} von {limit} verbraucht, noch {left}",
   "chat.sources": "Quellen:",
   "provider.codeModel": "Modell für Claude Code (Programmierfragen, nur automatisch)",
   "provider.noKeychain":
@@ -285,7 +295,7 @@ const de: Record<TranslationKey, string> = {
   "setup.homage":
     "Diese App ist eine Hommage an Clippy, den Assistenten aus Microsoft Office 1997. Sie steht in keiner Verbindung zu Microsoft und wird von Microsoft weder unterstützt noch gebilligt.",
   "setup.intro":
-    "Bevor wir chatten können, verbinde mindestens einen KI-Dienst. Du brauchst einen API-Schlüssel von Anthropic (Claude) oder Google (Gemini). Einer genügt, den anderen kannst du später unter Einstellungen > Anbieter ergänzen.",
+    "Bevor wir chatten können, verbinde mindestens einen KI-Dienst. Du brauchst einen API-Schlüssel von Anthropic (Claude), Google (Gemini) oder OpenAI (ChatGPT). Einer genügt, die anderen kannst du später unter Einstellungen > Anbieter ergänzen.",
   "setup.outro":
     "Sobald ein Schlüssel gespeichert ist, öffnet sich hier der Chat. Übrigens: Mit einem Klick auf Clippys Kopf öffnest und schließt du diese Sprechblase.",
 
@@ -362,6 +372,12 @@ const de: Record<TranslationKey, string> = {
     "Der API-Schlüssel wurde abgelehnt. Prüfe ihn unter Einstellungen > Anbieter.",
   "error.modelNotFound":
     "Das Modell wurde nicht gefunden. Prüfe den Modellnamen unter Einstellungen > Anbieter. ({message})",
+  "error.searchLimit":
+    "Das Nutzungslimit der kostenlosen Internetsuche ist für heute aufgebraucht. Morgen geht es wieder.",
+  "error.searchUnavailable":
+    "Das Nutzungslimit der kostenlosen Internetsuche ist erreicht. Versuche es später oder morgen noch einmal.",
+  "error.noCredit":
+    "Das Konto hat kein Guthaben mehr. Lade es in den Abrechnungseinstellungen des Anbieters auf.",
   "error.rateLimit":
     "Limit oder Kontingent erreicht. Versuche es gleich noch einmal.",
 };

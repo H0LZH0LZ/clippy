@@ -5,7 +5,7 @@ export interface MessageRecord {
   content?: string;
   sender: "user" | "clippy";
   createdAt: number;
-  // Which provider wrote an answer ("claude" or "gemini")
+  // Which provider wrote an answer ("claude", "gemini" or "openai")
   provider?: string;
   // The model that wrote it, as shown to the user
   model?: string;
@@ -54,12 +54,18 @@ export interface CloudPromptRequest {
   systemPrompt: string;
 }
 
+export interface SearchUsage {
+  // Web searches made today and how many are free per day
+  used: number;
+  limit: number;
+}
+
 export interface CloudPromptResult {
   // HTML from Google that has to be shown along with an answer from its search
   searchSuggestions?: string;
   ok: boolean;
   // The provider that answered
-  provider?: "claude" | "gemini";
+  provider?: "claude" | "gemini" | "openai";
   // The model that answered, by its display name where known
   model?: string;
   aborted?: boolean;

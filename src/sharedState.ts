@@ -16,7 +16,8 @@ export type DefaultFontSize = number;
 
 import type { Language } from "./i18n";
 
-export type ChatProvider = "claude" | "gemini";
+export type ChatProvider = "claude" | "gemini" | "openai";
+export const PROVIDERS: ChatProvider[] = ["claude", "gemini", "openai"];
 // manual: always the selected provider. auto: picked per message.
 export type ProviderMode = "manual" | "auto";
 export type AnimationFrequency = "rare" | "medium" | "often";
@@ -44,13 +45,15 @@ export interface SettingsState {
   claudeCodeModel?: string;
   // Off: programming is answered like any other demanding question
   useClaudeCode?: boolean;
-  // Both may search the web. Claude bills each search.
+  // Gemini may search the web, only as long as it is free
   useWebSearch?: boolean;
   geminiModel?: string;
+  openaiModel?: string;
   systemPrompt?: string;
   // Maintained by the main process. The keys themselves never reach the renderer.
   hasClaudeKey?: boolean;
   hasGeminiKey?: boolean;
+  hasOpenaiKey?: boolean;
   clippyAlwaysOnTop?: boolean;
   chatAlwaysOnTop?: boolean;
   alwaysOpenChat?: boolean;
@@ -114,6 +117,7 @@ export const DEFAULT_CLAUDE_MODEL = "claude-haiku-5-5";
 export const DEFAULT_CLAUDE_CODE_MODEL = "claude-opus-5-6";
 export const DEFAULT_GEMINI_MODEL = "gemini-3.8-flash";
 
+export const DEFAULT_OPENAI_MODEL = "gpt-6-luna";
 // The Gemini models that may search the web without a paid plan
 export const FREE_SEARCH_GEMINI_MODELS = [
   "gemini-2.5-flash",
@@ -123,6 +127,7 @@ export const FREE_SEARCH_GEMINI_MODELS = [
 export const PROVIDER_LABELS: Record<ChatProvider, string> = {
   claude: "Claude",
   gemini: "Gemini",
+  openai: "ChatGPT",
 };
 
 export const DEFAULT_SETTINGS: SettingsState = {
@@ -132,6 +137,7 @@ export const DEFAULT_SETTINGS: SettingsState = {
   useClaudeCode: true,
   useWebSearch: true,
   geminiModel: DEFAULT_GEMINI_MODEL,
+  openaiModel: DEFAULT_OPENAI_MODEL,
   systemPrompt: DEFAULT_SYSTEM_PROMPT,
   clippyAlwaysOnTop: true,
   chatAlwaysOnTop: true,
@@ -155,36 +161,40 @@ export const EMPTY_SHARED_STATE: SharedState = {
 };
 
 /**
+ * The providers that have a key, in the order they are offered
+ */
+export function getConnectedProviders(settings: SettingsState): ChatProvider[] {
+  const hasKey: Record<ChatProvider, boolean> = {
+    claude: !!settings.hasClaudeKey,
+    gemini: !!settings.hasGeminiKey,
+    openai: !!settings.hasOpenaiKey,
+  };
+
+  return PROVIDERS.filter((provider) => hasKey[provider]);
+}
+
+/**
  * The provider that will answer: the selected one if it has a key, otherwise
  * whichever provider has one. Undefined when no key has been saved yet.
  */
 export function getActiveProvider(
   settings: SettingsState,
 ): ChatProvider | undefined {
-  const hasKey: Record<ChatProvider, boolean> = {
-    claude: !!settings.hasClaudeKey,
-    gemini: !!settings.hasGeminiKey,
-  };
+  const connected = getConnectedProviders(settings);
 
-  if (settings.provider && hasKey[settings.provider]) {
-    return settings.provider;
-  }
-
-  if (hasKey.claude) return "claude";
-  if (hasKey.gemini) return "gemini";
-
-  return undefined;
+  return (
+    connected.find((provider) => provider === settings.provider) || connected[0]
+  );
 }
 
 /**
- * Automatic choice needs both providers. With only one key it behaves like
- * the manual mode.
+ * Automatic choice needs at least two providers. With only one key it behaves
+ * like the manual mode.
  */
 export function isAutoModeActive(settings: SettingsState): boolean {
   return (
     settings.providerMode === "auto" &&
-    !!settings.hasClaudeKey &&
-    !!settings.hasGeminiKey
+    getConnectedProviders(settings).length > 1
   );
 }
 

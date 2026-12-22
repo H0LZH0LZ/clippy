@@ -822,7 +822,7 @@
 /* Message field and "Send" have the same height at every font size */
 .speech-bubble .chat-input-row {
   --row-line: calc(var(--font-size, 12px) * 1.4);
-  --row-height: max(26px, calc(var(--row-line) + 10px));
+  --row-height: var(--control-height);
   display: flex;
   gap: 8px;
   align-items: flex-end;
@@ -1102,4 +1102,89 @@
   margin: 4px 0;
   border: none;
   border-radius: 8px;
+}
+
+/* ---- Settings: the tabs stay in place, only the panel below scrolls ---- */
+
+/* The bubble can be see-through, so the panel must not slide under the tabs */
+.speech-bubble-content.is-settings {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  margin-right: 0;
+  padding-right: 0;
+  padding-bottom: 0;
+  scrollbar-gutter: auto;
+}
+
+.is-settings > .speech-bubble-inner,
+.is-settings > .speech-bubble-inner > .window-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.speech-bubble .is-settings menu[role="tablist"] {
+  flex: none;
+  margin-right: 14px;
+  margin-bottom: 0;
+}
+
+/* The same space for the scrollbar as in the other views */
+.speech-bubble .is-settings .window[role="tabpanel"] {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin-right: 3px;
+  padding: 12px 3px 12px 0;
+  scrollbar-gutter: stable;
+}
+
+.speech-bubble .is-settings .window[role="tabpanel"]::-webkit-scrollbar-track {
+  margin-bottom: 12px;
+}
+
+/* Lines up with the text of the checkbox above */
+.speech-bubble .search-usage {
+  margin: 4px 0 0 24px;
+  color: var(--bubble-muted);
+}
+
+/* Buttons in the settings share the full width. With large fonts their text
+   wraps instead of being cut off. */
+.speech-bubble fieldset > .button-row.is-even {
+  align-items: stretch;
+  margin: 8px 0;
+}
+
+.speech-bubble fieldset > .button-row.is-even > button {
+  white-space: normal;
+}
+
+/* One height for all buttons, text fields and selects. Only the bar at the top
+   and the tabs are lower. */
+.speech-bubble {
+  --control-height: max(28px, calc(var(--font-size, 12px) * 1.4 + 10px));
+}
+
+.speech-bubble .speech-bubble-content button:not(.voice-button),
+.speech-bubble .speech-bubble-content input[type="text"],
+.speech-bubble .speech-bubble-content input[type="password"],
+.speech-bubble .speech-bubble-content select {
+  box-sizing: border-box;
+  min-height: var(--control-height);
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.speech-bubble .speech-bubble-content input[type="text"],
+.speech-bubble .speech-bubble-content input[type="password"],
+.speech-bubble .speech-bubble-content select {
+  height: var(--control-height);
+}
+
+.is-white .speech-bubble button.primary:disabled {
+  background: rgba(0, 0, 0, 0.05);
+  border-color: transparent;
 }

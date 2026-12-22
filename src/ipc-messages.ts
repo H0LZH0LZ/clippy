@@ -7,6 +7,7 @@ export const IpcMessages = {
   SET_BUBBLE_VIEW: "clippy_set_bubble_view",
   POPUP_APP_MENU: "clippy_popup_app_menu",
   START_VOICE_INPUT: "clippy_start_voice_input",
+  STOP_VOICE_INPUT: "clippy_stop_voice_input",
   CLIPPY_EVENT: "clippy_event",
   TOGGLE_BUBBLE: "clippy_toggle_bubble",
   BUBBLE_TAIL: "clippy_bubble_tail",
@@ -48,6 +49,7 @@ export const IpcMessages = {
   CLOUD_SET_API_KEY: "clippy_cloud_set_api_key",
   CLOUD_CLEAR_API_KEY: "clippy_cloud_clear_api_key",
   CLOUD_LIST_MODELS: "clippy_cloud_list_models",
+  CLOUD_GET_SEARCH_USAGE: "clippy_cloud_get_search_usage",
 
   // Clipboard
   CLIPBOARD_WRITE: "clippy_clipboard_write",

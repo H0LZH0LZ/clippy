@@ -2,6 +2,7 @@ import { useCallback } from "react";
 
 import { clippyApi } from "../clippyApi";
 import { animator } from "../clippy-animation-helpers";
+import { startVoiceTimeout } from "../voice-timeout";
 import { useChat } from "../contexts/ChatContext";
 import { useTranslation } from "../contexts/useTranslation";
 
@@ -18,6 +19,7 @@ export function VoiceButton() {
   const handleClick = useCallback(async () => {
     if (await clippyApi.startVoiceInput()) {
       animator.react("listening");
+      startVoiceTimeout();
     }
   }, []);
 

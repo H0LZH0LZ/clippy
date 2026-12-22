@@ -35,6 +35,7 @@ const clippyApi: ClippyApi = {
   },
   popupAppMenu: () => ipcRenderer.invoke(IpcMessages.POPUP_APP_MENU),
   startVoiceInput: () => ipcRenderer.invoke(IpcMessages.START_VOICE_INPUT),
+  stopVoiceInput: () => ipcRenderer.invoke(IpcMessages.STOP_VOICE_INPUT),
   isStartedByUser: () => ipcRenderer.invoke(IpcMessages.IS_STARTED_BY_USER),
   getCursorOffset: () => ipcRenderer.invoke(IpcMessages.GET_CURSOR_OFFSET),
   onClippyEvent: (callback: (event: ClippyEvent) => void) => {
@@ -160,6 +161,7 @@ const clippyApi: ClippyApi = {
     ipcRenderer.invoke(IpcMessages.CLOUD_SET_API_KEY, provider, apiKey),
   listCloudModels: (provider: ChatProvider) =>
     ipcRenderer.invoke(IpcMessages.CLOUD_LIST_MODELS, provider),
+  getSearchUsage: () => ipcRenderer.invoke(IpcMessages.CLOUD_GET_SEARCH_USAGE),
   clearCloudApiKey: (provider: ChatProvider) =>
     ipcRenderer.invoke(IpcMessages.CLOUD_CLEAR_API_KEY, provider),
 

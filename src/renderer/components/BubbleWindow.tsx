@@ -235,12 +235,13 @@ export function Bubble() {
   const contentRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
   const isChat = currentView === "chat";
+  const isSettings = currentView.startsWith("settings");
 
   let content = null;
 
   if (isChat) {
     content = <Chat />;
-  } else if (currentView.startsWith("settings")) {
+  } else if (isSettings) {
     content = <Settings onClose={() => setCurrentView("chat")} />;
   } else if (currentView === "chats") {
     content = <Chats onClose={() => setCurrentView("chat")} />;
@@ -301,7 +302,7 @@ export function Bubble() {
     {
       view: "settings",
       label: t("bubble.settings"),
-      isActive: currentView.startsWith("settings"),
+      isActive: isSettings,
     },
   ];
 
@@ -379,7 +380,7 @@ export function Bubble() {
           </div>
         </div>
         <div
-          className={`speech-bubble-content${isChat ? " is-chat" : ""}`}
+          className={`speech-bubble-content${isChat ? " is-chat" : ""}${isSettings ? " is-settings" : ""}`}
           ref={contentRef}
         >
           <div className="speech-bubble-inner" ref={innerRef}>

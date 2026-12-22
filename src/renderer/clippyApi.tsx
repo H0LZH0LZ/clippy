@@ -6,6 +6,7 @@ import {
   CloudKeyResult,
   CloudModelsResult,
   CloudPromptRequest,
+  SearchUsage,
   Versions,
 } from "../types/interfaces";
 import { DebugState } from "../debugState";
@@ -24,6 +25,7 @@ export type ClippyApi = {
   offSetBubbleView: () => void;
   popupAppMenu: () => void;
   startVoiceInput: () => Promise<boolean>;
+  stopVoiceInput: () => Promise<void>;
   isStartedByUser: () => Promise<boolean>;
   getCursorOffset: () => Promise<{ x: number; y: number } | null>;
   onClippyEvent: (callback: (event: ClippyEvent) => void) => void;
@@ -62,10 +64,10 @@ export type ClippyApi = {
   // Cloud providers
   cloudPrompt: (
     request: CloudPromptRequest,
-    // null: a web search starts, what was sent before is not part of the answer
+    // null: a web search starts
     onChunk: (text: string | null) => void,
   ) => Promise<{
-    provider?: "claude" | "gemini";
+    provider?: "claude" | "gemini" | "openai";
     model?: string;
     searchSuggestions?: string;
   }>;
@@ -76,6 +78,7 @@ export type ClippyApi = {
   ) => Promise<CloudKeyResult>;
   clearCloudApiKey: (provider: ChatProvider) => Promise<void>;
   listCloudModels: (provider: ChatProvider) => Promise<CloudModelsResult>;
+  getSearchUsage: () => Promise<SearchUsage>;
   // Clipboard
   clipboardWrite: (data: Data) => Promise<void>;
 };

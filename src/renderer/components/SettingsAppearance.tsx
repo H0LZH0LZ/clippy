@@ -237,7 +237,9 @@ export const SettingsAppearance: React.FC = () => {
           </select>
         </div>
       </fieldset>
-      <button onClick={onReset}>{t("appearance.reset")}</button>
+      <div className="button-row is-even">
+        <button onClick={onReset}>{t("appearance.reset")}</button>
+      </div>
     </div>
   );
 };

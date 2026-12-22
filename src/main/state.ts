@@ -65,6 +65,10 @@ export class StateManager {
       settings.geminiModel = DEFAULT_SETTINGS.geminiModel;
     }
 
+    if (!settings.openaiModel) {
+      settings.openaiModel = DEFAULT_SETTINGS.openaiModel;
+    }
+
     // The old default told the model to present itself as a local AI,
     // which is not true for hosted models.
     if (
@@ -114,6 +118,7 @@ export class StateManager {
 
     settings.hasClaudeKey = getCloudManager().hasApiKey("claude");
     settings.hasGeminiKey = getCloudManager().hasApiKey("gemini");
+    settings.hasOpenaiKey = getCloudManager().hasApiKey("openai");
     settings.provider = getActiveProvider(settings) || settings.provider;
 
     this.store.set("settings", settings);

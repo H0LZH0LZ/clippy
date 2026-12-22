@@ -17,8 +17,9 @@ import { getVersions } from "./helpers/getVersions";
 import { getClippyDebugInfo } from "./debug-clippy";
 import { getDebugManager } from "./debug";
 import { getCloudManager } from "./cloud";
+import { getSearchUsage } from "./search-limit";
 import { ChatProvider } from "../sharedState";
-import { startVoiceInput } from "./voice";
+import { startVoiceInput, stopVoiceInput } from "./voice";
 import { isAutostart } from "./autostart";
 
 export function setupIpcListeners() {
@@ -31,6 +32,7 @@ export function setupIpcListeners() {
   );
   ipcMain.handle(IpcMessages.POPUP_APP_MENU, () => getMainAppMenu().popup());
   ipcMain.handle(IpcMessages.START_VOICE_INPUT, () => startVoiceInput());
+  ipcMain.handle(IpcMessages.STOP_VOICE_INPUT, () => stopVoiceInput());
   ipcMain.handle(
     IpcMessages.IS_STARTED_BY_USER,
     () => !isAutostart(process.argv),
@@ -112,6 +114,7 @@ export function setupIpcListeners() {
   ipcMain.handle(IpcMessages.CLOUD_CLEAR_API_KEY, (_, provider: ChatProvider) =>
     getCloudManager().clearApiKey(provider),
   );
+  ipcMain.handle(IpcMessages.CLOUD_GET_SEARCH_USAGE, () => getSearchUsage());
 
   // Clipboard
   ipcMain.handle(IpcMessages.CLIPBOARD_WRITE, (_, data: Data) =>

@@ -3,6 +3,7 @@ import { useChat } from "../contexts/ChatContext";
 import { useTranslation } from "../contexts/useTranslation";
 import { animator } from "../clippy-animation-helpers";
 import { VoiceButton } from "./VoiceButton";
+import { extendVoiceTimeout } from "../voice-timeout";
 
 export type ChatInputProps = {
   onSend: (message: string) => void;
@@ -75,6 +76,7 @@ export function ChatInput({ onSend, onAbort }: ChatInputProps) {
               animator.react("typing");
             }
 
+            extendVoiceTimeout();
             setMessage(e.target.value);
           }}
           disabled={!isModelLoaded}

@@ -35,21 +35,23 @@ const CURRENT_PATTERN =
   /(?<![\wäöüß])(internet|im netz|im web|online|google\w*|aktuell\w*|neu?este\w*|heute|heutige\w*|gestern|derzeit\w*|momentan\w*|nachrichten|schlagzeilen|news|wetter\w*|preis\w*|kostet|kurs|aktie\w*|börse\w*|spielstand|öffnungszeiten|bundeskanzler\w*|präsident\w*|wann (kommt|erscheint|startet)|202[5-9]|latest|newest|current\w*|today|yesterday|weather|price|stock|score|web search|search the web|look up)(?![\wäöüß])/i;
 
 /**
- * A message may start with /claude, /gemini or /code to pick by hand who
- * answers.
+ * A message may start with /claude, /gemini, /chatgpt or /code to pick by hand
+ * who answers.
  */
 export function parseProviderCommand(message: string): {
   route?: Route;
   text: string;
 } {
-  const match = /^\s*\/(claude|gemini|code)\b[ \t]*/i.exec(message);
+  const match = /^\s*\/(claude|gemini|chatgpt|gpt|code)\b[ \t]*/i.exec(message);
 
   if (!match) {
     return { text: message };
   }
 
+  const command = match[1].toLowerCase();
+
   return {
-    route: match[1].toLowerCase() as Route,
+    route: command.endsWith("gpt") ? "openai" : (command as Route),
     text: message.slice(match[0].length),
   };
 }
@@ -113,15 +115,17 @@ export function getRouteProvider(route: Route): ChatProvider {
 }
 
 /**
- * Who steps in, in this order, if the first choice fails
+ * Who steps in, in this order, if the first choice fails or has no key
  */
 export function getFallbackRoutes(route: Route): Route[] {
   switch (route) {
     case "code":
-      return ["claude", "gemini"];
+      return ["claude", "openai", "gemini"];
     case "claude":
-      return ["gemini"];
+      return ["openai", "gemini"];
+    case "gemini":
+      return ["claude", "openai"];
     default:
-      return ["claude"];
+      return ["claude", "gemini"];
   }
 }
