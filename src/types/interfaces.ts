@@ -55,9 +55,12 @@ export interface CloudPromptRequest {
 }
 
 export interface SearchUsage {
-  // Web searches made today and how many are free per day
+  // Web searches made in the period and how many of them are free
   used: number;
   limit: number;
+  period: "day" | "month";
+  // Google only searches for accounts with a paid plan
+  needsBilling: boolean;
 }
 
 export interface CloudPromptResult {

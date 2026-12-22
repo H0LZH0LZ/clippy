@@ -118,12 +118,6 @@ export const DEFAULT_CLAUDE_CODE_MODEL = "claude-opus-5-6";
 export const DEFAULT_GEMINI_MODEL = "gemini-3.8-flash";
 
 export const DEFAULT_OPENAI_MODEL = "gpt-6-luna";
-// The Gemini models that may search the web without a paid plan
-export const FREE_SEARCH_GEMINI_MODELS = [
-  "gemini-2.5-flash",
-  "gemini-2.5-flash-lite",
-];
-
 export const PROVIDER_LABELS: Record<ChatProvider, string> = {
   claude: "Claude",
   gemini: "Gemini",

@@ -94,9 +94,11 @@ const en = {
   "provider.removeKey": "Remove key",
   "provider.model": "Model",
   "provider.useWebSearch":
-    "Allow free web search (with Gemini, up to 500 a day)",
+    "Allow free web search (with Gemini)",
   "chat.searchSuggestions": "Search suggestions from Google",
-  "provider.searchUsage": "Today: {used} of {limit} used, {left} left",
+  "provider.searchUsage.day": "Today: {used} of {limit} used, {left} left",
+  "provider.searchUsage.month":
+    "This month: {used} of {limit} used, {left} left",
   "chat.sources": "Sources:",
   "provider.codeModel": "Claude Code model (programming, automatic only)",
   "provider.noKeychain":
@@ -191,8 +193,10 @@ const en = {
     "The model was not found. Check the model name in Settings > Provider. ({message})",
   "error.searchLimit":
     "The free web search is used up for today. It is available again tomorrow.",
-  "error.searchUnavailable":
-    "The usage limit of the free web search has been reached. Try again later or tomorrow.",
+  "error.searchLimitMonth":
+    "The free web search is used up for this month.",
+  "error.searchNeedsBilling":
+    "Google does not offer the free web search to your account yet. It needs billing to be set up in Google AI Studio, then 5,000 searches a month are free.",
   "error.noCredit":
     "The account has no credit left. Add some in the billing settings of the provider.",
   "error.rateLimit": "Rate limit or quota reached. Try again in a moment.",
@@ -280,9 +284,12 @@ const de: Record<TranslationKey, string> = {
   "provider.removeKey": "Schlüssel entfernen",
   "provider.model": "Modell",
   "provider.useWebSearch":
-    "Kostenlose Internetsuche erlauben (über Gemini, bis zu 500 am Tag)",
+    "Kostenlose Internetsuche erlauben (über Gemini)",
   "chat.searchSuggestions": "Suchvorschläge von Google",
-  "provider.searchUsage": "Heute: {used} von {limit} verbraucht, noch {left}",
+  "provider.searchUsage.day":
+    "Heute: {used} von {limit} verbraucht, noch {left}",
+  "provider.searchUsage.month":
+    "Diesen Monat: {used} von {limit} verbraucht, noch {left}",
   "chat.sources": "Quellen:",
   "provider.codeModel": "Modell für Claude Code (Programmierfragen, nur automatisch)",
   "provider.noKeychain":
@@ -374,8 +381,10 @@ const de: Record<TranslationKey, string> = {
     "Das Modell wurde nicht gefunden. Prüfe den Modellnamen unter Einstellungen > Anbieter. ({message})",
   "error.searchLimit":
     "Das Nutzungslimit der kostenlosen Internetsuche ist für heute aufgebraucht. Morgen geht es wieder.",
-  "error.searchUnavailable":
-    "Das Nutzungslimit der kostenlosen Internetsuche ist erreicht. Versuche es später oder morgen noch einmal.",
+  "error.searchLimitMonth":
+    "Das Nutzungslimit der kostenlosen Internetsuche ist für diesen Monat aufgebraucht.",
+  "error.searchNeedsBilling":
+    "Google bietet deinem Konto die kostenlose Internetsuche noch nicht an. Dafür muss in Google AI Studio die Abrechnung eingerichtet sein, dann sind 5.000 Suchen im Monat frei.",
   "error.noCredit":
     "Das Konto hat kein Guthaben mehr. Lade es in den Abrechnungseinstellungen des Anbieters auf.",
   "error.rateLimit":

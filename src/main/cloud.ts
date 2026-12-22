@@ -10,7 +10,6 @@ import {
   DEFAULT_CLAUDE_MODEL,
   DEFAULT_GEMINI_MODEL,
   DEFAULT_OPENAI_MODEL,
-  FREE_SEARCH_GEMINI_MODELS,
   PROVIDER_LABELS,
   getActiveProvider,
   isAutoModeActive,
@@ -33,7 +32,17 @@ import {
 } from "../types/interfaces";
 import { getLogger } from "./logger";
 import { listOpenAiModels, streamOpenAi } from "./openai";
-import { countSearch, isSearchLimitReached } from "./search-limit";
+import {
+  REPLACEMENT_GEMINI_MODEL,
+  canSearchAnytime,
+  countSearch,
+  getSearchModels,
+  getSearchUsage,
+  isModelAvailable,
+  markModelUnavailable,
+  markNeedsBilling,
+  resetModelAvailability,
+} from "./search-limit";
 import { getStateManager } from "./state";
 import { Language, translate, withAnswerLanguage } from "../i18n";
 
@@ -107,6 +116,11 @@ export class CloudManager {
     }
 
     delete this.modelCache[provider];
+
+    if (provider === "gemini") {
+      resetModelAvailability();
+    }
+
     this.syncKeyState();
     getLogger().info(`Cloud: API key set for ${provider}`, { persisted });
 
@@ -223,11 +237,11 @@ export class CloudManager {
         : [route];
     const needsSearch = useWebSearch && needsWebSearch(last.content);
 
-    if (needsSearch && routes[0] === "gemini" && isSearchLimitReached()) {
-      return {
-        ok: false,
-        error: translate(settings.language, "error.searchLimit"),
-      };
+    // Nobody else searches, and an answer without a search would be outdated
+    const isSearchOnly = needsSearch && routes[0] === "gemini";
+
+    if (isSearchOnly) {
+      routes.splice(1);
     }
 
     const attempts = routes.flatMap((candidate): Attempt[] => {
@@ -255,32 +269,33 @@ export class CloudManager {
       }
 
       const model = settings.geminiModel || DEFAULT_GEMINI_MODEL;
-      const plain = { route: candidate, model, webSearch: false };
-      const canSearch = FREE_SEARCH_GEMINI_MODELS.includes(model);
 
-      if (
-        !useWebSearch ||
-        (!needsSearch && (!canSearch || isSearchLimitReached()))
-      ) {
-        return [plain];
+      // Several models are tried, because Google does not offer each one to
+      // every account
+      if (needsSearch) {
+        return getSearchModels(model).map((searchModel) => ({
+          route: candidate,
+          model: searchModel,
+          webSearch: true,
+        }));
       }
 
-      // For this message a model that may search takes over, if necessary
-      const search = {
-        route: candidate,
-        model: canSearch ? model : FREE_SEARCH_GEMINI_MODELS[0],
-        webSearch: true,
-      };
+      const plain = [model, REPLACEMENT_GEMINI_MODEL]
+        .filter((name, index, all) => all.indexOf(name) === index)
+        .filter(isModelAvailable)
+        .map((name) => ({ route: candidate, model: name, webSearch: false }));
 
-      // Without a search, a question about something current would get an
-      // outdated answer, so the limit is reported instead (see below)
-      return needsSearch ? [search] : [search, plain];
+      return useWebSearch && canSearchAnytime(model)
+        ? [{ route: candidate, model, webSearch: true }, ...plain]
+        : plain;
     });
 
     const controller = new AbortController();
     this.requests.set(request.requestUUID, controller);
 
-    let lastError = "";
+    let lastError = isSearchOnly
+      ? describeSearchLimit(settings.language)
+      : "";
 
     try {
       for (const attempt of attempts) {
@@ -345,16 +360,21 @@ export class CloudManager {
             lastError,
           );
 
-          if (
-            attempt.webSearch &&
-            needsSearch &&
-            !hasSentText &&
-            (error as { status?: number })?.status === 429
-          ) {
-            return {
-              ok: false,
-              error: translate(settings.language, "error.searchUnavailable"),
-            };
+          const { status } = (error || {}) as { status?: number };
+
+          if (candidate === "gemini" && status === 404) {
+            markModelUnavailable(attempt.model);
+            this.replaceGeminiModel(attempt.model);
+          }
+
+          if (isSearchOnly && !hasSentText) {
+            if (status === 429 || status === 403) {
+              markNeedsBilling(attempt.model);
+            }
+
+            if (status === 429 || status === 403 || status === 404) {
+              lastError = describeSearchLimit(settings.language);
+            }
           }
 
           // Part of an answer is already on screen: do not start over
@@ -367,6 +387,19 @@ export class CloudManager {
       return { ok: false, error: lastError };
     } finally {
       this.requests.delete(request.requestUUID);
+    }
+  }
+
+  /**
+   * The selected model is not offered to the account: select the one Google
+   * recommends instead
+   */
+  private replaceGeminiModel(model: string) {
+    const store = getStateManager().store;
+
+    if (store.get("settings").geminiModel === model) {
+      getLogger().info(`Cloud: ${model} is not available, changing the model`);
+      store.set("settings.geminiModel", REPLACEMENT_GEMINI_MODEL);
     }
   }
 
@@ -444,6 +477,22 @@ async function streamClaude(params: StreamParams) {
   }
 }
 
+/**
+ * Why there is no free search at the moment
+ */
+function describeSearchLimit(language?: Language): string {
+  const { period, needsBilling } = getSearchUsage();
+
+  if (needsBilling) {
+    return translate(language, "error.searchNeedsBilling");
+  }
+
+  return translate(
+    language,
+    period === "day" ? "error.searchLimit" : "error.searchLimitMonth",
+  );
+}
+
 function withWebSearchRules(systemPrompt: string): string {
   // Local date as YYYY-MM-DD
   const today = new Date().toLocaleDateString("sv-SE");
@@ -495,7 +544,7 @@ async function streamGemini(params: StreamParams): Promise<string | undefined> {
   const sources = new Map<string, string>();
   let searchSuggestions: string | undefined;
 
-  let hasSearched = false;
+  let queries = 0;
 
   for await (const chunk of stream) {
     if (params.signal.aborted) {
@@ -506,15 +555,11 @@ async function streamGemini(params: StreamParams): Promise<string | undefined> {
 
     const grounding = chunk.candidates?.[0]?.groundingMetadata;
 
-    // Google counts one search per answer that used it
-    if (
-      !hasSearched &&
-      (grounding?.searchEntryPoint ||
-        (grounding?.webSearchQueries || []).length > 0)
-    ) {
-      hasSearched = true;
-      countSearch();
-    }
+    queries = Math.max(
+      queries,
+      (grounding?.webSearchQueries || []).length,
+      grounding?.searchEntryPoint ? 1 : 0,
+    );
 
     searchSuggestions =
       grounding?.searchEntryPoint?.renderedContent || searchSuggestions;
@@ -524,6 +569,10 @@ async function streamGemini(params: StreamParams): Promise<string | undefined> {
         sources.set(web.uri, web.title || web.domain || web.uri);
       }
     }
+  }
+
+  if (queries > 0) {
+    countSearch(params.model, queries);
   }
 
   if (sources.size > 0 && !params.signal.aborted) {

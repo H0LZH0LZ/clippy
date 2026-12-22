@@ -96,11 +96,13 @@ export const SettingsProvider: React.FC = () => {
           settings.useWebSearch !== false &&
           searchUsage && (
             <p className="search-usage">
-              {t("provider.searchUsage", {
-                used: `${searchUsage.used}`,
-                limit: `${searchUsage.limit}`,
-                left: `${Math.max(0, searchUsage.limit - searchUsage.used)}`,
-              })}
+              {searchUsage.needsBilling
+                ? t("error.searchNeedsBilling")
+                : t(`provider.searchUsage.${searchUsage.period}`, {
+                    used: `${searchUsage.used}`,
+                    limit: `${searchUsage.limit}`,
+                    left: `${Math.max(0, searchUsage.limit - searchUsage.used)}`,
+                  })}
             </p>
           )}
       </fieldset>
