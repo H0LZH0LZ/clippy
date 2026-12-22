@@ -48,7 +48,7 @@
   height: 100%;
   /* Keeps the content clear of the outline drawn by the shape */
   border: var(--bubble-border, 2px) solid transparent;
-  border-radius: 18px;
+  border-radius: 14px;
 }
 
 .speech-bubble-header {
@@ -90,7 +90,7 @@
    */
   margin-right: 3px;
   padding: 0 3px 12px 14px;
-  border-radius: 0 0 16px 16px;
+  border-radius: 0 0 14px 14px;
 }
 
 .speech-bubble-content.is-chat {
@@ -910,7 +910,7 @@
   padding-top: 0;
   padding-bottom: 0;
   background: var(--bubble-bar);
-  border-radius: 6px 6px 0 0;
+  border-radius: 7px 7px 0 0;
 }
 
 .is-glass .speech-bubble .speech-bubble-header button.is-active {
@@ -1193,4 +1193,31 @@
    groups run into it and over the rounded corners. */
 .speech-bubble-content:not(.is-chat) {
   margin-bottom: 10px;
+}
+
+/* ---- The outline runs parallel to the corner of the "Close" button ---- */
+
+.speech-bubble {
+  --button-radius: 8px;
+  --button-gap: 6px;
+}
+
+.is-glass .speech-bubble {
+  --button-radius: 4px;
+  --button-gap: 3px;
+}
+
+/* The same gap at the top and at the right */
+.speech-bubble .speech-bubble-header {
+  padding-top: var(--button-gap);
+  padding-right: var(--button-gap);
+}
+
+.speech-bubble .speech-bubble-header button {
+  border-radius: var(--button-radius);
+}
+
+/* The bar has a fixed height that already leaves this gap */
+.is-glass .speech-bubble .speech-bubble-header {
+  padding-top: 0;
 }

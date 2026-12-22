@@ -71,10 +71,13 @@ const FRAME_PADDING = 4;
 const TAIL_HEIGHT = 18;
 const TAIL_WIDTH = 26;
 const TAIL_TIP_OFFSET = 22;
+// The corner runs parallel to the one of the "Close" button inside of it: its
+// radius plus the gap in between. Both match --button-radius and --button-gap
+// in Bubble.css.
 const CORNER_RADIUS: Record<BubbleColor, number> = {
-  yellow: 18,
-  white: 14,
-  darkgray: 7,
+  yellow: 8 + 6,
+  white: 8 + 6,
+  darkgray: 4 + 3,
 };
 
 /**
@@ -333,7 +336,8 @@ export function Bubble() {
               frameSize.width,
               frameSize.height,
               border,
-              CORNER_RADIUS[bubbleColor],
+              // To the middle of the outline
+              CORNER_RADIUS[bubbleColor] + border / 2,
               tail,
             )}
           />
