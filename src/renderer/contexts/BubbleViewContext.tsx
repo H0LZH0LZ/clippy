@@ -6,7 +6,6 @@ export type BubbleView =
   | "chats"
   | "settings"
   | "settings-general"
-  | "settings-model"
   | "settings-provider"
   | "settings-parameters"
   | "settings-advanced"

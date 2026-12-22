@@ -13,15 +13,20 @@ It is also meant to be a reference implementation of [@electron/llm](https://git
 - Custom models, prompts, and parameters: Load your own downloaded models and play with the settings.
 - Offline, local, free: Everything runs on your computers. The only network request Clippy makes is to check for updates (which you can disable).
 
-## Cloud Providers (fork addition)
+## About this fork
 
-This fork can also send your chat to a hosted model instead of a local one. Open **Settings > Provider** and pick who answers:
+This fork replaces the local models with hosted ones. Clippy answers through **Claude** (Anthropic API) or **Gemini** (Google API), so there is nothing to download and no GPU needed, but your messages leave your computer and usage is billed by the provider.
 
-- **Local model**: the original behaviour. Private, free, offline.
-- **Claude**: Anthropic's API. Needs an API key from the Claude Console. Default model: `claude-haiku-5-5`.
-- **Gemini**: Google's API. Needs an API key from Google AI Studio. Default model: `gemini-3.8-flash`.
+- **First start**: the chat window shows a short setup guide with links to the pages where you create an API key, and a field to paste it into. One provider is enough.
+- **Settings > Provider**: switch between Claude and Gemini, change the model name, replace or remove keys. Defaults: `claude-haiku-5-5` and `gemini-3.8-flash`.
+- **Keys** are encrypted with the operating system's keychain (Electron `safeStorage`), stay in the main process and are never exposed to the window code.
+- **Updates**: the automatic updater is switched off, because it would replace this build with the original app.
 
-API keys are encrypted with the operating system's keychain (Electron `safeStorage`), stay in the main process and are never exposed to the window code. With a cloud provider selected, your messages leave your computer and usage is billed by the provider.
+### Windows installer
+
+The workflow in `.github/workflows/build.yml` builds an unsigned `Clippy-<version>-setup-x64.exe` on GitHub Actions. Open the run in the **Actions** tab and download the `Clippy-Windows-Setup` artifact. Because the file is not code-signed, Windows SmartScreen shows a warning on first launch.
+
+The feature list below describes the original app and is kept for reference.
 
 ## Non-Features
 

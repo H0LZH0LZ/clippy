@@ -1,31 +1,16 @@
 import { app, autoUpdater, dialog, shell } from "electron";
-import { updateElectronApp, UpdateSourceType } from "update-electron-app";
 import { getLogger } from "./logger";
-import { getStateManager } from "./state";
+
+const IS_UPDATE_FEED_CONFIGURED = false;
 
 /**
  * Setup the auto updater
  */
 export function setupAutoUpdater() {
-  let disableAutoUpdate = false;
-
-  try {
-    disableAutoUpdate =
-      getStateManager().store.get("settings")?.disableAutoUpdate;
-  } catch (error) {
-    getLogger().warn("Failed to get settings from state manager", error);
-  }
-
-  if (!disableAutoUpdate) {
-    updateElectronApp({
-      updateSource: {
-        type: UpdateSourceType.ElectronPublicUpdateService,
-        repo: "felixrieseberg/clippy",
-      },
-      updateInterval: "1 hour",
-      logger: require("electron-log"),
-    });
-  }
+  // This fork is not published through the upstream update feed. Pointing the
+  // updater at it would replace this build with the original app, so
+  // automatic updates stay off.
+  getLogger().info("Auto updater is disabled in this build");
 }
 
 /**
@@ -57,12 +42,12 @@ export function getIsNewUpdateAvailable() {
  * @returns {Promise<void>}
  */
 export async function checkForUpdates() {
-  if (!app.isPackaged) {
+  if (!IS_UPDATE_FEED_CONFIGURED) {
     return dialog.showMessageBox({
       type: "info",
       title: "Update Check",
       message:
-        "You are running a development version of Clippy, so the auto updater is disabled.",
+        "This is a custom build of Clippy without an update feed. To update, install a newer setup file.",
     });
   }
 

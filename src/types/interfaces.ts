@@ -22,7 +22,6 @@ export type ChatRecordsState = Record<string, ChatRecord>;
 export interface Versions extends NodeJS.ProcessVersions {
   clippy: string;
   electron: string;
-  nodeLlamaCpp: string;
   chromium: string;
 }
 
@@ -34,8 +33,6 @@ export interface ClippyDebugInfo {
   platform: string;
   arch: string;
   versions: Record<string, string>;
-  llamaBinaries: Array<string>;
-  llamaBinaryFiles: NestedRecord<number>;
   checks: Record<string, boolean | string>;
   gpu: unknown;
 }

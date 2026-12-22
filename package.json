@@ -50,7 +50,6 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.24.0",
-    "@electron/llm": "^1.1.1",
     "@google/genai": "^3.12.0",
     "98.css": "^0.1.21",
     "date-fns": "^4.1.0",
@@ -59,8 +58,7 @@
     "electron-store": "^8.2.0",
     "react": "^19.0.0",
     "react-dom": "^19.1.0",
-    "react-markdown": "^10.1.0",
-    "update-electron-app": "^3.1.1"
+    "react-markdown": "^10.1.0"
   },
   "overrides": {
     "@electron/windows-sign": "2.0.2"

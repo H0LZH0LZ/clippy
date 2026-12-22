@@ -18,8 +18,7 @@ export const SettingsAbout: React.FC = () => {
         <legend>Version</legend>
         <p>
           Clippy <code>{versions.clippy || "Unknown"}</code> (with Electron{" "}
-          <code>{versions.electron || "Unknown"}</code> and Node-llama-cpp:{" "}
-          <code>{versions.nodeLlamaCpp || "Unknown"})</code>
+          <code>{versions.electron || "Unknown"}</code>)
         </p>
       </fieldset>
       <p>
@@ -38,23 +37,12 @@ export const SettingsAbout: React.FC = () => {
         <a href="https://electronjs.org/" target="_blank">
           Electron
         </a>{" "}
-        and{" "}
-        <a href="https://node-llama-cpp.withcat.ai/" target="_blank">
-          node-llama-cpp
-        </a>
-        , embedded using{" "}
-        <a href="https://github.com/electron/llm" target="_blank">
-          @electron/llm
-        </a>
         . The whimsical retro design was made possible by{" "}
         <a href="https://github.com/jdan" target="_blank">
           Jordan Scales
         </a>
-        . Quantized GGUF models provided by{" "}
-        <a href="https://www.unsloth.ai" target="_blank">
-          Unsloth
-        </a>
-        .
+        . This build is a modified fork that answers through Anthropic's Claude
+        API or Google's Gemini API instead of a local model .
       </p>
       <p>
         The character was designed by illustrator{" "}

@@ -5,7 +5,6 @@ import {
   minimizeChatWindow,
 } from "./windows";
 import { IpcMessages } from "../ipc-messages";
-import { getModelManager } from "./models";
 import { getStateManager } from "./state";
 import { getChatManager } from "./chats";
 import { ChatWithMessages, CloudPromptRequest } from "../types/interfaces";
@@ -15,7 +14,7 @@ import { getVersions } from "./helpers/getVersions";
 import { getClippyDebugInfo } from "./debug-clippy";
 import { getDebugManager } from "./debug";
 import { getCloudManager } from "./cloud";
-import { CloudProvider } from "../sharedState";
+import { ChatProvider } from "../sharedState";
 
 export function setupIpcListeners() {
   // Window
@@ -28,27 +27,7 @@ export function setupIpcListeners() {
   ipcMain.handle(IpcMessages.APP_CHECK_FOR_UPDATES, () => checkForUpdates());
   ipcMain.handle(IpcMessages.APP_GET_VERSIONS, () => getVersions());
 
-  // Model
-  ipcMain.handle(IpcMessages.DOWNLOAD_MODEL_BY_NAME, (_, name: string) =>
-    getModelManager().downloadModelByName(name),
-  );
-  ipcMain.handle(IpcMessages.REMOVE_MODEL_BY_NAME, (_, name: string) =>
-    getModelManager().removeModelByName(name),
-  );
-  ipcMain.handle(IpcMessages.DELETE_MODEL_BY_NAME, (_, name: string) =>
-    getModelManager().deleteModelByName(name),
-  );
-  ipcMain.handle(IpcMessages.DELETE_ALL_MODELS, () =>
-    getModelManager().deleteAllModels(),
-  );
-  ipcMain.handle(IpcMessages.ADD_MODEL_FROM_FILE, () =>
-    getModelManager().addModelFromFile(),
-  );
-
   // State
-  ipcMain.handle(IpcMessages.STATE_UPDATE_MODEL_STATE, () =>
-    getStateManager().updateModelState(),
-  );
   ipcMain.handle(
     IpcMessages.STATE_GET_FULL,
     () => getStateManager().store.store,
@@ -109,12 +88,11 @@ export function setupIpcListeners() {
   );
   ipcMain.handle(
     IpcMessages.CLOUD_SET_API_KEY,
-    (_, provider: CloudProvider, apiKey: string) =>
+    (_, provider: ChatProvider, apiKey: string) =>
       getCloudManager().setApiKey(provider, apiKey),
   );
-  ipcMain.handle(
-    IpcMessages.CLOUD_CLEAR_API_KEY,
-    (_, provider: CloudProvider) => getCloudManager().clearApiKey(provider),
+  ipcMain.handle(IpcMessages.CLOUD_CLEAR_API_KEY, (_, provider: ChatProvider) =>
+    getCloudManager().clearApiKey(provider),
   );
 
   // Clipboard

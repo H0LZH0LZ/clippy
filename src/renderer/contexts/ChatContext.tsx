@@ -7,22 +7,15 @@ import {
   useCallback,
 } from "react";
 import { Message } from "../components/Message";
-import { clippyApi, electronAi } from "../clippyApi";
+import { clippyApi } from "../clippyApi";
 import { SharedStateContext } from "./SharedStateContext";
-import { areAnyModelsReadyOrDownloading } from "../../helpers/model-helpers";
-import { WelcomeMessageContent } from "../components/WelcomeMessageContent";
 import { ChatRecord, MessageRecord } from "../../types/interfaces";
-import { useDebugState } from "./DebugContext";
 import { ANIMATION_KEYS_BRACKETS } from "../clippy-animation-helpers";
-import { ErrorLoadModelMessageContent } from "../components/ErrorLoadModelMessageContent";
-import { DEFAULT_CLOUD_SYSTEM_PROMPT } from "../../sharedState";
-
-import type {
-  LanguageModelPrompt,
-  LanguageModelCreateOptions,
-  LanguageModelPromptRole,
-  LanguageModelPromptType,
-} from "@electron/llm";
+import {
+  ChatProvider,
+  DEFAULT_SYSTEM_PROMPT,
+  getActiveProvider,
+} from "../../sharedState";
 
 type ClippyNamedStatus =
   | "welcome"
@@ -39,9 +32,10 @@ export type ChatContextType = {
   setAnimationKey: (animationKey: string) => void;
   status: ClippyNamedStatus;
   setStatus: (status: ClippyNamedStatus) => void;
+  // True once an API key is saved and a provider can answer
   isModelLoaded: boolean;
-  isCloudProvider: boolean;
-  getCloudSystemPrompt: () => string;
+  activeProvider: ChatProvider | undefined;
+  getSystemPrompt: () => string;
   isChatWindowOpen: boolean;
   setIsChatWindowOpen: (isChatWindowOpen: boolean) => void;
   chatRecords: Record<string, ChatRecord>;
@@ -69,32 +63,17 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   );
   const [animationKey, setAnimationKey] = useState<string>("");
   const [status, setStatus] = useState<ClippyNamedStatus>("welcome");
-  const [isModelLoaded, setIsModelLoaded] = useState(false);
-  const { settings, models } = useContext(SharedStateContext);
-  const debug = useDebugState();
+  const { settings } = useContext(SharedStateContext);
+  const activeProvider = getActiveProvider(settings);
+  const isModelLoaded = !!activeProvider;
   const [isChatWindowOpen, setIsChatWindowOpen] = useState(false);
-  const [hasPerformedStartupCheck, setHasPerformedStartupCheck] =
-    useState(false);
 
   const getSystemPrompt = useCallback(() => {
-    return settings.systemPrompt.replace(
+    return (settings.systemPrompt || DEFAULT_SYSTEM_PROMPT).replace(
       "[LIST OF ANIMATIONS]",
       ANIMATION_KEYS_BRACKETS.join(", "),
     );
   }, [settings.systemPrompt]);
-
-  const isCloudProvider =
-    settings.provider === "claude" || settings.provider === "gemini";
-  const isCloudReady =
-    (settings.provider === "claude" && !!settings.hasClaudeKey) ||
-    (settings.provider === "gemini" && !!settings.hasGeminiKey);
-
-  const getCloudSystemPrompt = useCallback(() => {
-    return (settings.cloudSystemPrompt || DEFAULT_CLOUD_SYSTEM_PROMPT).replace(
-      "[LIST OF ANIMATIONS]",
-      ANIMATION_KEYS_BRACKETS.join(", "),
-    );
-  }, [settings.cloudSystemPrompt]);
 
   const addMessage = useCallback(
     async (message: Message) => {
@@ -112,18 +91,11 @@ export function ChatProvider({ children }: { children: ReactNode }) {
           setMessages(chatWithMessages.messages);
           setCurrentChatRecord(chatWithMessages.chat);
         }
-
-        // Cloud providers are stateless: the history is sent with each request
-        if (!isCloudProvider) {
-          await loadModel(
-            messagesToInitialPrompts(chatWithMessages?.messages || []),
-          );
-        }
       } catch (error) {
         console.error(error);
       }
     },
-    [currentChatRecord, messages, isCloudProvider],
+    [currentChatRecord, messages],
   );
 
   const startNewChat = useCallback(async () => {
@@ -153,43 +125,6 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     }));
     setMessages([]);
   }, [currentChatRecord, messages]);
-
-  const loadModel = useCallback(
-    async (initialPrompts: LanguageModelPrompt[] = []) => {
-      setIsModelLoaded(false);
-
-      const options: LanguageModelCreateOptions = {
-        modelAlias: settings.selectedModel,
-        systemPrompt: getSystemPrompt(),
-        topK: settings.topK,
-        temperature: settings.temperature,
-        initialPrompts,
-      };
-
-      console.log("Loading model with options:", options);
-
-      try {
-        await electronAi.create(options);
-        setIsModelLoaded(true);
-      } catch (error) {
-        console.error(error);
-
-        addMessage({
-          id: crypto.randomUUID(),
-          children: <ErrorLoadModelMessageContent error={error} />,
-          sender: "clippy",
-          createdAt: Date.now(),
-        });
-      }
-    },
-    [
-      settings.selectedModel,
-      settings.systemPrompt,
-      settings.topK,
-      settings.temperature,
-      messages,
-    ],
-  );
 
   const deleteChat = useCallback(
     async (chatId: string) => {
@@ -236,102 +171,12 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     });
   }, [messages]);
 
-  // Load the model when the selected model changes
-  // or when the system prompt, topK, or temperature change
-  useEffect(() => {
-    if (debug?.simulateDownload) {
-      setIsModelLoaded(true);
-      return;
-    }
-
-    // With a cloud provider there is nothing to load. The chat is ready as
-    // soon as an API key has been saved.
-    if (isCloudProvider) {
-      setIsModelLoaded(isCloudReady);
-      return;
-    }
-
-    if (settings.selectedModel) {
-      loadModel();
-    } else if (!settings.selectedModel && isModelLoaded) {
-      electronAi
-        .destroy()
-        .then(() => {
-          setIsModelLoaded(false);
-        })
-        .catch((error) => {
-          console.error(error);
-        });
-    }
-  }, [
-    settings.selectedModel,
-    settings.systemPrompt,
-    settings.topK,
-    settings.temperature,
-    settings.provider,
-    isCloudReady,
-  ]);
-
-  // If selectedModel is undefined or not available, set it to the first downloaded model
-  useEffect(() => {
-    if (
-      !settings.selectedModel ||
-      !models[settings.selectedModel] ||
-      !models[settings.selectedModel].downloaded
-    ) {
-      const downloadedModel = Object.values(models).find(
-        (model) => model.downloaded,
-      );
-
-      if (downloadedModel) {
-        clippyApi.setState("settings.selectedModel", downloadedModel.name);
-      }
-    }
-  }, [models]);
-
   // At app startup, initially load the chat records from the main process
   useEffect(() => {
     clippyApi.getChatRecords().then((chatRecords) => {
       setChatRecords(chatRecords);
     });
   }, []);
-
-  // At app startup, check if any models are ready. If none are, kick off a download
-  // for our smallest model and tell the user about it.
-  useEffect(() => {
-    if (
-      isCloudProvider ||
-      messages.length > 0 ||
-      Object.keys(models).length === 0 ||
-      areAnyModelsReadyOrDownloading(models)
-    ) {
-      return;
-    }
-
-    if (hasPerformedStartupCheck) {
-      return;
-    }
-
-    setHasPerformedStartupCheck(true);
-
-    addMessage({
-      id: crypto.randomUUID(),
-      children: <WelcomeMessageContent />,
-      content: "Welcome to Clippy!",
-      sender: "clippy",
-      createdAt: Date.now(),
-    });
-
-    const downloadModelIfNoneReady = async () => {
-      await clippyApi.downloadModelByName("Gemma 3 (1B)");
-
-      setTimeout(async () => {
-        await clippyApi.updateModelState();
-      }, 500);
-    };
-
-    void downloadModelIfNoneReady();
-  }, [models]);
 
   // Subscribe to the main process's newChat event
   useEffect(() => {
@@ -360,8 +205,8 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     status,
     setStatus,
     isModelLoaded,
-    isCloudProvider,
-    getCloudSystemPrompt,
+    activeProvider,
+    getSystemPrompt,
     isChatWindowOpen,
     setIsChatWindowOpen,
   };
@@ -399,15 +244,4 @@ function getPreviewFromMessages(messages: Message[]): string {
 
   // Remove newlines and limit to 100 characters
   return messages[0].content.replace(/\n/g, " ").substring(0, 100);
-}
-
-function messagesToInitialPrompts(messages: Message[]): LanguageModelPrompt[] {
-  return messages.map((message) => ({
-    role:
-      message.sender === "clippy"
-        ? ("assistant" as LanguageModelPromptRole)
-        : ("user" as LanguageModelPromptRole),
-    type: "text" as LanguageModelPromptType,
-    content: message.content || "",
-  }));
 }

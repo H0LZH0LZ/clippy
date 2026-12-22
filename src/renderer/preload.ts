@@ -11,7 +11,7 @@ import {
   CloudPromptRequest,
   CloudPromptResult,
 } from "../types/interfaces";
-import type { CloudProvider } from "../sharedState";
+import type { ChatProvider } from "../sharedState";
 import { DebugState } from "../debugState";
 import { BubbleView } from "./contexts/BubbleViewContext";
 
@@ -31,18 +31,6 @@ const clippyApi: ClippyApi = {
     ipcRenderer.removeAllListeners(IpcMessages.SET_BUBBLE_VIEW);
   },
   popupAppMenu: () => ipcRenderer.invoke(IpcMessages.POPUP_APP_MENU),
-
-  // Models
-  updateModelState: () =>
-    ipcRenderer.invoke(IpcMessages.STATE_UPDATE_MODEL_STATE),
-  downloadModelByName: (name: string) =>
-    ipcRenderer.invoke(IpcMessages.DOWNLOAD_MODEL_BY_NAME, name),
-  deleteModelByName: (name: string) =>
-    ipcRenderer.invoke(IpcMessages.DELETE_MODEL_BY_NAME, name),
-  removeModelByName: (name: string) =>
-    ipcRenderer.invoke(IpcMessages.REMOVE_MODEL_BY_NAME, name),
-  deleteAllModels: () => ipcRenderer.invoke(IpcMessages.DELETE_ALL_MODELS),
-  addModelFromFile: () => ipcRenderer.invoke(IpcMessages.ADD_MODEL_FROM_FILE),
 
   // State
   getFullState: () => ipcRenderer.invoke(IpcMessages.STATE_GET_FULL),
@@ -133,9 +121,9 @@ const clippyApi: ClippyApi = {
   },
   cloudAbort: (requestUUID: string) =>
     ipcRenderer.invoke(IpcMessages.CLOUD_ABORT, requestUUID),
-  setCloudApiKey: (provider: CloudProvider, apiKey: string) =>
+  setCloudApiKey: (provider: ChatProvider, apiKey: string) =>
     ipcRenderer.invoke(IpcMessages.CLOUD_SET_API_KEY, provider, apiKey),
-  clearCloudApiKey: (provider: CloudProvider) =>
+  clearCloudApiKey: (provider: ChatProvider) =>
     ipcRenderer.invoke(IpcMessages.CLOUD_CLEAR_API_KEY, provider),
 
   // Clipboard

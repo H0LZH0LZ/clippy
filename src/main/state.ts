@@ -2,28 +2,28 @@ import Store from "electron-store";
 
 import { getChatWindow, getMainWindow, setFont, setFontSize } from "./windows";
 import { IpcMessages } from "../ipc-messages";
-import { getModelManager, getModelPath, isModelOnDisk } from "./models";
 import {
   DEFAULT_SETTINGS,
   EMPTY_SHARED_STATE,
   SettingsState,
   SharedState,
+  getActiveProvider,
 } from "../sharedState";
 import { getCloudManager } from "./cloud";
-import { BUILT_IN_MODELS } from "../models";
 import { getLogger } from "./logger";
 import { setupAppMenu } from "./menu";
+
+// Left behind by versions of the app that ran local models
+const LEGACY_LOCAL_PROMPT_MARKER = "running locally on the user's computer";
 
 export class StateManager {
   public store = new Store<SharedState>({
     defaults: {
       ...EMPTY_SHARED_STATE,
-      models: getModelManager().getInitialRendererModelState(),
     },
   });
 
   constructor() {
-    this.ensureCorrectModelState();
     this.ensureCorrectSettingsState();
 
     this.store.onDidAnyChange(this.onDidAnyChange);
@@ -34,34 +34,8 @@ export class StateManager {
     });
   }
 
-  public updateModelState() {
-    this.store.set("models", getModelManager().getRendererModelState());
-  }
-
   private ensureCorrectSettingsState() {
     const settings = this.store.get("settings");
-
-    // Default model exists?
-    if (settings.selectedModel) {
-      const model = this.store.get("models")[settings.selectedModel];
-
-      if (!model || !isModelOnDisk(model)) {
-        settings.selectedModel = undefined;
-      }
-    }
-
-    if (settings.topK === undefined) {
-      settings.topK = 10;
-    }
-
-    if (settings.temperature === undefined) {
-      settings.temperature = 0.7;
-    }
-
-    // Cloud provider defaults for settings files written by older versions
-    if (!settings.provider) {
-      settings.provider = DEFAULT_SETTINGS.provider;
-    }
 
     if (!settings.claudeModel) {
       settings.claudeModel = DEFAULT_SETTINGS.claudeModel;
@@ -71,54 +45,20 @@ export class StateManager {
       settings.geminiModel = DEFAULT_SETTINGS.geminiModel;
     }
 
-    if (!settings.cloudSystemPrompt) {
-      settings.cloudSystemPrompt = DEFAULT_SETTINGS.cloudSystemPrompt;
+    // The old default told the model to present itself as a local AI,
+    // which is not true for hosted models.
+    if (
+      !settings.systemPrompt ||
+      settings.systemPrompt.includes(LEGACY_LOCAL_PROMPT_MARKER)
+    ) {
+      settings.systemPrompt = DEFAULT_SETTINGS.systemPrompt;
     }
 
     settings.hasClaudeKey = getCloudManager().hasApiKey("claude");
     settings.hasGeminiKey = getCloudManager().hasApiKey("gemini");
+    settings.provider = getActiveProvider(settings) || settings.provider;
 
     this.store.set("settings", settings);
-  }
-
-  private ensureCorrectModelState() {
-    const models = this.store.get("models");
-
-    if (models === undefined || Object.keys(models).length === 0) {
-      this.store.set(
-        "models",
-        getModelManager().getInitialRendererModelState(),
-      );
-      return;
-    }
-
-    // Make sure we update the fs state for all models
-    for (const modelName of Object.keys(models)) {
-      const model = models[modelName];
-
-      if (model.imported) {
-        if (!isModelOnDisk(model)) {
-          delete models[modelName];
-        }
-      } else {
-        model.downloaded = isModelOnDisk(model);
-        model.path = getModelPath(model);
-      }
-    }
-
-    // Make sure all models from the constant are in state
-    for (const model of BUILT_IN_MODELS) {
-      if (!(model.name in models)) {
-        models[model.name] = getModelManager().getManagedModelFromModel(model);
-      } else {
-        models[model.name].description = model.description;
-        models[model.name].homepage = model.homepage;
-        models[model.name].size = model.size;
-        models[model.name].url = model.url;
-      }
-    }
-
-    this.store.set("models", models);
   }
 
   /**

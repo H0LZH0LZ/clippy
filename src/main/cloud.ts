@@ -5,9 +5,11 @@ import { GoogleGenAI } from "@google/genai";
 
 import { IpcMessages } from "../ipc-messages";
 import {
-  CloudProvider,
+  ChatProvider,
   DEFAULT_CLAUDE_MODEL,
   DEFAULT_GEMINI_MODEL,
+  PROVIDER_LABELS,
+  getActiveProvider,
 } from "../sharedState";
 import {
   CloudChatMessage,
@@ -20,7 +22,7 @@ import { getStateManager } from "./state";
 
 const MAX_OUTPUT_TOKENS = 4096;
 
-type CredentialStore = Partial<Record<CloudProvider, string>>;
+type CredentialStore = Partial<Record<ChatProvider, string>>;
 
 type StreamParams = {
   apiKey: string;
@@ -43,11 +45,11 @@ export class CloudManager {
   private sessionKeys: CredentialStore = {};
   private requests = new Map<string, AbortController>();
 
-  public hasApiKey(provider: CloudProvider): boolean {
+  public hasApiKey(provider: ChatProvider): boolean {
     return !!this.getApiKey(provider);
   }
 
-  public setApiKey(provider: CloudProvider, apiKey: string): CloudKeyResult {
+  public setApiKey(provider: ChatProvider, apiKey: string): CloudKeyResult {
     const trimmed = (apiKey || "").trim();
 
     if (!trimmed) {
@@ -75,7 +77,7 @@ export class CloudManager {
     return { ok: true, persisted };
   }
 
-  public clearApiKey(provider: CloudProvider) {
+  public clearApiKey(provider: ChatProvider) {
     this.store.delete(provider);
     delete this.sessionKeys[provider];
     this.syncKeyState();
@@ -91,18 +93,17 @@ export class CloudManager {
     request: CloudPromptRequest,
   ): Promise<CloudPromptResult> {
     const settings = getStateManager().store.get("settings");
-    const provider = settings.provider;
+    const provider = getActiveProvider({
+      ...settings,
+      hasClaudeKey: this.hasApiKey("claude"),
+      hasGeminiKey: this.hasApiKey("gemini"),
+    });
+    const apiKey = provider ? this.getApiKey(provider) : undefined;
 
-    if (provider !== "claude" && provider !== "gemini") {
-      return { ok: false, error: "No cloud provider is selected." };
-    }
-
-    const apiKey = this.getApiKey(provider);
-
-    if (!apiKey) {
+    if (!provider || !apiKey) {
       return {
         ok: false,
-        error: `No API key saved for ${provider}. Add one in Settings > Provider.`,
+        error: "No API key saved yet. Add one in Settings > Provider.",
       };
     }
 
@@ -139,7 +140,10 @@ export class CloudManager {
       }
 
       const message = describeError(error);
-      getLogger().warn(`Cloud: ${provider} request failed`, message);
+      getLogger().warn(
+        `Cloud: ${PROVIDER_LABELS[provider]} request failed`,
+        message,
+      );
 
       return { ok: false, error: message };
     } finally {
@@ -147,7 +151,7 @@ export class CloudManager {
     }
   }
 
-  private getApiKey(provider: CloudProvider): string | undefined {
+  private getApiKey(provider: ChatProvider): string | undefined {
     if (this.sessionKeys[provider]) {
       return this.sessionKeys[provider];
     }
@@ -172,12 +176,16 @@ export class CloudManager {
 
   private syncKeyState() {
     const store = getStateManager().store;
-
-    store.set("settings", {
+    const settings = {
       ...store.get("settings"),
       hasClaudeKey: this.hasApiKey("claude"),
       hasGeminiKey: this.hasApiKey("gemini"),
-    });
+    };
+
+    // Keep the selection on a provider that can actually answer
+    settings.provider = getActiveProvider(settings) || settings.provider;
+
+    store.set("settings", settings);
   }
 }
 

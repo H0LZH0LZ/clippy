@@ -184,10 +184,6 @@ function getSettingsMenuItem(): MenuItem {
         click: () => openView("settings-provider"),
       },
       {
-        label: "Model",
-        click: () => openView("settings-model"),
-      },
-      {
         label: "Parameters",
         click: () => openView("settings-parameters"),
       },

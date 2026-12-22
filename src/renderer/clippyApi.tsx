@@ -1,5 +1,4 @@
-import { ElectronLlmRenderer } from "@electron/llm";
-import { CloudProvider, SharedState } from "../sharedState";
+import { ChatProvider, SharedState } from "../sharedState";
 import {
   ChatRecord,
   ChatWithMessages,
@@ -21,13 +20,6 @@ export type ClippyApi = {
   onSetBubbleView: (callback: (bubbleView: BubbleView) => void) => void;
   offSetBubbleView: () => void;
   popupAppMenu: () => void;
-  // Models
-  updateModelState: () => Promise<void>;
-  downloadModelByName: (name: string) => Promise<void>;
-  removeModelByName: (name: string) => Promise<void>;
-  deleteModelByName: (name: string) => Promise<boolean>;
-  deleteAllModels: () => Promise<boolean>;
-  addModelFromFile: () => Promise<void>;
   // State
   offStateChanged: () => void;
   onStateChanged: (callback: (state: SharedState) => void) => void;
@@ -61,20 +53,18 @@ export type ClippyApi = {
   ) => Promise<void>;
   cloudAbort: (requestUUID: string) => Promise<void>;
   setCloudApiKey: (
-    provider: CloudProvider,
+    provider: ChatProvider,
     apiKey: string,
   ) => Promise<CloudKeyResult>;
-  clearCloudApiKey: (provider: CloudProvider) => Promise<void>;
+  clearCloudApiKey: (provider: ChatProvider) => Promise<void>;
   // Clipboard
   clipboardWrite: (data: Data) => Promise<void>;
 };
 
 declare global {
   interface Window {
-    electronAi: ElectronLlmRenderer;
     clippy: ClippyApi;
   }
 }
 
 export const clippyApi = window["clippy"];
-export const electronAi = window["electronAi"];
