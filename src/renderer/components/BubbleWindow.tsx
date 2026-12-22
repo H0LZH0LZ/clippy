@@ -105,7 +105,8 @@ const BUBBLE_PALETTES: Record<BubbleColor, Record<string, string>> = {
     "--bubble-line": "rgba(255, 255, 255, 0.34)",
     "--bubble-ink": "#f5f7f9",
     "--bubble-muted": "rgba(255, 255, 255, 0.68)",
-    "--bubble-accent": "#8fd8ff",
+    // Neutral light accent, the same tone family as text and scrollbar
+    "--bubble-accent": "#e6e8eb",
     "--bubble-accent-ink": "#14161a",
     "--bubble-menu": "#22252b",
   },
