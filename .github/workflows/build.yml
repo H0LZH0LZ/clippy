@@ -1,11 +1,13 @@
-name: Build Windows installer
+name: Build installers
 
-# Builds an unsigned Windows setup file for this fork.
+# Builds unsigned installers for Windows, macOS and Linux for this fork. The
+# macOS and Linux apps are started and operated by a test before they are
+# published, the screenshots of it are attached to the run.
 # Runs when main changes, when a version tag is pushed, or when started by
-# hand from the Actions tab. The installer is attached to the run as an
-# artifact. On main it also replaces the file of the release "windows-latest",
-# so there is always a direct link to the newest .exe. A version tag
-# additionally creates a draft release.
+# hand from the Actions tab. The installers are attached to the run as
+# artifacts. On main they also replace the files of the release
+# "windows-latest", which holds all systems, so there are always direct links
+# to the newest ones. A version tag additionally creates a draft release.
 
 on:
   push:
@@ -58,13 +60,13 @@ jobs:
           TAG: windows-latest
         run: |
           cp "$(find out/make -name '*setup*.exe' | head -n 1)" Clippy-Windows-Setup.exe
-          notes="Unsigned Windows installer, built automatically from $GITHUB_SHA. Windows SmartScreen shows a warning on first launch."
+          notes="Unsigned installers for Windows, macOS and Linux, built automatically. The Windows one is from $GITHUB_SHA. Windows SmartScreen and macOS show a warning on first launch, see the README."
           if gh release view "$TAG" > /dev/null 2>&1; then
             gh release upload "$TAG" Clippy-Windows-Setup.exe --clobber
             gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/$TAG" -f sha="$GITHUB_SHA" -F force=true > /dev/null
-            gh release edit "$TAG" --notes "$notes" --latest
+            gh release edit "$TAG" --title "Clippy (latest)" --notes "$notes" --latest
           else
-            gh release create "$TAG" Clippy-Windows-Setup.exe --target "$GITHUB_SHA" --title "Clippy for Windows (latest)" --notes "$notes" --latest
+            gh release create "$TAG" Clippy-Windows-Setup.exe --target "$GITHUB_SHA" --title "Clippy (latest)" --notes "$notes" --latest
           fi
       - name: Release
         uses: softprops/action-gh-release@v2
@@ -72,3 +74,95 @@ jobs:
         with:
           draft: true
           files: out/make/**/*setup*.exe
+
+  macos:
+    name: macOS ${{ matrix.arch }}
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [arm64, x64]
+    env:
+      FILE: Clippy-macOS-${{ matrix.arch == 'arm64' && 'Apple-Silicon' || 'Intel' }}.zip
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: npm
+      - run: npm ci
+      - name: Package
+        run: npm run package -- --arch=${{ matrix.arch }}
+      - name: Sign without a certificate and zip
+        # Without any valid signature macOS calls a downloaded app damaged and
+        # offers no way to open it
+        run: |
+          app="$(find out -maxdepth 2 -name 'Clippy.app' | head -n 1)"
+          codesign --force --deep --sign - "$app"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          ditto -c -k --keepParent "$app" "$FILE"
+      - name: Test
+        run: |
+          mkdir test && ditto -x -k "$FILE" test
+          node tools/smoke-test.mjs test/Clippy.app/Contents/MacOS/Clippy screenshots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Screenshots-macOS-${{ matrix.arch }}
+          path: screenshots
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Clippy-macOS-${{ matrix.arch }}
+          path: ${{ env.FILE }}
+      - name: Publish
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload windows-latest "$FILE" --clobber
+
+  linux:
+    name: Linux x64
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: npm
+      - run: npm ci
+      - name: Install tools
+        run: sudo apt-get update && sudo apt-get install -y rpm fakeroot xvfb openbox picom imagemagick
+      - name: Make
+        run: |
+          npm run make -- --arch=x64
+          cp "$(find out/make -name '*.deb' | head -n 1)" Clippy-Linux-x64.deb
+          cp "$(find out/make -name '*.rpm' | head -n 1)" Clippy-Linux-x64.rpm
+      - name: Test
+        # The installed package on a virtual screen with a window manager
+        run: |
+          sudo apt-get install -y ./Clippy-Linux-x64.deb
+          dpkg -L clippy | grep -E 'Clippy$|desktop$'
+          export DISPLAY=:99
+          Xvfb :99 -screen 0 1280x800x24 &
+          sleep 2
+          openbox &
+          picom --backend xrender &
+          sleep 1
+          convert -size 1280x800 gradient:'#7fb2e5-#e9c39c' bg.png && display -window root bg.png
+          node tools/smoke-test.mjs "$(readlink -f "$(command -v clippy)")" screenshots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Screenshots-Linux
+          path: screenshots
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Clippy-Linux
+          path: Clippy-Linux-x64.*
+      - name: Publish
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload windows-latest Clippy-Linux-x64.deb Clippy-Linux-x64.rpm --clobber

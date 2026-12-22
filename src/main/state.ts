@@ -26,6 +26,7 @@ import { getCloudManager } from "./cloud";
 import { AUTO_MODEL } from "../models";
 import { getLogger } from "./logger";
 import { setupAppMenu } from "./menu";
+import { refreshTray } from "./tray";
 
 // Left behind by versions of the app that ran local models
 const LEGACY_LOCAL_PROMPT_MARKER = "running locally on the user's computer";
@@ -180,6 +181,7 @@ export class StateManager {
 
     // Update the menu, which contains state
     setupAppMenu();
+    refreshTray();
 
     // Log the settings change by getting a deep diff
     const diff = Object.keys(newValue).reduce(

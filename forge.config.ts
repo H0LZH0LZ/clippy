@@ -181,7 +181,8 @@ const config: ForgeConfig = {
 
       return true;
     },
-    appBundleId: "com.felixrieseberg.clippy",
+    // Not the one of the original app, so both can be installed
+    appBundleId: "com.h0lzh0lz.clippy",
     appCategoryType: "public.app-category.productivity",
     win32metadata: {
       CompanyName: "Felix Rieseberg",
@@ -229,8 +230,20 @@ const config: ForgeConfig = {
       ["win32"],
     ),
     new MakerZIP({}, ["darwin", "win32"]),
-    new MakerRpm({}),
-    new MakerDeb({}),
+    new MakerRpm({
+      options: {
+        icon: path.resolve(__dirname, "assets", "icon.png"),
+        homepage: "https://github.com/H0LZH0LZ/clippy",
+        categories: ["Utility"],
+      },
+    }),
+    new MakerDeb({
+      options: {
+        icon: path.resolve(__dirname, "assets", "icon.png"),
+        homepage: "https://github.com/H0LZH0LZ/clippy",
+        categories: ["Utility"],
+      },
+    }),
   ],
   plugins: [
     new VitePlugin({

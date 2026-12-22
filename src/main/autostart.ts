@@ -1,3 +1,4 @@
+import fs from "fs";
 import path from "path";
 import { app } from "electron";
 
@@ -44,6 +45,32 @@ function getLoginItemOptions(): { path?: string; args?: string[] } {
 }
 
 /**
+ * Linux desktops start what is in this folder. Electron does not support it.
+ */
+function applyLinuxAutostart(openAtLogin: boolean) {
+  const folder = path.join(app.getPath("appData"), "autostart");
+  const file = path.join(folder, "clippy.desktop");
+
+  if (!openAtLogin) {
+    fs.rmSync(file, { force: true });
+    return;
+  }
+
+  fs.mkdirSync(folder, { recursive: true });
+  fs.writeFileSync(
+    file,
+    [
+      "[Desktop Entry]",
+      "Type=Application",
+      "Name=Clippy",
+      `Exec="${process.execPath}" ${AUTOSTART_ARG}`,
+      "Terminal=false",
+      "",
+    ].join("\n"),
+  );
+}
+
+/**
  * Adds the app to or removes it from the programs started at sign-in.
  *
  * @param openAtLogin Whether the app should start when the user signs in
@@ -55,7 +82,12 @@ export function applyOpenAtLogin(openAtLogin: boolean) {
   }
 
   try {
-    app.setLoginItemSettings({ openAtLogin, ...getLoginItemOptions() });
+    if (process.platform === "linux") {
+      applyLinuxAutostart(openAtLogin);
+    } else {
+      app.setLoginItemSettings({ openAtLogin, ...getLoginItemOptions() });
+    }
+
     getLogger().info(`Autostart: open at login set to ${openAtLogin}`);
   } catch (error) {
     getLogger().warn("Autostart: could not update the login item", error);
