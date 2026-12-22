@@ -1,11 +1,14 @@
 import type { ChatProvider } from "./sharedState";
 
+// "code" is answered by Claude as well, but with a stronger model
+export type Route = ChatProvider | "code";
+
 /**
  * Decides which provider answers a message when the choice is automatic.
  *
  * The rule is deliberately simple and runs locally, so it costs nothing and
  * adds no delay: quick, short questions go to Gemini, anything long or
- * demanding goes to Claude.
+ * demanding goes to Claude, and programming goes to a stronger Claude model.
  */
 
 // Messages longer than this are treated as demanding
@@ -15,35 +18,43 @@ const LONG_MESSAGE_LENGTH = 280;
 const CODE_PATTERN =
   /```|=>|[{};]\s*$|\b(function|const|class|import|def|return|SELECT|npm|git)\b|\.\w{2,4}:\d+|\w+\.(js|ts|tsx|py|json|css|html|sql|sh)\b/m;
 
-// Tasks that need reasoning or longer writing, in English and German
-const DEMANDING_PATTERN =
-  /\b(code|program\w*|script|skript|funktion|bug|debug\w*|fehler\w*|error|analy[sz]\w*|erkl[aä]r\w*|explain\w*|vergleich\w*|compare|schreib\w*|write|verfass\w*|formulier\w*|[uü]bersetz\w*|translate|zusammenfass\w*|fass\w*|summar\w*|plan\w*|entw[iu]rf\w*|draft|konzept\w*|warum|wieso|weshalb|why|beweis\w*|proof|prove|schritt f[uü]r schritt|step by step|ausf[uü]hrlich|detail\w*|review|refactor\w*|optimier\w*|optimi[sz]e)\b/i;
+// The model for programming costs far more, so single words that are also used
+// in other contexts ("class", "return", "QR code") do not count here.
+const CODE_SYNTAX_PATTERN =
+  /```|=>|[{}]\s*$|^\s*(#include\b|import .+ from |from \w+ import )|\b(function|def|class|void|int)\s+\w+\s*[({:]|\b(const|let|var)\s+\w+\s*=|\bSELECT\b.+\bFROM\b|\b(npm|npx|pip|git) \w+|\.\w{2,4}:\d+|\w+\.(js|jsx|ts|tsx|py|java|cs|cpp|ino|php|rb|rs|sh|ps1|json|ya?ml|css|html|sql)\b/m;
+const PROGRAMMING_PATTERN =
+  /\b(programmier\w*|programming|coding|quellcode|source code|debug\w*|refactor\w*|refaktor\w*|compiler\w*|kompilier\w*|stack ?trace|syntaxfehler|syntax error|regex|regul[aä]re[rn]? ausdr[uü]ck\w*|javascript|typescript|python-?(skript|script|code|programm)?|node\.?js|react|html|css|sql|php|arduino|esp32|esp8266|micropython|powershell|bash|shell-?s[ck]ript\w*|skript|script|algorithmus|algorithm|unit-?tests?)\b|\b(c\+\+|c#)|(?<!(qr|bar|strich|post|zip|dress|area|pin|t[uü]r|zugangs|gutschein|rabatt|morse)[- ]?)\bcode\b/i;
 
-export type RouteDecision = {
-  provider: ChatProvider;
-  // The message without a leading /claude or /gemini command
-  text: string;
-  // True when the user picked the provider with a command
-  forced: boolean;
-};
+// Tasks that need reasoning or longer writing, in English and German. The
+// lookarounds are word boundaries that also know umlauts.
+const DEMANDING_PATTERN =
+  /(?<![\wäöüß])(program\w*|script|skript|funktion|bug|debug\w*|fehler\w*|error|analy[sz]\w*|erkl[aä]r\w*|explain\w*|vergleich\w*|compare|schreib\w*|write|verfass\w*|formulier\w*|[uü]bersetz\w*|translate|zusammenfass\w*|fass\w*|summar\w*|plan\w*|entw[iu]rf\w*|draft|konzept\w*|warum|wieso|weshalb|why|beweis\w*|proof|prove|schritt f[uü]r schritt|step by step|ausf[uü]hrlich|detail\w*|review|refactor\w*|optimier\w*|optimi[sz]e)(?![\wäöüß])/i;
 
 /**
- * A message may start with /claude or /gemini to pick the provider by hand.
+ * A message may start with /claude, /gemini or /code to pick by hand who
+ * answers.
  */
 export function parseProviderCommand(message: string): {
-  provider?: ChatProvider;
+  route?: Route;
   text: string;
 } {
-  const match = /^\s*\/(claude|gemini)\b[ \t]*/i.exec(message);
+  const match = /^\s*\/(claude|gemini|code)\b[ \t]*/i.exec(message);
 
   if (!match) {
     return { text: message };
   }
 
   return {
-    provider: match[1].toLowerCase() as ChatProvider,
+    route: match[1].toLowerCase() as Route,
     text: message.slice(match[0].length),
   };
+}
+
+/**
+ * Whether a message is about programming.
+ */
+export function isProgramming(message: string): boolean {
+  return CODE_SYNTAX_PATTERN.test(message) || PROGRAMMING_PATTERN.test(message);
 }
 
 /**
@@ -61,8 +72,35 @@ export function isDemanding(message: string): boolean {
 }
 
 /**
- * Pick the provider for a message in automatic mode.
+ * Pick who answers a message in automatic mode.
+ *
+ * @param useCode Whether programming goes to the stronger model
  */
-export function pickProvider(message: string): ChatProvider {
+export function pickRoute(message: string, useCode = true): Route {
+  if (isProgramming(message)) {
+    return useCode ? "code" : "claude";
+  }
+
   return isDemanding(message) ? "claude" : "gemini";
+}
+
+/**
+ * The provider behind a route
+ */
+export function getRouteProvider(route: Route): ChatProvider {
+  return route === "code" ? "claude" : route;
+}
+
+/**
+ * Who steps in, in this order, if the first choice fails
+ */
+export function getFallbackRoutes(route: Route): Route[] {
+  switch (route) {
+    case "code":
+      return ["claude", "gemini"];
+    case "claude":
+      return ["gemini"];
+    default:
+      return ["claude"];
+  }
 }

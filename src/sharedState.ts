@@ -34,6 +34,10 @@ export interface SettingsState {
   provider?: ChatProvider;
   providerMode?: ProviderMode;
   claudeModel?: string;
+  // Used for programming when the choice is automatic
+  claudeCodeModel?: string;
+  // Off: programming is answered like any other demanding question
+  useClaudeCode?: boolean;
   geminiModel?: string;
   systemPrompt?: string;
   // Maintained by the main process. The keys themselves never reach the renderer.
@@ -98,6 +102,7 @@ export function getActiveSystemPrompt(settings: SettingsState): string {
 }
 
 export const DEFAULT_CLAUDE_MODEL = "claude-haiku-5-5";
+export const DEFAULT_CLAUDE_CODE_MODEL = "claude-opus-5-6";
 export const DEFAULT_GEMINI_MODEL = "gemini-3.8-flash";
 
 export const PROVIDER_LABELS: Record<ChatProvider, string> = {
@@ -108,6 +113,8 @@ export const PROVIDER_LABELS: Record<ChatProvider, string> = {
 export const DEFAULT_SETTINGS: SettingsState = {
   providerMode: "manual",
   claudeModel: DEFAULT_CLAUDE_MODEL,
+  claudeCodeModel: DEFAULT_CLAUDE_CODE_MODEL,
+  useClaudeCode: true,
   geminiModel: DEFAULT_GEMINI_MODEL,
   systemPrompt: DEFAULT_SYSTEM_PROMPT,
   clippyAlwaysOnTop: true,

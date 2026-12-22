@@ -76,6 +76,10 @@ const en = {
   "provider.auto": "Automatic",
   "provider.autoDescription":
     "short questions to Gemini, demanding ones to Claude",
+  "provider.autoCodeDescription":
+    "short questions to Gemini, demanding ones to Claude, programming to Claude Code",
+  "provider.useClaudeCode":
+    "Programming to Claude Code (stronger model, costs more)",
   "provider.autoNeedsKeys": " (needs both keys)",
   "provider.claudeDescription": "Anthropic's Claude",
   "provider.geminiDescription": "Google's Gemini",
@@ -88,6 +92,7 @@ const en = {
   "provider.saveKey": "Save key",
   "provider.removeKey": "Remove key",
   "provider.model": "Model",
+  "provider.codeModel": "Claude Code model (programming, automatic only)",
   "provider.noKeychain":
     "No keychain available: the key is kept only until Clippy quits.",
   "provider.geminiKeyPlaceholder": "Paste your Gemini API key",
@@ -243,7 +248,12 @@ const de: Record<TranslationKey, string> = {
 
   "provider.who": "Wer antwortet?",
   "provider.auto": "Automatisch",
-  "provider.autoDescription": "kurze Fragen an Gemini, schwierige an Claude",
+  "provider.autoDescription":
+    "kurze Fragen an Gemini, schwierige an Claude",
+  "provider.autoCodeDescription":
+    "kurze Fragen an Gemini, schwierige an Claude, Programmierfragen an Claude Code",
+  "provider.useClaudeCode":
+    "Programmierfragen an Claude Code (stärkeres Modell, kostet mehr)",
   "provider.autoNeedsKeys": " (braucht beide Schlüssel)",
   "provider.claudeDescription": "Claude von Anthropic",
   "provider.geminiDescription": "Gemini von Google",
@@ -256,6 +266,7 @@ const de: Record<TranslationKey, string> = {
   "provider.saveKey": "Schlüssel speichern",
   "provider.removeKey": "Schlüssel entfernen",
   "provider.model": "Modell",
+  "provider.codeModel": "Modell für Claude Code (Programmierfragen, nur automatisch)",
   "provider.noKeychain":
     "Kein Schlüsselbund verfügbar: Der Schlüssel bleibt nur erhalten, bis Clippy beendet wird.",
   "provider.geminiKeyPlaceholder": "Gemini-API-Schlüssel einfügen",

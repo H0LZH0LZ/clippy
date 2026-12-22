@@ -6,13 +6,20 @@ import { GoogleGenAI } from "@google/genai";
 import { IpcMessages } from "../ipc-messages";
 import {
   ChatProvider,
+  DEFAULT_CLAUDE_CODE_MODEL,
   DEFAULT_CLAUDE_MODEL,
   DEFAULT_GEMINI_MODEL,
   PROVIDER_LABELS,
   getActiveProvider,
   isAutoModeActive,
 } from "../sharedState";
-import { parseProviderCommand, pickProvider } from "../router";
+import {
+  Route,
+  getFallbackRoutes,
+  getRouteProvider,
+  parseProviderCommand,
+  pickRoute,
+} from "../router";
 import {
   CloudChatMessage,
   CloudKeyResult,
@@ -26,6 +33,8 @@ import { getStateManager } from "./state";
 import { Language, translate, withAnswerLanguage } from "../i18n";
 
 const MAX_OUTPUT_TOKENS = 4096;
+// Code is longer, and the thinking of the stronger model counts as well
+const MAX_CODE_OUTPUT_TOKENS = 32000;
 const MODEL_CACHE_MS = 10 * 60 * 1000;
 const MAX_LISTED_MODELS = 200;
 // Gemini lists many models that cannot hold a text chat
@@ -37,6 +46,7 @@ type CredentialStore = Partial<Record<ChatProvider, string>>;
 type StreamParams = {
   apiKey: string;
   model: string;
+  maxTokens: number;
   systemPrompt: string;
   messages: CloudChatMessage[];
   signal: AbortSignal;
@@ -160,31 +170,37 @@ export class CloudManager {
       };
     }
 
-    // 1. A leading /claude or /gemini picks the provider for this message
+    // 1. A leading /claude, /gemini or /code picks who answers this message
     const command = parseProviderCommand(last.content);
 
-    if (command.provider && !hasKey(command.provider)) {
+    if (command.route && !hasKey(getRouteProvider(command.route))) {
       return {
         ok: false,
         error: translate(settings.language, "error.noKeyFor", {
-          provider: PROVIDER_LABELS[command.provider],
+          provider: PROVIDER_LABELS[getRouteProvider(command.route)],
         }),
       };
     }
 
-    if (command.provider && command.text.trim()) {
+    if (command.route && command.text.trim()) {
       last.content = command.text;
     }
 
     // 2. Otherwise automatic mode decides, or the selected provider answers
     const isAuto = isAutoModeActive(settings);
-    const provider: ChatProvider =
-      command.provider ||
-      (isAuto ? pickProvider(last.content) : getActiveProvider(settings)!);
-    // In automatic mode the other provider steps in if the first one fails
-    const other: ChatProvider = provider === "claude" ? "gemini" : "claude";
-    const candidates: ChatProvider[] =
-      isAuto && !command.provider ? [provider, other] : [provider];
+    const route: Route =
+      command.route ||
+      (isAuto
+        ? pickRoute(last.content, settings.useClaudeCode !== false)
+        : getActiveProvider(settings)!);
+    // In automatic mode another one steps in if the first choice fails
+    const routes: Route[] =
+      isAuto && !command.route ? [route, ...getFallbackRoutes(route)] : [route];
+    const models: Record<Route, string> = {
+      claude: settings.claudeModel || DEFAULT_CLAUDE_MODEL,
+      code: settings.claudeCodeModel || DEFAULT_CLAUDE_CODE_MODEL,
+      gemini: settings.geminiModel || DEFAULT_GEMINI_MODEL,
+    };
 
     const controller = new AbortController();
     this.requests.set(request.requestUUID, controller);
@@ -192,15 +208,17 @@ export class CloudManager {
     let lastError = "";
 
     try {
-      for (const candidate of candidates) {
+      for (const candidateRoute of routes) {
+        const candidate = getRouteProvider(candidateRoute);
         let hasSentText = false;
 
         const params: StreamParams = {
           apiKey: this.getApiKey(candidate)!,
-          model:
-            candidate === "claude"
-              ? settings.claudeModel || DEFAULT_CLAUDE_MODEL
-              : settings.geminiModel || DEFAULT_GEMINI_MODEL,
+          model: models[candidateRoute],
+          maxTokens:
+            candidateRoute === "code"
+              ? MAX_CODE_OUTPUT_TOKENS
+              : MAX_OUTPUT_TOKENS,
           systemPrompt: withAnswerLanguage(
             request.systemPrompt,
             settings.language,
@@ -306,7 +324,7 @@ async function streamClaude(params: StreamParams) {
   const stream = client.messages.stream(
     {
       model: params.model,
-      max_tokens: MAX_OUTPUT_TOKENS,
+      max_tokens: params.maxTokens,
       system: params.systemPrompt,
       messages: params.messages,
     },
@@ -315,7 +333,13 @@ async function streamClaude(params: StreamParams) {
 
   stream.on("text", (text) => params.onText(text));
 
-  await stream.done();
+  const message = await stream.finalMessage();
+
+  // Declined by the provider's safety check. In automatic mode the next one
+  // gets a chance to answer.
+  if (message.stop_reason === "refusal") {
+    throw new Error("Claude declined to answer this message.");
+  }
 }
 
 async function streamGemini(params: StreamParams) {

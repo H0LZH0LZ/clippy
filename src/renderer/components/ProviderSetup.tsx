@@ -5,6 +5,7 @@ import { animator } from "../clippy-animation-helpers";
 import { useSharedState } from "../contexts/SharedStateContext";
 import {
   ChatProvider,
+  DEFAULT_CLAUDE_CODE_MODEL,
   DEFAULT_CLAUDE_MODEL,
   DEFAULT_GEMINI_MODEL,
   PROVIDER_LABELS,
@@ -192,10 +193,13 @@ export const ProviderSetup: React.FC<ProviderSetupProps> = ({
     setTempModel(model);
   }, [model]);
 
+  const codeModel = settings.claudeCodeModel || DEFAULT_CLAUDE_CODE_MODEL;
+
   // The saved model stays selectable even if the provider no longer lists it
-  const modelOptions = models.some((entry) => entry.id === model)
-    ? models
-    : [{ id: model, label: model }, ...models];
+  const getModelOptions = (selected: string) =>
+    models.some((entry) => entry.id === selected)
+      ? models
+      : [{ id: selected, label: selected }, ...models];
 
   const handleSaveKey = async () => {
     const result = await clippyApi.setCloudApiKey(provider, apiKey);
@@ -281,7 +285,7 @@ export const ProviderSetup: React.FC<ProviderSetupProps> = ({
               value={model}
               onChange={(e) => clippyApi.setState(modelSetting, e.target.value)}
             >
-              {modelOptions.map((entry) => (
+              {getModelOptions(model).map((entry) => (
                 <option key={entry.id} value={entry.id}>
                   {entry.label === entry.id
                     ? entry.id
@@ -299,6 +303,28 @@ export const ProviderSetup: React.FC<ProviderSetupProps> = ({
               onBlur={handleModelBlur}
             />
           )}
+        </div>
+      )}
+      {showModel && provider === "claude" &&
+        settings.useClaudeCode !== false &&
+        models.length > 0 && (
+        <div className="field-row-stacked">
+          <label htmlFor="claude-code-model">{t("provider.codeModel")}</label>
+          <select
+            id="claude-code-model"
+            value={codeModel}
+            onChange={(e) =>
+              clippyApi.setState("settings.claudeCodeModel", e.target.value)
+            }
+          >
+            {getModelOptions(codeModel).map((entry) => (
+              <option key={entry.id} value={entry.id}>
+                {entry.label === entry.id
+                  ? entry.id
+                  : `${entry.label} (${entry.id})`}
+              </option>
+            ))}
+          </select>
         </div>
       )}
     </fieldset>

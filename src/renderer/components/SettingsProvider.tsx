@@ -6,6 +6,7 @@ import {
   getActiveProvider,
   isAutoModeActive,
 } from "../../sharedState";
+import { Checkbox } from "./Checkbox";
 import { KeyStorageNote, ProviderSetup } from "./ProviderSetup";
 import { useTranslation } from "../contexts/useTranslation";
 
@@ -21,6 +22,7 @@ export const SettingsProvider: React.FC = () => {
   };
   const hasBothKeys = hasKey.claude && hasKey.gemini;
   const isAuto = isAutoModeActive(settings);
+  const useClaudeCode = settings.useClaudeCode !== false;
 
   return (
     <>
@@ -37,10 +39,26 @@ export const SettingsProvider: React.FC = () => {
           />
           <label htmlFor="provider-auto">
             <strong>{t("provider.auto")}</strong>:{" "}
-            {t("provider.autoDescription")}
+            {t(
+              useClaudeCode
+                ? "provider.autoCodeDescription"
+                : "provider.autoDescription",
+            )}
             {hasBothKeys ? "" : t("provider.autoNeedsKeys")}
           </label>
         </div>
+        {isAuto && (
+          <div style={{ marginLeft: "20px" }}>
+            <Checkbox
+              id="useClaudeCode"
+              label={t("provider.useClaudeCode")}
+              checked={useClaudeCode}
+              onChange={(checked) => {
+                clippyApi.setState("settings.useClaudeCode", checked);
+              }}
+            />
+          </div>
+        )}
         {PROVIDERS.map((key) => (
           <div className="field-row" key={key}>
             <input
