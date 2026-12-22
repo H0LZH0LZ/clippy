@@ -8,7 +8,8 @@ export type DefaultFontSize = number;
 import type { Language } from "./i18n";
 
 export type ChatProvider = "claude" | "gemini";
-export type BubbleColor = "yellow" | "white" | "mint" | "sky";
+export type BubbleColor = "yellow" | "white" | "darkgray";
+export const BUBBLE_COLORS: BubbleColor[] = ["yellow", "white", "darkgray"];
 
 export interface SettingsState {
   // Which hosted model answers. Undefined until the first key has been saved.

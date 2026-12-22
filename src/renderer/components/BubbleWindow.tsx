@@ -17,32 +17,31 @@ const FULL_HEIGHT = 10000;
 // Colors of the bubble: fill, input fields, soft highlights and outline
 const BUBBLE_PALETTES: Record<BubbleColor, Record<string, string>> = {
   yellow: {
-    "--bubble-bg": "#ffeeaa",
-    "--bubble-field": "#fff9e0",
-    "--bubble-soft": "#f6dd7c",
-    "--bubble-line": "#33290a",
-    "--bubble-muted": "#6f6235",
+    "--bubble-bg": "#fff8dc",
+    "--bubble-field": "#fffdf3",
+    "--bubble-soft": "#f0e4b4",
+    "--bubble-line": "#3a3423",
+    "--bubble-ink": "#1f2430",
+    "--bubble-muted": "#726a4d",
+    "--bubble-accent": "#0f766e",
   },
   white: {
     "--bubble-bg": "#ffffff",
     "--bubble-field": "#ffffff",
-    "--bubble-soft": "#eef1f5",
+    "--bubble-soft": "#e9edf2",
     "--bubble-line": "#1f2430",
+    "--bubble-ink": "#1f2430",
     "--bubble-muted": "#6b7280",
+    "--bubble-accent": "#0f766e",
   },
-  mint: {
-    "--bubble-bg": "#d9f5e3",
-    "--bubble-field": "#f2fcf5",
-    "--bubble-soft": "#b6e8c8",
-    "--bubble-line": "#12331f",
-    "--bubble-muted": "#44664f",
-  },
-  sky: {
-    "--bubble-bg": "#d8ebfb",
-    "--bubble-field": "#f1f8fe",
-    "--bubble-soft": "#b5d7f4",
-    "--bubble-line": "#12283d",
-    "--bubble-muted": "#47607a",
+  darkgray: {
+    "--bubble-bg": "#2f3238",
+    "--bubble-field": "#3b3f47",
+    "--bubble-soft": "#4a4f59",
+    "--bubble-line": "#9aa1ad",
+    "--bubble-ink": "#f1f3f5",
+    "--bubble-muted": "#b3bac5",
+    "--bubble-accent": "#5eead4",
   },
 };
 

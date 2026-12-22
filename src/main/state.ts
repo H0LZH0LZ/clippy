@@ -9,6 +9,7 @@ import {
 } from "./windows";
 import { IpcMessages } from "../ipc-messages";
 import {
+  BUBBLE_COLORS,
   DEFAULT_SETTINGS,
   EMPTY_SHARED_STATE,
   SettingsState,
@@ -72,7 +73,7 @@ export class StateManager {
       settings.lockBottomRight = DEFAULT_SETTINGS.lockBottomRight;
     }
 
-    if (!settings.bubbleColor) {
+    if (!BUBBLE_COLORS.includes(settings.bubbleColor)) {
       settings.bubbleColor = DEFAULT_SETTINGS.bubbleColor;
     }
 

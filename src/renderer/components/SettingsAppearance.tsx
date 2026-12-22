@@ -1,4 +1,8 @@
-import { DEFAULT_SETTINGS, SettingsState } from "../../sharedState";
+import {
+  BUBBLE_COLORS,
+  DEFAULT_SETTINGS,
+  SettingsState,
+} from "../../sharedState";
 import { clippyApi } from "../clippyApi";
 import { useSharedState } from "../contexts/SharedStateContext";
 import { Checkbox } from "./Checkbox";
@@ -71,10 +75,11 @@ export const SettingsAppearance: React.FC = () => {
               clippyApi.setState("settings.bubbleColor", event.target.value);
             }}
           >
-            <option value="yellow">{t("color.yellow")}</option>
-            <option value="white">{t("color.white")}</option>
-            <option value="mint">{t("color.mint")}</option>
-            <option value="sky">{t("color.sky")}</option>
+            {BUBBLE_COLORS.map((color) => (
+              <option key={color} value={color}>
+                {t(`color.${color}`)}
+              </option>
+            ))}
           </select>
         </div>
       </fieldset>

@@ -7,12 +7,12 @@
  */
 
 .speech-bubble-frame {
-  --bubble-bg: #ffeeaa;
-  --bubble-field: #fff9e0;
+  --bubble-bg: #fff8dc;
+  --bubble-field: #fffdf3;
   --bubble-ink: #1f2430;
-  --bubble-line: #1f2430;
-  --bubble-muted: #6b7280;
-  --bubble-soft: #eef1f5;
+  --bubble-line: #3a3423;
+  --bubble-muted: #726a4d;
+  --bubble-soft: #f0e4b4;
   --bubble-accent: #0f766e;
   --bubble-tail: 18px;
 
@@ -291,4 +291,56 @@
 
 .speech-bubble summary {
   cursor: pointer;
+}
+
+/* Text follows the bubble color, also on the dark bubble */
+.speech-bubble,
+.speech-bubble label,
+.speech-bubble legend,
+.speech-bubble summary,
+.speech-bubble h1,
+.speech-bubble h2,
+.speech-bubble h3,
+.speech-bubble p,
+.speech-bubble li,
+.speech-bubble td,
+.speech-bubble th {
+  color: var(--bubble-ink);
+}
+
+.speech-bubble input:disabled + label {
+  color: var(--bubble-muted);
+  text-shadow: none;
+}
+
+.speech-bubble ::placeholder {
+  color: var(--bubble-muted);
+  opacity: 0.8;
+}
+
+.speech-bubble code,
+.speech-bubble pre {
+  color: var(--bubble-ink);
+}
+
+.speech-bubble .message:not(:last-child) {
+  border-bottom-color: var(--bubble-soft);
+}
+
+.speech-bubble select {
+  /* Keep the native arrow instead of the retro bitmap */
+  appearance: auto;
+  background-image: none;
+  padding-right: 8px;
+}
+
+.speech-bubble option {
+  color: var(--bubble-ink);
+  background: var(--bubble-field);
+}
+
+.speech-bubble table > tbody > tr.highlighted,
+.speech-bubble table > tbody > tr.highlighted td {
+  background: var(--bubble-ink);
+  color: var(--bubble-bg);
 }
