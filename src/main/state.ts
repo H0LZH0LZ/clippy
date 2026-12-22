@@ -77,6 +77,13 @@ export class StateManager {
       settings.bubbleColor = DEFAULT_SETTINGS.bubbleColor;
     }
 
+    if (
+      typeof settings.bubbleTransparency !== "number" ||
+      !Number.isFinite(settings.bubbleTransparency)
+    ) {
+      settings.bubbleTransparency = DEFAULT_SETTINGS.bubbleTransparency;
+    }
+
     // First start: follow the language of the system
     if (settings.language !== "en" && settings.language !== "de") {
       settings.language = languageFromLocale(app.getLocale());

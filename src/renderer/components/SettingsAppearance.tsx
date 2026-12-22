@@ -1,5 +1,6 @@
 import {
   BUBBLE_COLORS,
+  MAX_BUBBLE_TRANSPARENCY,
   DEFAULT_SETTINGS,
   SettingsState,
 } from "../../sharedState";
@@ -29,6 +30,7 @@ export const SettingsAppearance: React.FC = () => {
       chatAlwaysOnTop: DEFAULT_SETTINGS.chatAlwaysOnTop,
       alwaysOpenChat: DEFAULT_SETTINGS.alwaysOpenChat,
       bubbleColor: DEFAULT_SETTINGS.bubbleColor,
+      bubbleTransparency: DEFAULT_SETTINGS.bubbleTransparency,
     };
 
     for (const key in defaultAppareanceSettings) {
@@ -82,6 +84,30 @@ export const SettingsAppearance: React.FC = () => {
             ))}
           </select>
         </div>
+        <div className="field-row">
+          <label htmlFor="bubbleTransparency" style={{ width: 90 }}>
+            {t("appearance.transparency")}
+          </label>
+          <input
+            id="bubbleTransparency"
+            type="range"
+            min={0}
+            max={MAX_BUBBLE_TRANSPARENCY}
+            step={5}
+            disabled={settings.bubbleColor !== "darkgray"}
+            value={settings.bubbleTransparency ?? 15}
+            onChange={(event) => {
+              clippyApi.setState(
+                "settings.bubbleTransparency",
+                parseInt(event.target.value, 10),
+              );
+            }}
+          />
+          <label style={{ width: 40 }}>
+            {settings.bubbleTransparency ?? 15} %
+          </label>
+        </div>
+        <p>{t("appearance.transparencyNote")}</p>
       </fieldset>
       <fieldset>
         <legend>{t("appearance.startup")}</legend>

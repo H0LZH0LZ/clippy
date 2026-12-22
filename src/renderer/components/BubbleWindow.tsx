@@ -8,11 +8,14 @@ import { useWindow } from "../contexts/WindowContext";
 import { Chats } from "./Chats";
 import { useSharedState } from "../contexts/SharedStateContext";
 import { useTranslation } from "../contexts/useTranslation";
-import { BubbleColor } from "../../sharedState";
+import { BubbleColor, MAX_BUBBLE_TRANSPARENCY } from "../../sharedState";
 
 // Asked for by views that should use all the room there is. The main
 // process caps it at the largest size the bubble may have.
 const FULL_HEIGHT = 10000;
+
+// Base color of the dark bubble, as R, G, B
+const DARK_RGB = "34, 37, 43";
 
 // Colors of the bubble: fill, input fields, soft highlights and outline
 const BUBBLE_PALETTES: Record<BubbleColor, Record<string, string>> = {
@@ -26,19 +29,22 @@ const BUBBLE_PALETTES: Record<BubbleColor, Record<string, string>> = {
     "--bubble-accent": "#0f766e",
     "--bubble-menu": "#fffdf3",
   },
+  // Clean white with cool grays and a blue accent
   white: {
     "--bubble-bg": "#ffffff",
     "--bubble-field": "#ffffff",
-    "--bubble-soft": "#e9edf2",
-    "--bubble-line": "#1f2430",
-    "--bubble-ink": "#1f2430",
-    "--bubble-muted": "#6b7280",
-    "--bubble-accent": "#0f766e",
+    "--bubble-soft": "#edf1f7",
+    "--bubble-line": "#b9c3d1",
+    "--bubble-ink": "#1b2230",
+    "--bubble-muted": "#667185",
+    "--bubble-accent": "#2c5bd6",
     "--bubble-menu": "#ffffff",
+    "--bubble-primary": "#2c5bd6",
+    "--bubble-primary-ink": "#ffffff",
   },
-  // Dark, see-through glass: whatever is behind the bubble shines through
+  // Dark gray. Its fill is made see-through by the transparency setting.
   darkgray: {
-    "--bubble-bg": "rgba(18, 20, 24, 0.84)",
+    "--bubble-bg": `rgb(${DARK_RGB})`,
     "--bubble-field": "rgba(255, 255, 255, 0.09)",
     "--bubble-soft": "rgba(255, 255, 255, 0.16)",
     "--bubble-line": "rgba(255, 255, 255, 0.34)",
@@ -46,6 +52,7 @@ const BUBBLE_PALETTES: Record<BubbleColor, Record<string, string>> = {
     "--bubble-muted": "rgba(255, 255, 255, 0.68)",
     "--bubble-accent": "#8fd8ff",
     "--bubble-menu": "#22252b",
+    "--bubble-check": "#14161a",
   },
 };
 
@@ -63,8 +70,17 @@ export function Bubble() {
     settings.bubbleColor && BUBBLE_PALETTES[settings.bubbleColor]
       ? settings.bubbleColor
       : "yellow";
-  const palette = BUBBLE_PALETTES[bubbleColor];
   const isGlass = bubbleColor === "darkgray";
+  const transparency = Math.min(
+    MAX_BUBBLE_TRANSPARENCY,
+    Math.max(0, settings.bubbleTransparency ?? 15),
+  );
+  const palette = isGlass
+    ? {
+        ...BUBBLE_PALETTES.darkgray,
+        "--bubble-bg": `rgba(${DARK_RGB}, ${1 - transparency / 100})`,
+      }
+    : BUBBLE_PALETTES[bubbleColor];
   const frameRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);

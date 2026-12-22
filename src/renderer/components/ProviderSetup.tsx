@@ -226,7 +226,11 @@ export const ProviderSetup: React.FC<ProviderSetupProps> = ({
         />
       </div>
       <div className="field-row">
-        <button disabled={!apiKey.trim()} onClick={handleSaveKey}>
+        <button
+          className="primary"
+          disabled={!apiKey.trim()}
+          onClick={handleSaveKey}
+        >
           {t("provider.saveKey")}
         </button>
         {hasKey && (

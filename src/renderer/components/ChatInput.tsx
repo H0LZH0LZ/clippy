@@ -83,6 +83,7 @@ export function ChatInput({ onSend, onAbort }: ChatInputProps) {
         }}
       />
       <button
+        className="primary"
         disabled={!isModelLoaded}
         style={buttonStyle}
         onClick={handleSendOrAbort}

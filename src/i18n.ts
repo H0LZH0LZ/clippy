@@ -66,7 +66,10 @@ const en = {
   "appearance.bubbleColor": "Color:",
   "color.yellow": "Yellow",
   "color.white": "White",
-  "color.darkgray": "Dark (see-through)",
+  "color.darkgray": "Dark",
+  "appearance.transparency": "Transparency:",
+  "appearance.transparencyNote":
+    "Applies to the dark bubble. At 0% it is a solid dark gray.",
   "appearance.font": "Font Options",
   "appearance.fontSize": "Font size:",
   "appearance.fontFamily": "Font:",
@@ -208,7 +211,10 @@ const de: Record<TranslationKey, string> = {
   "appearance.bubbleColor": "Farbe:",
   "color.yellow": "Gelb",
   "color.white": "Weiß",
-  "color.darkgray": "Dunkel (transparent)",
+  "color.darkgray": "Dunkel",
+  "appearance.transparency": "Transparenz:",
+  "appearance.transparencyNote":
+    "Gilt für die dunkle Sprechblase. Bei 0 % ist sie deckend dunkelgrau.",
   "appearance.font": "Schrift",
   "appearance.fontSize": "Schriftgröße:",
   "appearance.fontFamily": "Schriftart:",

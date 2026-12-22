@@ -10,6 +10,7 @@ import type { Language } from "./i18n";
 export type ChatProvider = "claude" | "gemini";
 export type BubbleColor = "yellow" | "white" | "darkgray";
 export const BUBBLE_COLORS: BubbleColor[] = ["yellow", "white", "darkgray"];
+export const MAX_BUBBLE_TRANSPARENCY = 90;
 
 export interface SettingsState {
   // Which hosted model answers. Undefined until the first key has been saved.
@@ -26,6 +27,8 @@ export interface SettingsState {
   // Language of the interface. Set from the system language on first start.
   language?: Language;
   bubbleColor?: BubbleColor;
+  // How see-through the dark bubble is, in percent. 0 is a solid dark gray.
+  bubbleTransparency?: number;
   // Start the app when the user signs in to the computer
   openAtLogin?: boolean;
   // Pin the character to the bottom right corner so it cannot be moved away.
@@ -59,6 +62,7 @@ export const DEFAULT_SETTINGS: SettingsState = {
   chatAlwaysOnTop: true,
   alwaysOpenChat: true,
   bubbleColor: "yellow",
+  bubbleTransparency: 15,
   openAtLogin: true,
   lockBottomRight: false,
   defaultFont: "Tahoma",
