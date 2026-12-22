@@ -136,6 +136,11 @@ try {
       "(() => { const panel = document.querySelector('[role=tabpanel]'); return !!panel.innerText.trim() && panel.scrollWidth <= panel.clientWidth })()",
     );
     check(`tab ${tab + 1}`, isGood);
+
+    if (tab === 3) {
+      check("looks for updates", await chat.run("document.querySelector('#autoUpdate')?.checked === true"));
+    }
+
     await chat.screenshot(`tab-${tab + 1}`);
   }
 
