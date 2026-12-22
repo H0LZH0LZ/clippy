@@ -2,6 +2,7 @@ import {
   BUBBLE_COLORS,
   MAX_BUBBLE_TRANSPARENCY,
   DEFAULT_SETTINGS,
+  FONTS,
   SettingsState,
 } from "../../sharedState";
 import { clippyApi } from "../clippyApi";
@@ -181,12 +182,11 @@ export const SettingsAppearance: React.FC = () => {
               clippyApi.setState("settings.defaultFont", event.target.value);
             }}
           >
-            <option value="Pixelated MS Sans Serif">
-              Pixelated MS Sans Serif
-            </option>
-            <option value="Comic Sans MS">Comic Sans MS</option>
-            <option value="Tahoma">Tahoma</option>
-            <option value="System Default">{t("appearance.fontSystem")}</option>
+            {FONTS.map((font) => (
+              <option key={font} value={font}>
+                {font === "System Default" ? t("appearance.fontSystem") : font}
+              </option>
+            ))}
           </select>
         </div>
       </fieldset>

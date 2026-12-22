@@ -11,6 +11,7 @@ import { IpcMessages } from "../ipc-messages";
 import {
   BUBBLE_COLORS,
   DEFAULT_SETTINGS,
+  FONTS,
   EMPTY_SHARED_STATE,
   SettingsState,
   SharedState,
@@ -71,6 +72,11 @@ export class StateManager {
 
     if (settings.lockBottomRight === undefined) {
       settings.lockBottomRight = DEFAULT_SETTINGS.lockBottomRight;
+    }
+
+    // Fonts that are no longer offered fall back to the system font
+    if (!FONTS.includes(settings.defaultFont)) {
+      settings.defaultFont = DEFAULT_SETTINGS.defaultFont;
     }
 
     if (!BUBBLE_COLORS.includes(settings.bubbleColor)) {

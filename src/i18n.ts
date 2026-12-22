@@ -73,7 +73,7 @@ const en = {
   "appearance.font": "Font Options",
   "appearance.fontSize": "Font size:",
   "appearance.fontFamily": "Font:",
-  "appearance.fontSystem": "System Default",
+  "appearance.fontSystem": "System font (Windows default)",
   "appearance.reset": "Reset",
 
   // Provider
@@ -218,7 +218,7 @@ const de: Record<TranslationKey, string> = {
   "appearance.font": "Schrift",
   "appearance.fontSize": "Schriftgröße:",
   "appearance.fontFamily": "Schriftart:",
-  "appearance.fontSystem": "Systemstandard",
+  "appearance.fontSystem": "Systemschrift (Windows-Standard)",
   "appearance.reset": "Zurücksetzen",
 
   "provider.who": "Wer antwortet?",

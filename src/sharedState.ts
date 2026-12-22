@@ -1,8 +1,15 @@
 export type DefaultFont =
-  | "Pixelated MS Sans Serif"
-  | "Comic Sans MS"
+  | "System Default"
   | "Tahoma"
-  | "System Default";
+  | "Pixelated MS Sans Serif"
+  | "Raleway";
+// In the order they are offered in the settings
+export const FONTS: DefaultFont[] = [
+  "System Default",
+  "Tahoma",
+  "Pixelated MS Sans Serif",
+  "Raleway",
+];
 export type DefaultFontSize = number;
 
 import type { Language } from "./i18n";
@@ -65,7 +72,7 @@ export const DEFAULT_SETTINGS: SettingsState = {
   bubbleTransparency: 15,
   openAtLogin: true,
   lockBottomRight: false,
-  defaultFont: "Tahoma",
+  defaultFont: "System Default",
   defaultFontSize: 12,
   // This build is not published through the upstream update feed
   disableAutoUpdate: true,

@@ -1,6 +1,7 @@
 /* Default Theme */
 .clippy {
-  font-family: Tahoma, Arial, sans-serif;
+  font-family:
+    "Segoe UI Variable Text", "Segoe UI", system-ui, Tahoma, Arial, sans-serif;
   font-size: var(--font-size);
   -webkit-font-smoothing: antialiased;
 }
@@ -10,8 +11,8 @@
   font-family: Tahoma, Arial, sans-serif;
 }
 
-.clippy[data-font="Comic Sans MS"] {
-  font-family: "Comic Sans MS", Tahoma, Arial, sans-serif;
+.clippy[data-font="Raleway"] {
+  font-family: "Raleway", "Segoe UI", Tahoma, Arial, sans-serif;
 }
 
 .clippy[data-font="Pixelated MS Sans Serif"] {
@@ -21,6 +22,8 @@
 
 .clippy[data-font="System Default"] {
   font-family:
+    "Segoe UI Variable Text",
+    "Segoe UI",
     system-ui,
     -apple-system,
     BlinkMacSystemFont,

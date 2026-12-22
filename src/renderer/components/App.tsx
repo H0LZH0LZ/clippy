@@ -3,6 +3,8 @@ import "../../../node_modules/98.css/dist/98.css";
 import "./css/98.extended.css";
 import "./css/Theme.css";
 import "./css/Bubble.css";
+import "@fontsource/raleway/latin-400.css";
+import "@fontsource/raleway/latin-700.css";
 
 import { Clippy } from "./Clippy";
 import { ChatProvider } from "../contexts/ChatContext";
