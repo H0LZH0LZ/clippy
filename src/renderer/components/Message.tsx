@@ -1,8 +1,7 @@
 import Markdown from "react-markdown";
-import questionIcon from "../images/icons/question.png";
-import defaultClippy from "../images/animations/Default.png";
 import { MessageRecord } from "../../types/interfaces";
 import { ChatProvider, PROVIDER_LABELS } from "../../sharedState";
+import { useTranslation } from "../contexts/useTranslation";
 
 export interface Message extends MessageRecord {
   id: string;
@@ -13,6 +12,7 @@ export interface Message extends MessageRecord {
 }
 
 export function Message({ message }: { message: Message }) {
+  const { t } = useTranslation();
   // Answers name the provider and model that wrote them
   const providerLabel =
     message.sender === "clippy" && message.provider
@@ -24,11 +24,9 @@ export function Message({ message }: { message: Message }) {
       className="message"
       style={{ display: "flex", alignItems: "flex-start" }}
     >
-      <img
-        src={message.sender === "user" ? questionIcon : defaultClippy}
-        alt={`${message.sender === "user" ? "You" : "Clippy"}`}
-        style={{ width: "24px", height: "24px", marginRight: "8px" }}
-      />
+      <div className="message-avatar" aria-hidden="true">
+        {message.sender === "user" ? "?" : t("chat.avatarAi")}
+      </div>
       <div className="message-content">
         {message.children ? (
           message.children

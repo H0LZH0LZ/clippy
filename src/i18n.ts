@@ -24,6 +24,7 @@ const en = {
   "chat.placeholderNoKey":
     "Add an API key in Settings > Provider to start chatting...",
   "chat.send": "Send",
+  "chat.avatarAi": "AI",
   "chat.abort": "Abort",
   "chat.error": "Sorry, that request did not go through:",
 
@@ -174,6 +175,7 @@ const de: Record<TranslationKey, string> = {
   "chat.placeholderNoKey":
     "Zum Chatten einen API-Schlüssel unter Einstellungen > Anbieter hinzufügen...",
   "chat.send": "Senden",
+  "chat.avatarAi": "KI",
   "chat.abort": "Abbrechen",
   "chat.error": "Die Anfrage ist leider fehlgeschlagen:",
 

@@ -723,3 +723,19 @@
   color: var(--bubble-muted);
   opacity: 0.85;
 }
+
+/* Round badge in front of each message: "?" for the user, "AI" for answers */
+.speech-bubble .message-avatar {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--bubble-soft);
+  color: var(--bubble-muted);
+  font-size: 0.8em;
+  font-weight: bold;
+  line-height: 24px;
+  text-align: center;
+  user-select: none;
+}
