@@ -92,7 +92,9 @@ const en = {
   "provider.saveKey": "Save key",
   "provider.removeKey": "Remove key",
   "provider.model": "Model",
-  "provider.useWebSearch": "Allow web search (through Claude, about 1 cent each)",
+  "provider.useWebSearch":
+    "Allow web search (free with Gemini up to a daily limit, otherwise with Claude for about 1 cent)",
+  "chat.searchSuggestions": "Search suggestions from Google",
   "chat.sources": "Sources:",
   "provider.codeModel": "Claude Code model (programming, automatic only)",
   "provider.noKeychain":
@@ -269,7 +271,8 @@ const de: Record<TranslationKey, string> = {
   "provider.removeKey": "Schlüssel entfernen",
   "provider.model": "Modell",
   "provider.useWebSearch":
-    "Internetsuche erlauben (über Claude, etwa 1 Cent pro Suche)",
+    "Internetsuche erlauben (mit Gemini bis zu einem Tageslimit kostenlos, sonst mit Claude für etwa 1 Cent)",
+  "chat.searchSuggestions": "Suchvorschläge von Google",
   "chat.sources": "Quellen:",
   "provider.codeModel": "Modell für Claude Code (Programmierfragen, nur automatisch)",
   "provider.noKeychain":

@@ -79,7 +79,7 @@ export const SettingsProvider: React.FC = () => {
             </label>
           </div>
         ))}
-        {hasKey.claude && (
+        {activeProvider && (
           <Checkbox
             id="useWebSearch"
             label={t("provider.useWebSearch")}

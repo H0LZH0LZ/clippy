@@ -1093,3 +1093,13 @@
 .is-white .speech-bubble .message.is-user .message-content > p:last-child {
   margin-bottom: 0;
 }
+
+/* Google's search suggestions below an answer */
+.speech-bubble .search-suggestions {
+  display: block;
+  width: 100%;
+  height: 56px;
+  margin: 4px 0;
+  border: none;
+  border-radius: 8px;
+}

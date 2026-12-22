@@ -41,6 +41,15 @@ export function Message({ message }: { message: Message }) {
             {message.content}
           </Markdown>
         )}
+        {message.searchSuggestions && (
+          // Foreign HTML: no scripts, and links open in the browser
+          <iframe
+            className="search-suggestions"
+            title={t("chat.searchSuggestions")}
+            sandbox="allow-popups allow-popups-to-escape-sandbox"
+            srcDoc={`<base target="_blank"><style>body{margin:0}</style>${message.searchSuggestions}`}
+          />
+        )}
         {providerLabel && (
           <div className="message-provider">
             {message.model && message.model !== providerLabel

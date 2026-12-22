@@ -9,6 +9,7 @@ import {
   DEFAULT_CLAUDE_CODE_MODEL,
   DEFAULT_CLAUDE_MODEL,
   DEFAULT_GEMINI_MODEL,
+  FREE_SEARCH_GEMINI_MODELS,
   PROVIDER_LABELS,
   getActiveProvider,
   isAutoModeActive,
@@ -17,6 +18,7 @@ import {
   Route,
   getFallbackRoutes,
   getRouteProvider,
+  needsWebSearch,
   parseProviderCommand,
   pickRoute,
 } from "../router";
@@ -48,6 +50,8 @@ const GEMINI_NON_CHAT =
   /embedding|imagen|image|tts|audio|live|veo|aqa|robotics|computer-use/i;
 
 type CredentialStore = Partial<Record<ChatProvider, string>>;
+
+type Attempt = { route: Route; model: string; webSearch: boolean };
 
 type StreamParams = {
   apiKey: string;
@@ -211,11 +215,39 @@ export class CloudManager {
     // In automatic mode another one steps in if the first choice fails
     const routes: Route[] =
       isAuto && !command.route ? [route, ...getFallbackRoutes(route)] : [route];
-    const models: Record<Route, string> = {
-      claude: settings.claudeModel || DEFAULT_CLAUDE_MODEL,
-      code: settings.claudeCodeModel || DEFAULT_CLAUDE_CODE_MODEL,
-      gemini: settings.geminiModel || DEFAULT_GEMINI_MODEL,
-    };
+    const attempts = routes.flatMap((candidate): Attempt[] => {
+      if (candidate !== "gemini") {
+        return [
+          {
+            route: candidate,
+            model:
+              candidate === "code"
+                ? settings.claudeCodeModel || DEFAULT_CLAUDE_CODE_MODEL
+                : settings.claudeModel || DEFAULT_CLAUDE_MODEL,
+            webSearch: useWebSearch,
+          },
+        ];
+      }
+
+      const model = settings.geminiModel || DEFAULT_GEMINI_MODEL;
+      const plain = { route: candidate, model, webSearch: false };
+      const canSearch = FREE_SEARCH_GEMINI_MODELS.includes(model);
+
+      if (!useWebSearch || (!canSearch && !needsWebSearch(last.content))) {
+        return [plain];
+      }
+
+      // For this message a model that may search takes over, if necessary
+      const search = {
+        route: candidate,
+        model: canSearch ? model : FREE_SEARCH_GEMINI_MODELS[0],
+        webSearch: true,
+      };
+
+      // The daily limit may be reached. If nobody else can step in, Gemini
+      // answers without a search.
+      return routes.length > 1 ? [search] : [search, plain];
+    });
 
     const controller = new AbortController();
     this.requests.set(request.requestUUID, controller);
@@ -223,17 +255,17 @@ export class CloudManager {
     let lastError = "";
 
     try {
-      for (const candidateRoute of routes) {
-        const candidate = getRouteProvider(candidateRoute);
+      for (const attempt of attempts) {
+        const candidate = getRouteProvider(attempt.route);
         let hasSentText = false;
 
         const params: StreamParams = {
           apiKey: this.getApiKey(candidate)!,
-          model: models[candidateRoute],
+          model: attempt.model,
           maxTokens:
-            candidateRoute === "code"
+            attempt.route === "code"
               ? MAX_CODE_OUTPUT_TOKENS
-              : useWebSearch
+              : attempt.webSearch
                 ? MAX_SEARCH_OUTPUT_TOKENS
                 : MAX_OUTPUT_TOKENS,
           systemPrompt: withAnswerLanguage(
@@ -242,7 +274,7 @@ export class CloudManager {
           ),
           messages,
           signal: controller.signal,
-          webSearch: useWebSearch,
+          webSearch: attempt.webSearch,
           language: settings.language,
           onSearch: () => {
             if (!sender.isDestroyed()) {
@@ -259,16 +291,16 @@ export class CloudManager {
         };
 
         try {
-          if (candidate === "claude") {
-            await streamClaude(params);
-          } else {
-            await streamGemini(params);
-          }
+          const searchSuggestions =
+            candidate === "claude"
+              ? await streamClaude(params)
+              : await streamGemini(params);
 
           return {
             ok: true,
             provider: candidate,
             model: this.getModelLabel(candidate, params.model),
+            searchSuggestions,
           };
         } catch (error) {
           if (controller.signal.aborted) {
@@ -344,7 +376,7 @@ export class CloudManager {
   }
 }
 
-async function streamClaude(params: StreamParams): Promise<void> {
+async function streamClaude(params: StreamParams): Promise<undefined> {
   const client = new Anthropic({ apiKey: params.apiKey });
   const messages: Anthropic.MessageParam[] = [...params.messages];
   const sources = new Map<string, string>();
@@ -420,6 +452,8 @@ async function streamClaude(params: StreamParams): Promise<void> {
   if (sources.size > 0) {
     params.onText(formatSources(sources, params.language));
   }
+
+  return undefined;
 }
 
 function withWebSearchRules(systemPrompt: string): string {
@@ -458,7 +492,11 @@ function formatSources(
   return `\n\n${translate(language, "chat.sources")} ${links.join(" · ")}`;
 }
 
-async function streamGemini(params: StreamParams) {
+/**
+ * @returns The search suggestions that Google requires to be shown along with
+ * an answer from its search
+ */
+async function streamGemini(params: StreamParams): Promise<string | undefined> {
   const client = new GoogleGenAI({ apiKey: params.apiKey });
   const stream = await client.models.generateContentStream({
     model: params.model,
@@ -467,11 +505,16 @@ async function streamGemini(params: StreamParams) {
       parts: [{ text: message.content }],
     })),
     config: {
-      systemInstruction: params.systemPrompt,
-      maxOutputTokens: MAX_OUTPUT_TOKENS,
+      systemInstruction: params.webSearch
+        ? withWebSearchRules(params.systemPrompt)
+        : params.systemPrompt,
+      maxOutputTokens: params.maxTokens,
       abortSignal: params.signal,
+      ...(params.webSearch ? { tools: [{ googleSearch: {} }] } : {}),
     },
   });
+  const sources = new Map<string, string>();
+  let searchSuggestions: string | undefined;
 
   for await (const chunk of stream) {
     if (params.signal.aborted) {
@@ -479,7 +522,24 @@ async function streamGemini(params: StreamParams) {
     }
 
     params.onText(chunk.text || "");
+
+    const grounding = chunk.candidates?.[0]?.groundingMetadata;
+
+    searchSuggestions =
+      grounding?.searchEntryPoint?.renderedContent || searchSuggestions;
+
+    for (const { web } of grounding?.groundingChunks || []) {
+      if (web?.uri) {
+        sources.set(web.uri, web.title || web.domain || web.uri);
+      }
+    }
   }
+
+  if (sources.size > 0 && !params.signal.aborted) {
+    params.onText(formatSources(sources, params.language));
+  }
+
+  return searchSuggestions;
 }
 
 async function listClaudeModels(apiKey: string): Promise<CloudModel[]> {

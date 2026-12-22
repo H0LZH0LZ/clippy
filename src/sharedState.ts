@@ -44,7 +44,7 @@ export interface SettingsState {
   claudeCodeModel?: string;
   // Off: programming is answered like any other demanding question
   useClaudeCode?: boolean;
-  // Claude may search the web, which is billed per search
+  // Both may search the web. Claude bills each search.
   useWebSearch?: boolean;
   geminiModel?: string;
   systemPrompt?: string;
@@ -113,6 +113,12 @@ export function getActiveSystemPrompt(settings: SettingsState): string {
 export const DEFAULT_CLAUDE_MODEL = "claude-haiku-5-5";
 export const DEFAULT_CLAUDE_CODE_MODEL = "claude-opus-5-6";
 export const DEFAULT_GEMINI_MODEL = "gemini-3.8-flash";
+
+// The Gemini models that may search the web without a paid plan
+export const FREE_SEARCH_GEMINI_MODELS = [
+  "gemini-2.5-flash",
+  "gemini-2.5-flash-lite",
+];
 
 export const PROVIDER_LABELS: Record<ChatProvider, string> = {
   claude: "Claude",

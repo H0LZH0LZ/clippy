@@ -1,4 +1,6 @@
 export interface MessageRecord {
+  // HTML from Google that has to be shown along with an answer from its search
+  searchSuggestions?: string;
   id: string;
   content?: string;
   sender: "user" | "clippy";
@@ -53,6 +55,8 @@ export interface CloudPromptRequest {
 }
 
 export interface CloudPromptResult {
+  // HTML from Google that has to be shown along with an answer from its search
+  searchSuggestions?: string;
   ok: boolean;
   // The provider that answered
   provider?: "claude" | "gemini";

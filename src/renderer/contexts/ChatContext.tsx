@@ -229,6 +229,7 @@ function messageRecordFromMessage(message: Message): MessageRecord {
     content: message.content,
     sender: message.sender,
     createdAt: message.createdAt,
+    searchSuggestions: message.searchSuggestions,
     provider: message.provider,
     model: message.model,
   };

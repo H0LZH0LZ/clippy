@@ -86,7 +86,8 @@ export function isDemanding(message: string): boolean {
  * Pick who answers a message in automatic mode.
  *
  * @param useCode Whether programming goes to the stronger model
- * @param useWebSearch Whether Claude may search the web, Gemini never does
+ * @param useWebSearch Whether the web may be searched. Google's search is free
+ * up to a daily limit, so it comes first.
  */
 export function pickRoute(
   message: string,
@@ -98,7 +99,7 @@ export function pickRoute(
   }
 
   if (useWebSearch && needsWebSearch(message)) {
-    return "claude";
+    return "gemini";
   }
 
   return isDemanding(message) ? "claude" : "gemini";

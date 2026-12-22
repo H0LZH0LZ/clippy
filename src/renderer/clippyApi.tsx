@@ -64,7 +64,11 @@ export type ClippyApi = {
     request: CloudPromptRequest,
     // null: a web search starts, what was sent before is not part of the answer
     onChunk: (text: string | null) => void,
-  ) => Promise<{ provider?: "claude" | "gemini"; model?: string }>;
+  ) => Promise<{
+    provider?: "claude" | "gemini";
+    model?: string;
+    searchSuggestions?: string;
+  }>;
   cloudAbort: (requestUUID: string) => Promise<void>;
   setCloudApiKey: (
     provider: ChatProvider,
