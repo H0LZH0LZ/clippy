@@ -4,7 +4,7 @@ import { getLogger } from "./logger";
 
 import path from "path";
 import { getStateManager } from "./state";
-import { CLIPPY_ZOOM_LEVELS } from "../sharedState";
+import { CLIPPY_ZOOM_LEVELS, getClippyZoom } from "../sharedState";
 import { getDebugManager } from "./debug";
 import { popupAppMenu } from "./menu";
 import { hasTray } from "./tray";
@@ -106,16 +106,12 @@ function openCharacterMenu() {
 const MAIN_WINDOW_WIDTH = 125;
 const MAIN_WINDOW_HEIGHT = 100;
 
-function getClippyZoom(): number {
-  const zoom = getStateManager().store.get("settings").clippyZoom;
-  const min = CLIPPY_ZOOM_LEVELS[0];
-  const max = CLIPPY_ZOOM_LEVELS[CLIPPY_ZOOM_LEVELS.length - 1];
-
-  return Number.isFinite(zoom) ? Math.min(max, Math.max(min, zoom)) : 1;
+function getCurrentZoom(): number {
+  return getClippyZoom(getStateManager().store.get("settings"));
 }
 
 function getMainWindowSize(): { width: number; height: number } {
-  const zoom = getClippyZoom();
+  const zoom = getCurrentZoom();
 
   return {
     width: Math.ceil(MAIN_WINDOW_WIDTH * zoom),
@@ -127,7 +123,7 @@ function getMainWindowSize(): { width: number; height: number } {
  * Make the character one step bigger or smaller
  */
 export function stepClippyZoom(direction: 1 | -1) {
-  const zoom = getClippyZoom();
+  const zoom = getCurrentZoom();
   const next =
     direction === 1
       ? CLIPPY_ZOOM_LEVELS.find((level) => level > zoom + 0.01)
@@ -140,6 +136,57 @@ export function stepClippyZoom(direction: 1 | -1) {
 
 export function resetClippyZoom() {
   getStateManager().store.set("settings.clippyZoom", 1);
+}
+
+const SETTLE_DELAY = 120;
+let settleTimer: ReturnType<typeof setTimeout> | undefined;
+
+/**
+ * When the size changes quickly, like while dragging the slider, the page can
+ * miss the last change and stays at the size before. The character would then
+ * be cut off, so the window is resized once more until both agree.
+ */
+async function settleMainWindow(attempts = 5) {
+  const window = getMainWindow();
+
+  if (!window || window.isDestroyed()) {
+    return;
+  }
+
+  const bounds = window.getBounds();
+  const page: { width: number; height: number } =
+    await window.webContents.executeJavaScript(
+      "({ width: innerWidth, height: innerHeight })",
+    );
+
+  if (
+    window.isDestroyed() ||
+    attempts === 0 ||
+    (Math.abs(page.width - bounds.width) <= 1 &&
+      Math.abs(page.height - bounds.height) <= 1)
+  ) {
+    return;
+  }
+
+  const { width, height } = getMainWindowSize();
+  const target = {
+    x: bounds.x + bounds.width - width,
+    y: bounds.y + bounds.height - height,
+    width,
+    height,
+  };
+
+  window.setBounds({ ...target, width: width + 4, height: height + 4 });
+
+  settleTimer = setTimeout(() => {
+    if (!window.isDestroyed()) {
+      window.setBounds(target);
+      settleTimer = setTimeout(
+        () => settleMainWindow(attempts - 1),
+        SETTLE_DELAY,
+      );
+    }
+  }, SETTLE_DELAY);
 }
 
 /**
@@ -169,8 +216,11 @@ export function applyClippyZoom() {
   }
 
   window.webContents.executeJavaScript(
-    `document.querySelector('.clippy').style.zoom = '${getClippyZoom()}';`,
+    `document.querySelector('.clippy').style.zoom = '${getCurrentZoom()}';`,
   );
+
+  clearTimeout(settleTimer);
+  settleTimer = setTimeout(() => settleMainWindow(), SETTLE_DELAY);
 }
 
 // Gap between the character and the edges of the usable screen area
@@ -445,7 +495,7 @@ export function getPopoverWindowPosition(
 ): { x: number; y: number } {
   const parentBounds = browserWindow.getBounds();
   const { width, height } = size;
-  const zoom = getClippyZoom();
+  const zoom = getCurrentZoom();
   // How far the bubble's tail overlaps the top of the character window
   const overlap = Math.round(8 * zoom);
 
@@ -477,7 +527,7 @@ export function getBubbleTail(): number {
   }
 
   const bounds = window.getBounds();
-  const head = bounds.x + bounds.width - HEAD_RIGHT * getClippyZoom();
+  const head = bounds.x + bounds.width - HEAD_RIGHT * getCurrentZoom();
   const { x } = getPopoverWindowPosition(window, chatWindowSize);
 
   return Math.round(x + chatWindowSize.width - head);

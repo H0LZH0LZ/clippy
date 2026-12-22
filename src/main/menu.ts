@@ -10,7 +10,7 @@ import {
 import { getLogger } from "./logger";
 import { FileTransport } from "electron-log";
 import { getStateManager } from "./state";
-import { CLIPPY_ZOOM_LEVELS } from "../sharedState";
+import { CLIPPY_ZOOM_LEVELS, getClippyZoom } from "../sharedState";
 
 import type { BubbleView } from "../renderer/contexts/BubbleViewContext";
 import {
@@ -180,12 +180,16 @@ export function getTrayMenu(): Menu {
  */
 function getSizeMenuItem(): MenuItemConstructorOptions {
   const { store } = getStateManager();
-  const current = store.get("settings").clippyZoom || 1;
+  const current = getClippyZoom(store.get("settings"));
+  // The slider in the settings also allows sizes in between
+  const levels = [...new Set([...CLIPPY_ZOOM_LEVELS, current])].sort(
+    (a, b) => a - b,
+  );
   const format = (zoom: number) => `${Math.round(zoom * 100)} %`;
 
   return {
     label: `${t("menu.size")} ${format(current)}`,
-    submenu: CLIPPY_ZOOM_LEVELS.map((level) => ({
+    submenu: levels.map((level) => ({
       label: format(level),
       type: "radio",
       checked: level === current,

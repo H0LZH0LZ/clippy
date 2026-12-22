@@ -1,12 +1,14 @@
 import {
   ANIMATION_FREQUENCIES,
   BUBBLE_COLORS,
-  CLIPPY_ZOOM_LEVELS,
   MAX_BUBBLE_TRANSPARENCY,
+  MAX_CLIPPY_ZOOM,
+  MIN_CLIPPY_ZOOM,
   DEFAULT_SETTINGS,
   FONTS,
   SettingsState,
   getBubbleAppearance,
+  getClippyZoom,
 } from "../../sharedState";
 import { clippyApi } from "../clippyApi";
 import { useSharedState } from "../contexts/SharedStateContext";
@@ -18,6 +20,7 @@ export const SettingsAppearance: React.FC = () => {
   const { settings } = useSharedState();
   const { t, language } = useTranslation();
   const { color, transparency } = getBubbleAppearance(settings);
+  const zoom = Math.round(getClippyZoom(settings) * 100);
 
   const onChangeFontSize = (event: React.ChangeEvent<HTMLInputElement>) => {
     const newSize = parseInt(event.target.value, 10);
@@ -139,22 +142,21 @@ export const SettingsAppearance: React.FC = () => {
           <label htmlFor="clippyZoom" style={{ width: "7.5em" }}>
             {t("appearance.clippySize")}
           </label>
-          <select
+          <input
             id="clippyZoom"
-            value={settings.clippyZoom || 1}
+            type="range"
+            min={MIN_CLIPPY_ZOOM * 100}
+            max={MAX_CLIPPY_ZOOM * 100}
+            step={5}
+            value={zoom}
             onChange={(event) => {
               clippyApi.setState(
                 "settings.clippyZoom",
-                parseFloat(event.target.value),
+                parseInt(event.target.value, 10) / 100,
               );
             }}
-          >
-            {CLIPPY_ZOOM_LEVELS.map((level) => (
-              <option key={level} value={level}>
-                {Math.round(level * 100)} %
-              </option>
-            ))}
-          </select>
+          />
+          <span className="slider-value">{zoom} %</span>
         </div>
       </fieldset>
       <fieldset>

@@ -1302,8 +1302,8 @@
 
 .speech-bubble .field-row > .slider-value {
   flex: none;
-  /* Room for "90 %", so the slider does not move while dragging */
-  width: 2.8em;
+  /* Room for "150 %", so the slider does not move while dragging */
+  width: 3.2em;
   margin-left: 6px;
   text-align: right;
   white-space: nowrap;

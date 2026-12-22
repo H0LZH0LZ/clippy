@@ -81,7 +81,13 @@ export interface SettingsState {
   disableAutoUpdate?: boolean;
 }
 
-export const CLIPPY_ZOOM_LEVELS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3];
+export const MIN_CLIPPY_ZOOM = 0.5;
+export const MAX_CLIPPY_ZOOM = 1.5;
+// The steps of the menu and the mouse wheel. The slider in the settings is
+// finer.
+export const CLIPPY_ZOOM_LEVELS = [
+  0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5,
+];
 
 export interface SharedState {
   settings: SettingsState;
@@ -210,4 +216,15 @@ export function getBubbleAppearance(settings: SettingsState): {
         ? Math.min(MAX_BUBBLE_TRANSPARENCY, Math.max(0, saved))
         : DEFAULT_BUBBLE_TRANSPARENCIES[color],
   };
+}
+
+/**
+ * The size of the character, 1 is the original size
+ */
+export function getClippyZoom(settings: SettingsState): number {
+  const { clippyZoom } = settings;
+
+  return typeof clippyZoom === "number" && Number.isFinite(clippyZoom)
+    ? Math.min(MAX_CLIPPY_ZOOM, Math.max(MIN_CLIPPY_ZOOM, clippyZoom))
+    : 1;
 }
