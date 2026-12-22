@@ -53,7 +53,6 @@ const BUBBLE_PALETTES: Record<BubbleColor, Record<string, string>> = {
     "--bubble-muted": "rgba(255, 255, 255, 0.68)",
     "--bubble-accent": "#8fd8ff",
     "--bubble-menu": "#22252b",
-    "--bubble-check": "#14161a",
   },
 };
 
