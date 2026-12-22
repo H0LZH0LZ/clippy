@@ -15,6 +15,12 @@ on:
       - v*
   workflow_dispatch:
 
+# A newer push replaces a build that is still running, so an older installer can
+# never overwrite a newer one in the release
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: write
 
