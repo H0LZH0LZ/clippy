@@ -19,8 +19,8 @@ The paperclip from Microsoft Office 97 sits on your screen again and answers que
 | System | File |
 |---|---|
 | Windows 10 and 11 | [Clippy-Windows-Setup.exe](https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-Windows-Setup.exe) |
-| Mac with Apple silicon (M1 and later) | [Clippy-macOS-Apple-Silicon.zip](https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-macOS-Apple-Silicon.zip) |
-| Mac with Intel chip | [Clippy-macOS-Intel.zip](https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-macOS-Intel.zip) |
+| Mac with Apple silicon (M1 and later, macOS 13 or later) | [Clippy-macOS-Apple-Silicon.zip](https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-macOS-Apple-Silicon.zip) |
+| Mac with Intel chip (macOS 13 or later) | [Clippy-macOS-Intel.zip](https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-macOS-Intel.zip) |
 | Ubuntu, Debian, Mint | [Clippy-Linux-x64.deb](https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-Linux-x64.deb) |
 | Fedora, openSUSE | [Clippy-Linux-x64.rpm](https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-Linux-x64.rpm) |
 
@@ -61,6 +61,8 @@ the model of each provider, or you set it in **Settings > Models**.
 
 **Updates:** on Windows Clippy looks for new versions by itself, downloads them in the background and uses them from the
 next start on. Clippy gives you a hint when it is ready. On macOS and Linux it tells you about them. This can be switched off in **Settings > About**.
+Every Monday GitHub builds in the newest release of Electron 45 automatically, if Clippy passes its test with it
+([workflow](.github/workflows/electron-update.yml)).
 
 | Settings: Appearance | Settings: Models | Settings: About |
 |---|---|---|

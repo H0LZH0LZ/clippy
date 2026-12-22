@@ -19,8 +19,8 @@ Die Büroklammer aus Microsoft Office 97 sitzt wieder auf dem Bildschirm und bea
 | System | Datei |
 |---|---|
 | Windows 10 und 11 | [Clippy-Windows-Setup.exe](https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-Windows-Setup.exe) |
-| Mac mit Apple-Chip (M1 und neuer) | [Clippy-macOS-Apple-Silicon.zip](https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-macOS-Apple-Silicon.zip) |
-| Mac mit Intel-Chip | [Clippy-macOS-Intel.zip](https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-macOS-Intel.zip) |
+| Mac mit Apple-Chip (M1 und neuer, ab macOS 13) | [Clippy-macOS-Apple-Silicon.zip](https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-macOS-Apple-Silicon.zip) |
+| Mac mit Intel-Chip (ab macOS 13) | [Clippy-macOS-Intel.zip](https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-macOS-Intel.zip) |
 | Ubuntu, Debian, Mint | [Clippy-Linux-x64.deb](https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-Linux-x64.deb) |
 | Fedora, openSUSE | [Clippy-Linux-x64.rpm](https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-Linux-x64.rpm) |
 
@@ -63,6 +63,8 @@ anderer ein. Welches Modell je Anbieter antwortet, wählt Clippy ebenfalls selbs
 
 **Updates:** Unter Windows sucht Clippy selbst nach neuen Versionen, lädt sie im Hintergrund und nutzt sie ab dem nächsten
 Start. Clippy gibt einen Hinweis, sobald es so weit ist. Auf Mac und Linux weist es darauf hin. Abschalten lässt sich das unter **Einstellungen > Info**.
+Jeden Montag baut GitHub automatisch die neueste Fassung von Electron 45 ein, wenn Clippy damit den Test besteht
+([Ablauf](.github/workflows/electron-update.yml)).
 
 | Einstellungen: Darstellung | Einstellungen: Modelle | Einstellungen: Info |
 |---|---|---|
