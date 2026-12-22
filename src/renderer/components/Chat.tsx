@@ -124,7 +124,6 @@ export function Chat({ style }: ChatProps) {
         createdAt: Date.now(),
         provider: answeredBy.provider,
         model: answeredBy.model,
-        searchSuggestions: answeredBy.searchSuggestions,
       };
 
       addMessage(assistantMessage);

@@ -6,7 +6,6 @@ import {
   CloudKeyResult,
   CloudModelsResult,
   CloudPromptRequest,
-  SearchUsage,
   Versions,
 } from "../types/interfaces";
 import { DebugState } from "../debugState";
@@ -70,7 +69,6 @@ export type ClippyApi = {
   ) => Promise<{
     provider?: "claude" | "gemini" | "openai";
     model?: string;
-    searchSuggestions?: string;
   }>;
   cloudAbort: (requestUUID: string) => Promise<void>;
   setCloudApiKey: (
@@ -79,7 +77,6 @@ export type ClippyApi = {
   ) => Promise<CloudKeyResult>;
   clearCloudApiKey: (provider: ChatProvider) => Promise<void>;
   listCloudModels: (provider: ChatProvider) => Promise<CloudModelsResult>;
-  getSearchUsage: () => Promise<SearchUsage>;
   // Clipboard
   clipboardWrite: (data: Data) => Promise<void>;
 };

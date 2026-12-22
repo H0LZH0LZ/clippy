@@ -17,7 +17,6 @@ import { getVersions } from "./helpers/getVersions";
 import { getClippyDebugInfo } from "./debug-clippy";
 import { getDebugManager } from "./debug";
 import { getCloudManager } from "./cloud";
-import { getSearchUsage } from "./search-limit";
 import { ChatProvider } from "../sharedState";
 import { startVoiceInput, stopVoiceInput } from "./voice";
 import { isAutostart } from "./autostart";
@@ -114,7 +113,6 @@ export function setupIpcListeners() {
   ipcMain.handle(IpcMessages.CLOUD_CLEAR_API_KEY, (_, provider: ChatProvider) =>
     getCloudManager().clearApiKey(provider),
   );
-  ipcMain.handle(IpcMessages.CLOUD_GET_SEARCH_USAGE, () => getSearchUsage());
 
   // Clipboard
   ipcMain.handle(IpcMessages.CLIPBOARD_WRITE, (_, data: Data) =>

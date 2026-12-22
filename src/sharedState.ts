@@ -45,7 +45,7 @@ export interface SettingsState {
   claudeCodeModel?: string;
   // Off: programming is answered like any other demanding question
   useClaudeCode?: boolean;
-  // Gemini may search the web, only as long as it is free
+  // Questions about something current open a Google search in the browser
   useWebSearch?: boolean;
   geminiModel?: string;
   openaiModel?: string;

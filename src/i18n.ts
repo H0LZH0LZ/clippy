@@ -88,13 +88,10 @@ const en = {
   "provider.saveKey": "Save key",
   "provider.removeKey": "Remove key",
   "provider.model": "Model",
-  "provider.useWebSearch":
-    "Allow free web search",
-  "chat.searchSuggestions": "Search suggestions from Google",
-  "provider.searchUsage.day": "Today: {used} of {limit} used, {left} left",
-  "provider.searchUsage.month":
-    "This month: {used} of {limit} used, {left} left",
-  "chat.sources": "Sources:",
+  "provider.useWebSearch": "Search Google for current topics",
+  "chat.webSearch":
+    "[Searching] I do not know what is going on today, but Google does. I opened the search in your browser: {link}",
+  "error.noBrowser": "The browser could not be opened.",
   "provider.codeModel": "Model for programming questions",
   "provider.noKeychain":
     "No keychain available: the key is kept only until Clippy quits.",
@@ -186,12 +183,6 @@ const en = {
     "The API key was rejected. Check it in Settings > Provider.",
   "error.modelNotFound":
     "The model was not found. Check the model name in Settings > Provider. ({message})",
-  "error.searchLimit":
-    "The free web search is used up for today. It is available again tomorrow.",
-  "error.searchLimitMonth":
-    "The free web search is used up for this month.",
-  "error.searchNeedsBilling":
-    "Google does not offer the free web search to your account yet. It needs billing to be set up in Google AI Studio, then 5,000 searches a month are free.",
   "error.noCredit":
     "The account has no credit left. Add some in the billing settings of the provider.",
   "error.rateLimit": "Rate limit or quota reached. Try again in a moment.",
@@ -273,14 +264,10 @@ const de: Record<TranslationKey, string> = {
   "provider.saveKey": "Schlüssel speichern",
   "provider.removeKey": "Schlüssel entfernen",
   "provider.model": "Modell",
-  "provider.useWebSearch":
-    "Kostenlose Internetsuche erlauben",
-  "chat.searchSuggestions": "Suchvorschläge von Google",
-  "provider.searchUsage.day":
-    "Heute: {used} von {limit} verbraucht, noch {left}",
-  "provider.searchUsage.month":
-    "Diesen Monat: {used} von {limit} verbraucht, noch {left}",
-  "chat.sources": "Quellen:",
+  "provider.useWebSearch": "Aktuelles bei Google suchen",
+  "chat.webSearch":
+    "[Searching] Das weiß Google besser. Ich habe die Suche in deinem Browser geöffnet: {link}",
+  "error.noBrowser": "Der Browser ließ sich nicht öffnen.",
   "provider.codeModel": "Modell für Programmierfragen",
   "provider.noKeychain":
     "Kein Schlüsselbund verfügbar: Der Schlüssel bleibt nur erhalten, bis Clippy beendet wird.",
@@ -369,12 +356,6 @@ const de: Record<TranslationKey, string> = {
     "Der API-Schlüssel wurde abgelehnt. Prüfe ihn unter Einstellungen > Anbieter.",
   "error.modelNotFound":
     "Das Modell wurde nicht gefunden. Prüfe den Modellnamen unter Einstellungen > Anbieter. ({message})",
-  "error.searchLimit":
-    "Das Nutzungslimit der kostenlosen Internetsuche ist für heute aufgebraucht. Morgen geht es wieder.",
-  "error.searchLimitMonth":
-    "Das Nutzungslimit der kostenlosen Internetsuche ist für diesen Monat aufgebraucht.",
-  "error.searchNeedsBilling":
-    "Google bietet deinem Konto die kostenlose Internetsuche noch nicht an. Dafür muss in Google AI Studio die Abrechnung eingerichtet sein, dann sind 5.000 Suchen im Monat frei.",
   "error.noCredit":
     "Das Konto hat kein Guthaben mehr. Lade es in den Abrechnungseinstellungen des Anbieters auf.",
   "error.rateLimit":

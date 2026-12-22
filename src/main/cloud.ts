@@ -1,4 +1,4 @@
-import { safeStorage, WebContents } from "electron";
+import { safeStorage, shell, WebContents } from "electron";
 import Store from "electron-store";
 import Anthropic from "@anthropic-ai/sdk";
 import { GoogleGenAI } from "@google/genai";
@@ -18,10 +18,10 @@ import {
   Route,
   getFallbackRoutes,
   getRouteProvider,
-  needsWebSearch,
   parseProviderCommand,
   pickRoute,
 } from "../router";
+import { getWebSearchQuery, getWebSearchUrl } from "../web-search";
 import {
   CloudChatMessage,
   CloudKeyResult,
@@ -34,24 +34,16 @@ import { getLogger } from "./logger";
 import { listOpenAiModels, streamOpenAi } from "./openai";
 import {
   REPLACEMENT_GEMINI_MODEL,
-  canSearchAnytime,
-  countSearch,
-  getSearchModels,
-  getSearchUsage,
   isModelAvailable,
   markModelUnavailable,
-  markNeedsBilling,
   resetModelAvailability,
-} from "./search-limit";
+} from "./gemini-models";
 import { getStateManager } from "./state";
 import { Language, translate, withAnswerLanguage } from "../i18n";
 
 const MAX_OUTPUT_TOKENS = 4096;
 // Code is longer, and the thinking of the stronger model counts as well
 const MAX_CODE_OUTPUT_TOKENS = 32000;
-// Room for the search queries as well
-const MAX_SEARCH_OUTPUT_TOKENS = 8192;
-const MAX_SOURCES = 5;
 const MODEL_CACHE_MS = 10 * 60 * 1000;
 const MAX_LISTED_MODELS = 200;
 // Gemini lists many models that cannot hold a text chat
@@ -60,7 +52,7 @@ const GEMINI_NON_CHAT =
 
 type CredentialStore = Partial<Record<ChatProvider, string>>;
 
-type Attempt = { route: Route; model: string; webSearch: boolean };
+type Attempt = { route: Route; model: string };
 
 type StreamParams = {
   apiKey: string;
@@ -69,8 +61,6 @@ type StreamParams = {
   systemPrompt: string;
   messages: CloudChatMessage[];
   signal: AbortSignal;
-  webSearch: boolean;
-  language?: Language;
   onText: (text: string) => void;
 };
 
@@ -199,7 +189,21 @@ export class CloudManager {
       };
     }
 
-    // 1. A leading /claude, /gemini, /chatgpt or /code picks who answers this message
+    // 1. Something current: the models do not know it, but the web does
+    if (settings.useWebSearch !== false) {
+      const query = getWebSearchQuery(
+        messages
+          .filter((message) => message.role === "user")
+          .map((message) => message.content)
+          .reverse(),
+      );
+
+      if (query) {
+        return this.searchWeb(sender, request.requestUUID, query);
+      }
+    }
+
+    // 2. A leading /claude, /gemini, /chatgpt or /code picks who answers this message
     const command = parseProviderCommand(last.content);
 
     if (command.route && !hasKey(getRouteProvider(command.route))) {
@@ -215,18 +219,12 @@ export class CloudManager {
       last.content = command.text;
     }
 
-    // 2. Otherwise automatic mode decides, or the selected provider answers
+    // 3. Otherwise automatic mode decides, or the selected provider answers
     const isAuto = isAutoModeActive(settings);
-    // Only Google's search is free, so nobody else searches
-    const useWebSearch = settings.useWebSearch !== false && hasKey("gemini");
     const route: Route =
       command.route ||
       (isAuto
-        ? pickRoute(
-            last.content,
-            settings.useClaudeCode !== false,
-            useWebSearch,
-          )
+        ? pickRoute(last.content, settings.useClaudeCode !== false)
         : getActiveProvider(settings)!);
     // In automatic mode another one steps in if the first choice fails
     const routes: Route[] =
@@ -235,22 +233,12 @@ export class CloudManager {
             hasKey(getRouteProvider(candidate)),
           )
         : [route];
-    const needsSearch = useWebSearch && needsWebSearch(last.content);
-
-    // Nobody else searches, and an answer without a search would be outdated
-    const isSearchOnly = needsSearch && routes[0] === "gemini";
-
-    if (isSearchOnly) {
-      routes.splice(1);
-    }
-
     const attempts = routes.flatMap((candidate): Attempt[] => {
       if (candidate === "openai") {
         return [
           {
             route: candidate,
             model: settings.openaiModel || DEFAULT_OPENAI_MODEL,
-            webSearch: false,
           },
         ];
       }
@@ -263,39 +251,22 @@ export class CloudManager {
               candidate === "code"
                 ? settings.claudeCodeModel || DEFAULT_CLAUDE_CODE_MODEL
                 : settings.claudeModel || DEFAULT_CLAUDE_MODEL,
-            webSearch: false,
           },
         ];
       }
 
       const model = settings.geminiModel || DEFAULT_GEMINI_MODEL;
 
-      // Several models are tried, because Google does not offer each one to
-      // every account
-      if (needsSearch) {
-        return getSearchModels(model).map((searchModel) => ({
-          route: candidate,
-          model: searchModel,
-          webSearch: true,
-        }));
-      }
-
-      const plain = [model, REPLACEMENT_GEMINI_MODEL]
+      return [model, REPLACEMENT_GEMINI_MODEL]
         .filter((name, index, all) => all.indexOf(name) === index)
         .filter(isModelAvailable)
-        .map((name) => ({ route: candidate, model: name, webSearch: false }));
-
-      return useWebSearch && canSearchAnytime(model)
-        ? [{ route: candidate, model, webSearch: true }, ...plain]
-        : plain;
+        .map((name) => ({ route: candidate, model: name }));
     });
 
     const controller = new AbortController();
     this.requests.set(request.requestUUID, controller);
 
-    let lastError = isSearchOnly
-      ? describeSearchLimit(settings.language)
-      : "";
+    let lastError = "";
 
     try {
       for (const attempt of attempts) {
@@ -308,17 +279,13 @@ export class CloudManager {
           maxTokens:
             attempt.route === "code"
               ? MAX_CODE_OUTPUT_TOKENS
-              : attempt.webSearch
-                ? MAX_SEARCH_OUTPUT_TOKENS
-                : MAX_OUTPUT_TOKENS,
+              : MAX_OUTPUT_TOKENS,
           systemPrompt: withAnswerLanguage(
             request.systemPrompt,
             settings.language,
           ),
           messages,
           signal: controller.signal,
-          webSearch: attempt.webSearch,
-          language: settings.language,
           onText: (text: string) => {
             if (text && !sender.isDestroyed()) {
               hasSentText = true;
@@ -328,15 +295,8 @@ export class CloudManager {
         };
 
         try {
-          let searchSuggestions: string | undefined;
-
           if (candidate === "gemini") {
-            // Shows that Clippy is searching
-            if (attempt.webSearch && needsSearch && !sender.isDestroyed()) {
-              sender.send(IpcMessages.CLOUD_CHUNK, request.requestUUID, null);
-            }
-
-            searchSuggestions = await streamGemini(params);
+            await streamGemini(params);
           } else if (candidate === "openai") {
             await streamOpenAi(params);
           } else {
@@ -347,7 +307,6 @@ export class CloudManager {
             ok: true,
             provider: candidate,
             model: this.getModelLabel(candidate, params.model),
-            searchSuggestions,
           };
         } catch (error) {
           if (controller.signal.aborted) {
@@ -367,16 +326,6 @@ export class CloudManager {
             this.replaceGeminiModel(attempt.model);
           }
 
-          if (isSearchOnly && !hasSentText) {
-            if (status === 429 || status === 403) {
-              markNeedsBilling(attempt.model);
-            }
-
-            if (status === 429 || status === 403 || status === 404) {
-              lastError = describeSearchLimit(settings.language);
-            }
-          }
-
           // Part of an answer is already on screen: do not start over
           if (hasSentText) {
             break;
@@ -388,6 +337,41 @@ export class CloudManager {
     } finally {
       this.requests.delete(request.requestUUID);
     }
+  }
+
+  /**
+   * Open the search in the browser and say so in the chat
+   */
+  private async searchWeb(
+    sender: WebContents,
+    requestUUID: string,
+    query: string,
+  ): Promise<CloudPromptResult> {
+    const { language } = getStateManager().store.get("settings");
+    const url = getWebSearchUrl(query);
+
+    try {
+      await shell.openExternal(url);
+    } catch (error) {
+      getLogger().warn("Web search: could not open the browser", error);
+
+      return { ok: false, error: translate(language, "error.noBrowser") };
+    }
+
+    if (!sender.isDestroyed()) {
+      // Shows the searching animation
+      sender.send(IpcMessages.CLOUD_CHUNK, requestUUID, null);
+      sender.send(
+        IpcMessages.CLOUD_CHUNK,
+        requestUUID,
+        translate(language, "chat.webSearch", {
+          // Brackets and backslashes would end the Markdown link
+          link: `[${query.replace(/[[\]\\]/g, " ")}](${url.replace(/[()]/g, (c) => (c === "(" ? "%28" : "%29"))})`,
+        }),
+      );
+    }
+
+    return { ok: true };
   }
 
   /**
@@ -477,54 +461,7 @@ async function streamClaude(params: StreamParams) {
   }
 }
 
-/**
- * Why there is no free search at the moment
- */
-function describeSearchLimit(language?: Language): string {
-  const { period, needsBilling } = getSearchUsage();
-
-  if (needsBilling) {
-    return translate(language, "error.searchNeedsBilling");
-  }
-
-  return translate(
-    language,
-    period === "day" ? "error.searchLimit" : "error.searchLimitMonth",
-  );
-}
-
-function withWebSearchRules(systemPrompt: string): string {
-  // Local date as YYYY-MM-DD
-  const today = new Date().toLocaleDateString("sv-SE");
-
-  return `${systemPrompt}\n\nToday is ${today}. You can search the web. Do so when the answer depends on current information or when the user asks you to, and never claim that you have no access to the internet. Do not announce a search. Sources are listed below your answer automatically, so do not list them yourself.`;
-}
-
-/**
- * The cited pages as a line of Markdown links
- */
-function formatSources(
-  sources: Map<string, string>,
-  language?: Language,
-): string {
-  const links = [...sources]
-    .filter(([url]) => /^https?:\/\//i.test(url))
-    .slice(0, MAX_SOURCES)
-    .map(([url, title]) => {
-      const label = title.replace(/[[\]\\\n]/g, " ").trim();
-      const target = url.replace(/[()\s<>]/g, encodeURIComponent);
-
-      return `[${label}](${target.replace(/\(/g, "%28").replace(/\)/g, "%29")})`;
-    });
-
-  return `\n\n${translate(language, "chat.sources")} ${links.join(" · ")}`;
-}
-
-/**
- * @returns The search suggestions that Google requires to be shown along with
- * an answer from its search
- */
-async function streamGemini(params: StreamParams): Promise<string | undefined> {
+async function streamGemini(params: StreamParams) {
   const client = new GoogleGenAI({ apiKey: params.apiKey });
   const stream = await client.models.generateContentStream({
     model: params.model,
@@ -533,18 +470,11 @@ async function streamGemini(params: StreamParams): Promise<string | undefined> {
       parts: [{ text: message.content }],
     })),
     config: {
-      systemInstruction: params.webSearch
-        ? withWebSearchRules(params.systemPrompt)
-        : params.systemPrompt,
+      systemInstruction: params.systemPrompt,
       maxOutputTokens: params.maxTokens,
       abortSignal: params.signal,
-      ...(params.webSearch ? { tools: [{ googleSearch: {} }] } : {}),
     },
   });
-  const sources = new Map<string, string>();
-  let searchSuggestions: string | undefined;
-
-  let queries = 0;
 
   for await (const chunk of stream) {
     if (params.signal.aborted) {
@@ -552,34 +482,7 @@ async function streamGemini(params: StreamParams): Promise<string | undefined> {
     }
 
     params.onText(chunk.text || "");
-
-    const grounding = chunk.candidates?.[0]?.groundingMetadata;
-
-    queries = Math.max(
-      queries,
-      (grounding?.webSearchQueries || []).length,
-      grounding?.searchEntryPoint ? 1 : 0,
-    );
-
-    searchSuggestions =
-      grounding?.searchEntryPoint?.renderedContent || searchSuggestions;
-
-    for (const { web } of grounding?.groundingChunks || []) {
-      if (web?.uri) {
-        sources.set(web.uri, web.title || web.domain || web.uri);
-      }
-    }
   }
-
-  if (queries > 0) {
-    countSearch(params.model, queries);
-  }
-
-  if (sources.size > 0 && !params.signal.aborted) {
-    params.onText(formatSources(sources, params.language));
-  }
-
-  return searchSuggestions;
 }
 
 async function listClaudeModels(apiKey: string): Promise<CloudModel[]> {

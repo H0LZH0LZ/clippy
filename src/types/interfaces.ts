@@ -1,6 +1,4 @@
 export interface MessageRecord {
-  // HTML from Google that has to be shown along with an answer from its search
-  searchSuggestions?: string;
   id: string;
   content?: string;
   sender: "user" | "clippy";
@@ -54,18 +52,7 @@ export interface CloudPromptRequest {
   systemPrompt: string;
 }
 
-export interface SearchUsage {
-  // Web searches made in the period and how many of them are free
-  used: number;
-  limit: number;
-  period: "day" | "month";
-  // Google only searches for accounts with a paid plan
-  needsBilling: boolean;
-}
-
 export interface CloudPromptResult {
-  // HTML from Google that has to be shown along with an answer from its search
-  searchSuggestions?: string;
   ok: boolean;
   // The provider that answered
   provider?: "claude" | "gemini" | "openai";

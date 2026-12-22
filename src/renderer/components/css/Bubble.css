@@ -1094,16 +1094,6 @@
   margin-bottom: 0;
 }
 
-/* Google's search suggestions below an answer */
-.speech-bubble .search-suggestions {
-  display: block;
-  width: 100%;
-  height: 56px;
-  margin: 4px 0;
-  border: none;
-  border-radius: 8px;
-}
-
 /* ---- Settings: the tabs stay in place, only the panel below scrolls ---- */
 
 /* The bubble can be see-through, so the panel must not slide under the tabs */
@@ -1143,12 +1133,6 @@
 
 .speech-bubble .is-settings .window[role="tabpanel"]::-webkit-scrollbar-track {
   margin-bottom: 12px;
-}
-
-/* Lines up with the text of the checkbox above */
-.speech-bubble .search-usage {
-  margin: 4px 0 0 24px;
-  color: var(--bubble-muted);
 }
 
 /* Buttons in the settings share the full width. With large fonts their text
@@ -1244,4 +1228,24 @@
 .speech-bubble button:focus-visible {
   outline: 1px solid var(--bubble-ink);
   outline-offset: 1px;
+}
+
+/* ---- The badge of a message is level with the first line of its text ---- */
+
+.speech-bubble .message {
+  --badge: 24px;
+  --line: calc(var(--font-size, 12px) * 1.4);
+}
+
+.speech-bubble .message-content {
+  line-height: var(--line);
+}
+
+/* Whichever of the two is lower moves down by half of the difference */
+.speech-bubble .message-content > :first-child {
+  margin-top: max(0px, calc((var(--badge) - var(--line)) / 2));
+}
+
+.speech-bubble .message-avatar {
+  margin-top: max(0px, calc((var(--line) - var(--badge)) / 2));
 }

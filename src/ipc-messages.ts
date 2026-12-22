@@ -49,7 +49,6 @@ export const IpcMessages = {
   CLOUD_SET_API_KEY: "clippy_cloud_set_api_key",
   CLOUD_CLEAR_API_KEY: "clippy_cloud_clear_api_key",
   CLOUD_LIST_MODELS: "clippy_cloud_list_models",
-  CLOUD_GET_SEARCH_USAGE: "clippy_cloud_get_search_usage",
 
   // Clipboard
   CLIPBOARD_WRITE: "clippy_clipboard_write",

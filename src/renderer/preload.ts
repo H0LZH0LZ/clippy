@@ -146,11 +146,7 @@ const clippyApi: ClippyApi = {
         throw new Error(result.error || "The request failed.");
       }
 
-      return {
-        provider: result.provider,
-        model: result.model,
-        searchSuggestions: result.searchSuggestions,
-      };
+      return { provider: result.provider, model: result.model };
     } finally {
       ipcRenderer.removeListener(IpcMessages.CLOUD_CHUNK, listener);
     }
@@ -161,7 +157,6 @@ const clippyApi: ClippyApi = {
     ipcRenderer.invoke(IpcMessages.CLOUD_SET_API_KEY, provider, apiKey),
   listCloudModels: (provider: ChatProvider) =>
     ipcRenderer.invoke(IpcMessages.CLOUD_LIST_MODELS, provider),
-  getSearchUsage: () => ipcRenderer.invoke(IpcMessages.CLOUD_GET_SEARCH_USAGE),
   clearCloudApiKey: (provider: ChatProvider) =>
     ipcRenderer.invoke(IpcMessages.CLOUD_CLEAR_API_KEY, provider),
 

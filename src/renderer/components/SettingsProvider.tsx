@@ -1,7 +1,4 @@
-import { useEffect, useState } from "react";
-
 import { clippyApi } from "../clippyApi";
-import { SearchUsage } from "../../types/interfaces";
 import { useSharedState } from "../contexts/SharedStateContext";
 import {
   PROVIDERS,
@@ -22,12 +19,6 @@ export const SettingsProvider: React.FC = () => {
   const canUseAuto = connected.length > 1;
   const isAuto = isAutoModeActive(settings);
   const useClaudeCode = settings.useClaudeCode !== false;
-
-  const [searchUsage, setSearchUsage] = useState<SearchUsage | null>(null);
-
-  useEffect(() => {
-    clippyApi.getSearchUsage().then(setSearchUsage);
-  }, []);
 
   return (
     <>
@@ -77,7 +68,7 @@ export const SettingsProvider: React.FC = () => {
             </label>
           </div>
         ))}
-        {connected.includes("gemini") && (
+        {activeProvider && (
           <Checkbox
             id="useWebSearch"
             label={t("provider.useWebSearch")}
@@ -87,19 +78,6 @@ export const SettingsProvider: React.FC = () => {
             }}
           />
         )}
-        {connected.includes("gemini") &&
-          settings.useWebSearch !== false &&
-          searchUsage && (
-            <p className="search-usage">
-              {searchUsage.needsBilling
-                ? t("error.searchNeedsBilling")
-                : t(`provider.searchUsage.${searchUsage.period}`, {
-                    used: `${searchUsage.used}`,
-                    limit: `${searchUsage.limit}`,
-                    left: `${Math.max(0, searchUsage.limit - searchUsage.used)}`,
-                  })}
-            </p>
-          )}
       </fieldset>
 
       <ProviderSetup provider="claude" />
