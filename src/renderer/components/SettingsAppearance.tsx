@@ -94,7 +94,6 @@ export const SettingsAppearance: React.FC = () => {
             min={0}
             max={MAX_BUBBLE_TRANSPARENCY}
             step={5}
-            disabled={settings.bubbleColor !== "darkgray"}
             value={settings.bubbleTransparency ?? 15}
             onChange={(event) => {
               clippyApi.setState(

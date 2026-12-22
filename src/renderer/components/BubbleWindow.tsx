@@ -14,13 +14,17 @@ import { BubbleColor, MAX_BUBBLE_TRANSPARENCY } from "../../sharedState";
 // process caps it at the largest size the bubble may have.
 const FULL_HEIGHT = 10000;
 
-// Base color of the dark bubble, as R, G, B
-const DARK_RGB = "34, 37, 43";
+// Fill color of each bubble as R, G, B. The transparency setting supplies
+// the alpha, so every color fades by the same amount.
+const BUBBLE_RGB: Record<BubbleColor, string> = {
+  yellow: "255, 248, 220",
+  white: "255, 255, 255",
+  darkgray: "34, 37, 43",
+};
 
 // Colors of the bubble: fill, input fields, soft highlights and outline
 const BUBBLE_PALETTES: Record<BubbleColor, Record<string, string>> = {
   yellow: {
-    "--bubble-bg": "#fff8dc",
     "--bubble-field": "#fffdf3",
     "--bubble-soft": "#f0e4b4",
     "--bubble-line": "#3a3423",
@@ -31,7 +35,6 @@ const BUBBLE_PALETTES: Record<BubbleColor, Record<string, string>> = {
   },
   // Clean white with cool grays and a blue accent
   white: {
-    "--bubble-bg": "#ffffff",
     "--bubble-field": "#ffffff",
     "--bubble-soft": "#edf1f7",
     "--bubble-line": "#b9c3d1",
@@ -42,9 +45,7 @@ const BUBBLE_PALETTES: Record<BubbleColor, Record<string, string>> = {
     "--bubble-primary": "#2c5bd6",
     "--bubble-primary-ink": "#ffffff",
   },
-  // Dark gray. Its fill is made see-through by the transparency setting.
   darkgray: {
-    "--bubble-bg": `rgb(${DARK_RGB})`,
     "--bubble-field": "rgba(255, 255, 255, 0.09)",
     "--bubble-soft": "rgba(255, 255, 255, 0.16)",
     "--bubble-line": "rgba(255, 255, 255, 0.34)",
@@ -75,12 +76,19 @@ export function Bubble() {
     MAX_BUBBLE_TRANSPARENCY,
     Math.max(0, settings.bubbleTransparency ?? 15),
   );
-  const palette = isGlass
-    ? {
-        ...BUBBLE_PALETTES.darkgray,
-        "--bubble-bg": `rgba(${DARK_RGB}, ${1 - transparency / 100})`,
-      }
-    : BUBBLE_PALETTES[bubbleColor];
+  // A see-through fill needs the one-piece tail, see Bubble.css
+  const isTranslucent = isGlass || transparency > 0;
+  const palette = {
+    ...BUBBLE_PALETTES[bubbleColor],
+    "--bubble-bg": `rgba(${BUBBLE_RGB[bubbleColor]}, ${1 - transparency / 100})`,
+  };
+  const frameClass = [
+    "speech-bubble-frame",
+    isTranslucent ? "is-translucent" : "",
+    isGlass ? "is-glass" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
   const frameRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -162,7 +170,7 @@ export function Bubble() {
 
   return (
     <div
-      className={`speech-bubble-frame${isGlass ? " is-glass" : ""}`}
+      className={frameClass}
       ref={frameRef}
       style={palette as React.CSSProperties}
     >

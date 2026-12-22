@@ -27,7 +27,7 @@ export interface SettingsState {
   // Language of the interface. Set from the system language on first start.
   language?: Language;
   bubbleColor?: BubbleColor;
-  // How see-through the dark bubble is, in percent. 0 is a solid dark gray.
+  // How see-through the bubble is, in percent, for every color. 0 is solid.
   bubbleTransparency?: number;
   // Start the app when the user signs in to the computer
   openAtLogin?: boolean;

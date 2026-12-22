@@ -347,23 +347,32 @@
 }
 
 /*
- * Glass variant (dark bubble): the fill is see-through, so the tail is a
- * single shape that sits below the bubble instead of two stacked triangles,
- * which would show through each other.
+ * See-through fill: the tail is a single shape that sits below the bubble
+ * instead of two stacked triangles, which would show through each other.
  */
-.is-glass .speech-bubble {
-  border-width: 1px;
-}
-
-.is-glass .speech-bubble::before {
+.is-translucent .speech-bubble::before {
   display: none;
 }
 
-.is-glass .speech-bubble::after {
+.is-translucent .speech-bubble::after {
   right: 44px;
-  bottom: calc(var(--bubble-tail) * -1 - 1px);
+  bottom: calc(var(--bubble-tail) * -1 - var(--bubble-border, 2px));
   border-width: var(--bubble-tail) 4px 0 22px;
   border-color: var(--bubble-bg) transparent transparent transparent;
+}
+
+.is-translucent .speech-bubble legend {
+  /* A solid patch behind the legend would stand out on a see-through fill */
+  background: transparent;
+}
+
+/* Dark bubble: thin light outline and see-through controls */
+.is-glass {
+  --bubble-border: 1px;
+}
+
+.is-glass .speech-bubble {
+  border-width: 1px;
 }
 
 .is-glass .speech-bubble button,
@@ -381,11 +390,6 @@
 }
 
 .is-glass .speech-bubble .speech-bubble-header button {
-  background: transparent;
-}
-
-.is-glass .speech-bubble legend {
-  /* The legend cannot cover the fieldset line with a see-through fill */
   background: transparent;
 }
 
