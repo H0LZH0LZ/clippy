@@ -124,10 +124,6 @@ const en = {
   "advanced.openDebug": "Open debug file",
 
   // About
-  "about.version": "Version",
-  "about.unknown": "Unknown",
-  "about.withElectron": "with Electron",
-  "about.acknowledgments": "Acknowledgments",
 
   // Menu
   "menu.file": "File",
@@ -296,10 +292,6 @@ const de: Record<TranslationKey, string> = {
   "advanced.openConfig": "Konfiguration öffnen",
   "advanced.openDebug": "Debug-Datei öffnen",
 
-  "about.version": "Version",
-  "about.unknown": "Unbekannt",
-  "about.withElectron": "mit Electron",
-  "about.acknowledgments": "Danksagungen",
 
   "menu.file": "Datei",
   "menu.showClippy": "Clippy anzeigen",

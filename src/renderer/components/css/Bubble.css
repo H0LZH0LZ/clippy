@@ -1273,3 +1273,28 @@
   text-align: center;
   white-space: nowrap;
 }
+
+/* ---- About: one text size and even spacing ---- */
+
+.speech-bubble .about p,
+.speech-bubble .about li {
+  font-size: 1em;
+  line-height: 1.4;
+}
+
+.speech-bubble .about fieldset > p {
+  margin: 0;
+}
+
+.speech-bubble .about fieldset > p + p {
+  margin-top: 6px;
+}
+
+.speech-bubble .about ul {
+  margin: 0;
+  padding-left: 16px;
+}
+
+.speech-bubble .about li + li {
+  margin-top: 3px;
+}
