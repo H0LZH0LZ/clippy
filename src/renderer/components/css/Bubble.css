@@ -1249,3 +1249,27 @@
 .speech-bubble .message-avatar {
   margin-top: max(0px, calc((var(--line) - var(--badge)) / 2));
 }
+
+/* ---- The tabs of the settings share the full width ---- */
+
+/* What is left over goes to every tab in equal parts, so the space around each
+   text is the same. The text stops growing before a second row is needed. */
+.speech-bubble .is-settings menu[role="tablist"] {
+  flex-wrap: nowrap;
+  gap: 4px;
+  font-size: min(1em, 13px);
+}
+
+.is-glass .speech-bubble .is-settings menu[role="tablist"] {
+  font-size: min(0.86em, 11.5px);
+}
+
+.speech-bubble .is-settings menu[role="tablist"] > li {
+  flex: 1 1 auto;
+}
+
+.speech-bubble .is-settings menu[role="tablist"] > li > a {
+  padding: 3px 0;
+  text-align: center;
+  white-space: nowrap;
+}
