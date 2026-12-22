@@ -975,3 +975,102 @@
 .is-glass .speech-bubble table > thead > tr > * {
   background: var(--bubble-bar);
 }
+
+/* ---- White bubble in the look of the Claude app ---- */
+
+.is-white .speech-bubble {
+  border-radius: 14px;
+}
+
+.is-white .speech-bubble-title {
+  color: var(--bubble-ink);
+}
+
+/* Buttons are filled softly instead of outlined */
+.is-white .speech-bubble button:not(.primary),
+.is-white .speech-bubble select {
+  background: rgba(0, 0, 0, 0.05);
+  border-color: rgba(10, 10, 10, 0.1);
+}
+
+.is-white .speech-bubble button:not(.primary):hover:not(:disabled),
+.is-white .speech-bubble button:not(.primary):active:not(:disabled) {
+  background: rgba(0, 0, 0, 0.07);
+}
+
+.is-white .speech-bubble button.primary:hover:not(:disabled),
+.is-white .speech-bubble button.primary:active:not(:disabled) {
+  background: #3c3c3c;
+  border-color: #3c3c3c;
+  filter: none;
+}
+
+.is-white .speech-bubble .speech-bubble-header button,
+.is-white .speech-bubble .chat-field button.voice-button {
+  background: transparent;
+  border-color: transparent;
+}
+
+.is-white .speech-bubble .speech-bubble-header button:hover:not(:disabled) {
+  background: rgba(0, 0, 0, 0.05);
+  border-color: transparent;
+}
+
+.is-white .speech-bubble menu[role="tablist"] > li[aria-selected="true"] {
+  background: rgba(0, 0, 0, 0.1);
+  border-color: transparent;
+}
+
+.is-white .speech-bubble input:focus,
+.is-white .speech-bubble textarea:focus {
+  outline: none;
+  border-color: rgba(10, 10, 10, 0.4);
+}
+
+/* Settings are grouped in cards with the heading inside */
+.is-white .speech-bubble fieldset {
+  padding: 10px 12px;
+  background: rgba(0, 0, 0, 0.03);
+  border-color: rgba(0, 0, 0, 0.08);
+  border-radius: 12px;
+}
+
+.is-white .speech-bubble fieldset > legend {
+  float: left;
+  width: 100%;
+  margin: 0 0 8px;
+  padding: 0;
+}
+
+.is-white .speech-bubble fieldset > legend + * {
+  clear: both;
+}
+
+/* Own messages are a gray bubble on the right, answers are plain text */
+.is-white .speech-bubble .message-avatar {
+  display: none;
+}
+
+.is-white .speech-bubble .message.is-user {
+  justify-content: flex-end;
+}
+
+.is-white .speech-bubble .message.is-user .message-content {
+  flex: 0 1 auto;
+  max-width: 85%;
+  padding: 6px 12px;
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 12px;
+}
+
+.is-white .speech-bubble .message:not(:last-child) {
+  border-bottom: none;
+}
+
+.is-white .speech-bubble .message-content > p:first-child {
+  margin-top: 0;
+}
+
+.is-white .speech-bubble .message.is-user .message-content > p:last-child {
+  margin-bottom: 0;
+}

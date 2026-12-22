@@ -21,7 +21,7 @@ export function Message({ message }: { message: Message }) {
 
   return (
     <div
-      className="message"
+      className={`message is-${message.sender}`}
       style={{ display: "flex", alignItems: "flex-start" }}
     >
       <div className="message-avatar" aria-hidden="true">

@@ -61,7 +61,7 @@ function getBarOpacity(opacity: number) {
 // Width of the outline per color, in pixels
 const BUBBLE_BORDER: Record<BubbleColor, number> = {
   yellow: 1.5,
-  white: 2,
+  white: 1,
   darkgray: 1,
 };
 
@@ -74,7 +74,7 @@ const TAIL_RIGHT = 44;
 const TAIL_TIP_OFFSET = 22;
 const CORNER_RADIUS: Record<BubbleColor, number> = {
   yellow: 18,
-  white: 18,
+  white: 14,
   darkgray: 7,
 };
 
@@ -131,17 +131,18 @@ const BUBBLE_PALETTES: Record<BubbleColor, Record<string, string>> = {
     "--bubble-accent-ink": "#ffffff",
     "--bubble-menu": "#f7eecb",
   },
-  // Clean white with cool grays and a blue accent
+  // The light theme of the Claude app: neutral grays, a nearly black main
+  // button and a blue accent
   white: {
     "--bubble-field": "#ffffff",
-    "--bubble-soft": "#edf1f7",
-    "--bubble-line": "#b9c3d1",
-    "--bubble-ink": "#1b2230",
-    "--bubble-muted": "#667185",
-    "--bubble-accent": "#2c5bd6",
+    "--bubble-soft": "rgba(0, 0, 0, 0.05)",
+    "--bubble-line": "rgba(0, 0, 0, 0.12)",
+    "--bubble-ink": "rgba(0, 0, 0, 0.9)",
+    "--bubble-muted": "rgba(0, 0, 0, 0.6)",
+    "--bubble-accent": "#257de0",
     "--bubble-accent-ink": "#ffffff",
     "--bubble-menu": "#ffffff",
-    "--bubble-primary": "#2c5bd6",
+    "--bubble-primary": "#191919",
     "--bubble-primary-ink": "#ffffff",
   },
   darkgray: {
@@ -210,7 +211,7 @@ export function Bubble() {
     "--bubble-bar": `rgba(0, 0, 0, ${getBarOpacity(opacity)})`,
     "--bubble-border": `${border}px`,
   };
-  const frameClass = `speech-bubble-frame${isGlass ? " is-glass" : ""}`;
+  const frameClass = `speech-bubble-frame is-${bubbleColor}${isGlass ? " is-glass" : ""}`;
   const [frameSize, setFrameSize] = useState({ width: 0, height: 0 });
 
   // The shape is drawn to the exact size of the window
