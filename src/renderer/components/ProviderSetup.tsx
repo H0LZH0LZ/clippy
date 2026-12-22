@@ -225,7 +225,7 @@ export const ProviderSetup: React.FC<ProviderSetupProps> = ({
           }}
         />
       </div>
-      <div className="field-row">
+      <div className="button-row">
         <button
           className="primary"
           disabled={!apiKey.trim()}

@@ -9,12 +9,14 @@ export const SettingsAdvanced: React.FC = () => {
       <fieldset>
         <legend>{t("advanced.legend")}</legend>
         <p>{t("advanced.text")}</p>
-        <button onClick={clippyApi.openStateInEditor}>
-          {t("advanced.openConfig")}
-        </button>
-        <button onClick={clippyApi.openDebugStateInEditor}>
-          {t("advanced.openDebug")}
-        </button>
+        <div className="button-row">
+          <button onClick={clippyApi.openStateInEditor}>
+            {t("advanced.openConfig")}
+          </button>
+          <button onClick={clippyApi.openDebugStateInEditor}>
+            {t("advanced.openDebug")}
+          </button>
+        </div>
       </fieldset>
     </div>
   );

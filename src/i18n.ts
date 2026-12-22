@@ -29,9 +29,9 @@ const en = {
 
   // Chat history
   "chats.heading": "Chats",
-  "chats.restore": "Restore Chat",
-  "chats.deleteSelected": "Delete Selected",
-  "chats.deleteAll": "Delete All Chats",
+  "chats.restore": "Open",
+  "chats.deleteSelected": "Delete",
+  "chats.deleteAll": "Delete all",
   "chats.confirmDelete": "Are you sure you want to delete this chat?",
   "chats.confirmDeleteAll":
     "Are you sure you want to delete ALL chats? This cannot be undone.",
@@ -177,9 +177,9 @@ const de: Record<TranslationKey, string> = {
   "chat.error": "Die Anfrage ist leider fehlgeschlagen:",
 
   "chats.heading": "Chats",
-  "chats.restore": "Chat öffnen",
-  "chats.deleteSelected": "Auswahl löschen",
-  "chats.deleteAll": "Alle Chats löschen",
+  "chats.restore": "Öffnen",
+  "chats.deleteSelected": "Löschen",
+  "chats.deleteAll": "Alle löschen",
   "chats.confirmDelete": "Soll dieser Chat wirklich gelöscht werden?",
   "chats.confirmDeleteAll":
     "Sollen wirklich ALLE Chats gelöscht werden? Das lässt sich nicht rückgängig machen.",

@@ -101,48 +101,29 @@ export const Chats: React.FC<SettingsProps> = ({ onClose }) => {
   ];
 
   return (
-    <div
-      className="chats-container"
-      style={{
-        padding: "16px",
-        maxHeight: "80vh",
-        display: "flex",
-        flexDirection: "column",
-        gap: "16px",
-      }}
-    >
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-        }}
-      >
-        <h1>{t("chats.heading")}</h1>
-        <div style={{ display: "flex", gap: "8px" }}>
-          <button
-            onClick={handleRestoreChat}
-            disabled={selectedChatIndex === null}
-          >
-            {t("chats.restore")}
-          </button>
-          <button
-            onClick={handleDeleteSelected}
-            disabled={isDeleting || selectedChatIndex === null}
-          >
-            {t("chats.deleteSelected")}
-          </button>
-          <button onClick={handleDeleteAllChats} disabled={isDeleting}>
-            {t("chats.deleteAll")}
-          </button>
-        </div>
+    <div className="chats-container">
+      <div className="button-row is-even">
+        <button
+          onClick={handleRestoreChat}
+          disabled={selectedChatIndex === null}
+        >
+          {t("chats.restore")}
+        </button>
+        <button
+          onClick={handleDeleteSelected}
+          disabled={isDeleting || selectedChatIndex === null}
+        >
+          {t("chats.deleteSelected")}
+        </button>
+        <button onClick={handleDeleteAllChats} disabled={isDeleting}>
+          {t("chats.deleteAll")}
+        </button>
       </div>
 
       <TableView
         columns={columns}
         data={chatsWithPreview}
         onRowSelect={handleSelectChat}
-        style={{ height: "calc(80vh - 100px)", overflow: "auto" }}
         initialSelectedIndex={Object.values(chatRecords).findIndex(
           (chat) => chat.id === currentChatRecord.id,
         )}

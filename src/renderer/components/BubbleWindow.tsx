@@ -286,6 +286,13 @@ export function Bubble() {
             {content}
           </div>
         </div>
+        {!isChat && (
+          <div className="speech-bubble-footer">
+            <button onClick={() => setCurrentView("chat")}>
+              {t("chats.backToChat")}
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

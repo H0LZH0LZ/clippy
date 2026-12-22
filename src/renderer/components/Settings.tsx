@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 
 import { TabList } from "./TabList";
 import { BubbleView, useBubbleView } from "../contexts/BubbleViewContext";
-import { BubbleWindowBottomBar } from "./BubbleWindowBottomBar";
 import { SettingsAdvanced } from "./SettingsAdvanced";
 import { SettingsAppearance } from "./SettingsAppearance";
 import { SettingsAbout } from "./SettingsAbout";
@@ -61,16 +60,11 @@ export const Settings: React.FC<SettingsProps> = ({ onClose }) => {
   ];
 
   return (
-    <>
-      <TabList
-        tabs={tabs}
-        activeTab={activeTab}
-        onTabChange={(tab) => setCurrentView(`settings-${tab}` as BubbleView)}
-      />
-      <BubbleWindowBottomBar>
-        <button onClick={onClose}>{t("chats.backToChat")}</button>
-      </BubbleWindowBottomBar>
-    </>
+    <TabList
+      tabs={tabs}
+      activeTab={activeTab}
+      onTabChange={(tab) => setCurrentView(`settings-${tab}` as BubbleView)}
+    />
   );
 };
 

@@ -215,7 +215,7 @@
 .speech-bubble menu[role="tablist"] {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 2px;
   margin: 0 0 12px 0;
   padding: 0 0 8px 0;
   border-bottom: 1px solid var(--bubble-soft);
@@ -235,7 +235,7 @@
 
 .speech-bubble menu[role="tablist"] > li > a {
   display: block;
-  padding: 3px 9px;
+  padding: 3px 7px;
   margin: 0;
   color: var(--bubble-muted);
   text-decoration: none;
@@ -527,9 +527,14 @@
 
 .speech-bubble ::-webkit-scrollbar-thumb,
 .speech-bubble-content::-webkit-scrollbar-thumb {
-  background-color: var(--bubble-soft);
+  /* Clearly visible, so it is obvious when a view continues below */
+  background-color: var(--bubble-muted);
   border-radius: 4px;
   box-shadow: none;
+}
+
+.speech-bubble-content {
+  scrollbar-gutter: stable;
 }
 
 .speech-bubble ::-webkit-scrollbar-button,
@@ -583,4 +588,77 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Footer pinned to the bottom of the bubble; the content scrolls above it */
+.speech-bubble-footer {
+  display: flex;
+  justify-content: flex-end;
+  flex-shrink: 0;
+  padding: 8px 14px 12px 14px;
+  border-top: 1px solid var(--bubble-soft);
+}
+
+.speech-bubble-content:not(.is-chat) {
+  padding-top: 2px;
+}
+
+/* Buttons side by side with even gaps; they wrap when the bubble is narrow */
+.speech-bubble .button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.speech-bubble .button-row.is-even {
+  flex-wrap: nowrap;
+  margin-top: 0;
+}
+
+.speech-bubble .button-row.is-even > button {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-left: 6px;
+  padding-right: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The retro sheet staggers buttons inside fieldsets with uneven margins */
+.speech-bubble fieldset button,
+.speech-bubble fieldset button:first-of-type,
+.speech-bubble fieldset button:last-of-type {
+  margin: 0;
+}
+
+.speech-bubble .chats-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 6px;
+}
+
+/* The retro sheet adds arrow buttons to scrollbars: remove them here */
+.speech-bubble ::-webkit-scrollbar-button:vertical:start,
+.speech-bubble ::-webkit-scrollbar-button:vertical:end,
+.speech-bubble ::-webkit-scrollbar-button:horizontal:start,
+.speech-bubble ::-webkit-scrollbar-button:horizontal:end,
+.speech-bubble ::-webkit-scrollbar-button:vertical:start:decrement,
+.speech-bubble ::-webkit-scrollbar-button:vertical:end:increment,
+.speech-bubble ::-webkit-scrollbar-button:horizontal:start:decrement,
+.speech-bubble ::-webkit-scrollbar-button:horizontal:end:increment,
+.speech-bubble-content::-webkit-scrollbar-button:vertical:start,
+.speech-bubble-content::-webkit-scrollbar-button:vertical:end,
+.speech-bubble-content::-webkit-scrollbar-button:vertical:start:decrement,
+.speech-bubble-content::-webkit-scrollbar-button:vertical:end:increment {
+  display: none;
+  width: 0;
+  height: 0;
+  background-image: none;
+}
+
+.speech-bubble .button-row:not(.is-even) {
+  margin-bottom: 8px;
 }
