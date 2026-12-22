@@ -6,6 +6,8 @@ import path from "path";
 import { getStateManager } from "./state";
 import { getDebugManager } from "./debug";
 import { popupAppMenu } from "./menu";
+import { IpcMessages } from "../ipc-messages";
+import type { ClippyEvent } from "../clippy-events";
 
 let mainWindow: BrowserWindow | undefined;
 
@@ -354,6 +356,36 @@ export function toggleChatWindow() {
 }
 
 /**
+ * Let the character react to something that happened in the main process
+ */
+export function sendClippyEvent(event: ClippyEvent) {
+  const window = getMainWindow();
+
+  if (window && !window.isDestroyed()) {
+    window.webContents.send(IpcMessages.CLIPPY_EVENT, event);
+  }
+}
+
+/**
+ * Get the position of the mouse relative to the center of the character
+ */
+export function getCursorOffset(): { x: number; y: number } | null {
+  const window = getMainWindow();
+
+  if (!window || window.isDestroyed()) {
+    return null;
+  }
+
+  const bounds = window.getBounds();
+  const cursor = screen.getCursorScreenPoint();
+
+  return {
+    x: cursor.x - (bounds.x + bounds.width / 2),
+    y: cursor.y - (bounds.y + bounds.height / 2),
+  };
+}
+
+/**
  * Bring the character to the front, for example after a second start
  */
 export function showMainWindow() {
@@ -370,6 +402,7 @@ export function showMainWindow() {
   window.show();
   window.moveTop();
   window.focus();
+  sendClippyEvent("attention");
 }
 
 /**

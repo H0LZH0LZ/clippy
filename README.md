@@ -23,14 +23,15 @@ This fork replaces the local models with hosted ones. Clippy answers through **C
 - **Autostart and position**: the app adds itself to the programs started at sign-in (switch off in Settings > Appearance). The character starts in the bottom right corner of the primary screen and returns there when the screen resolution changes. You can drag it anywhere in between, or lock it to the corner in Settings > Appearance.
 - **No taskbar button**: Clippy only shows on the desktop. Start it again to bring it to the front; right-click the character and choose File > Quit Clippy to close it.
 - **Speech bubble**: the chat is shown in a speech bubble above the character instead of a retro window. It is only as tall as its content and its color can be changed in Settings > Appearance: pale yellow, white with a blue accent, or dark gray. One transparency slider (0% is solid) applies to all three. Checkboxes, radio buttons, sliders and scrollbars use a modern flat style.
-- **Voice input** (Windows 11): the microphone button next to the character opens the chat and starts Windows voice typing (the same as Win+H), which types what you say into the message field. Speech recognition is done by Windows through Microsoft's online service, in the language of the active keyboard layout.
+- **Voice input** (Windows 11): the microphone button next to "Send" starts Windows voice typing (the same as Win+H), which types what you say into the message field. Speech recognition is done by Windows through Microsoft's online service, in the language of the active keyboard layout.
+- **Animations**: Clippy uses nearly all of its original animations. It greets you, points at the bubble, works while it waits for an answer, reacts to errors, deleted chats and settings, looks towards the mouse, falls asleep after a while and waves goodbye. The animation of an answer is picked by the model.
 - **Fonts**: the Windows system font is the default; Tahoma, the pixelated MS Sans Serif and Raleway (bundled, SIL Open Font License) can be chosen in Settings > Appearance.
 - **Language**: the interface is available in English and German. It follows the system language on first start and can be switched in Settings > Appearance or in the app menu. Clippy always answers in the language of the interface, whatever language you write in.
 - **Updates**: the automatic updater is switched off, because it would replace this build with the original app.
 
 ### Windows installer
 
-The workflow in `.github/workflows/build.yml` builds an unsigned `Clippy-<version>-setup-x64.exe` on GitHub Actions. Open the run in the **Actions** tab and download the `Clippy-Windows-Setup` artifact. Because the file is not code-signed, Windows SmartScreen shows a warning on first launch.
+The workflow in `.github/workflows/build.yml` builds an unsigned `Clippy-<version>-setup-x64.exe` on GitHub Actions. The latest one can be downloaded without signing in: [Clippy-Windows-Setup.exe](https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-Windows-Setup.exe). Because the file is not code-signed, Windows SmartScreen shows a warning on first launch.
 
 The feature list below describes the original app and is kept for reference.
 

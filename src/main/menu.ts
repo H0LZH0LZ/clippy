@@ -1,4 +1,5 @@
 import {
+  app,
   BrowserWindow,
   dialog,
   Menu,
@@ -11,7 +12,13 @@ import { FileTransport } from "electron-log";
 import { getStateManager } from "./state";
 
 import type { BubbleView } from "../renderer/contexts/BubbleViewContext";
-import { getMainWindow, toggleChatWindow } from "./windows";
+import {
+  getChatWindow,
+  getMainWindow,
+  sendClippyEvent,
+  toggleChatWindow,
+} from "./windows";
+import { GOOD_BYE_TIME } from "../clippy-events";
 import { IpcMessages } from "../ipc-messages";
 import { checkForUpdates } from "./update";
 import { LANGUAGES, Language, TranslationKey, translate } from "../i18n";
@@ -172,10 +179,13 @@ function getFileMenu(): MenuItemConstructorOptions[] {
       { type: "separator" },
       {
         label: t("menu.checkForUpdates"),
-        click: () => checkForUpdates(),
+        click: () => {
+          sendClippyEvent("checkUpdates");
+          checkForUpdates();
+        },
       },
       { type: "separator" },
-      { label: t("menu.quit"), role: "quit" },
+      { label: t("menu.quit"), click: () => quitWithGoodBye() },
     );
   }
 
@@ -290,6 +300,25 @@ function getHelpMenu(): MenuItemConstructorOptions[] {
       },
     },
   ];
+}
+
+let isSayingGoodBye = false;
+
+/**
+ * Let the character say goodbye, then quit. Choosing it again quits at once.
+ */
+function quitWithGoodBye() {
+  const window = getMainWindow();
+
+  if (isSayingGoodBye || !window || window.isDestroyed()) {
+    app.quit();
+    return;
+  }
+
+  isSayingGoodBye = true;
+  getChatWindow()?.hide();
+  sendClippyEvent("goodBye");
+  setTimeout(() => app.quit(), GOOD_BYE_TIME);
 }
 
 function openView(view: BubbleView) {

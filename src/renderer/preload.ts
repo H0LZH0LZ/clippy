@@ -14,6 +14,7 @@ import {
 import type { ChatProvider } from "../sharedState";
 import { DebugState } from "../debugState";
 import { BubbleView } from "./contexts/BubbleViewContext";
+import type { ClippyEvent } from "../clippy-events";
 
 const clippyApi: ClippyApi = {
   // Window
@@ -34,6 +35,15 @@ const clippyApi: ClippyApi = {
   },
   popupAppMenu: () => ipcRenderer.invoke(IpcMessages.POPUP_APP_MENU),
   startVoiceInput: () => ipcRenderer.invoke(IpcMessages.START_VOICE_INPUT),
+  getCursorOffset: () => ipcRenderer.invoke(IpcMessages.GET_CURSOR_OFFSET),
+  onClippyEvent: (callback: (event: ClippyEvent) => void) => {
+    ipcRenderer.on(IpcMessages.CLIPPY_EVENT, (_event, event: ClippyEvent) =>
+      callback(event),
+    );
+  },
+  offClippyEvent: () => {
+    ipcRenderer.removeAllListeners(IpcMessages.CLIPPY_EVENT);
+  },
 
   // State
   getFullState: () => ipcRenderer.invoke(IpcMessages.STATE_GET_FULL),

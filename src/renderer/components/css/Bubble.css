@@ -783,41 +783,15 @@
   user-select: none;
 }
 
-/* Microphone button at the bottom right of the character */
-.clippy .voice-button,
-.clippy .voice-button:hover,
-.clippy .voice-button:focus,
-.clippy .voice-button:active {
-  position: absolute;
-  right: 3px;
-  bottom: 4px;
-  z-index: 10;
+/* Microphone button between the message field and "Send" */
+.speech-bubble button.voice-button {
   display: flex;
+  flex: none;
   align-items: center;
+  align-self: flex-end;
   justify-content: center;
-  box-sizing: border-box;
-  width: 26px;
+  width: 30px;
   min-width: 0;
-  height: 26px;
-  min-height: 0;
+  margin-right: 8px;
   padding: 0;
-  color: #1f2430;
-  background: #fff8dc;
-  border: 1.5px solid #6d7078;
-  border-radius: 50%;
-  box-shadow: none;
-  outline: none;
-  cursor: pointer;
-}
-
-.clippy .voice-button:hover {
-  background: #f0e4b4;
-}
-
-.clippy .voice-button:active {
-  background: #e4d596;
-}
-
-.clippy .voice-button:focus-visible {
-  outline: 2px solid #726a4d;
 }

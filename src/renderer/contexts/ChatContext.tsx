@@ -10,11 +10,11 @@ import { Message } from "../components/Message";
 import { clippyApi } from "../clippyApi";
 import { SharedStateContext } from "./SharedStateContext";
 import { ChatRecord, MessageRecord } from "../../types/interfaces";
-import { ANIMATION_KEYS_BRACKETS } from "../clippy-animation-helpers";
+import { ANSWER_KEYS_BRACKETS, animator } from "../clippy-animation-helpers";
 import {
   ChatProvider,
-  DEFAULT_SYSTEM_PROMPT,
   getActiveProvider,
+  getActiveSystemPrompt,
 } from "../../sharedState";
 
 type ClippyNamedStatus =
@@ -28,8 +28,6 @@ export type ChatContextType = {
   messages: Message[];
   addMessage: (message: Message) => Promise<void>;
   setMessages: (messages: Message[]) => void;
-  animationKey: string;
-  setAnimationKey: (animationKey: string) => void;
   status: ClippyNamedStatus;
   setStatus: (status: ClippyNamedStatus) => void;
   // True once an API key is saved and a provider can answer
@@ -61,7 +59,6 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   const [chatRecords, setChatRecords] = useState<Record<string, ChatRecord>>(
     {},
   );
-  const [animationKey, setAnimationKey] = useState<string>("");
   const [status, setStatus] = useState<ClippyNamedStatus>("welcome");
   const { settings } = useContext(SharedStateContext);
   const activeProvider = getActiveProvider(settings);
@@ -69,11 +66,11 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   const [isChatWindowOpen, setIsChatWindowOpen] = useState(false);
 
   const getSystemPrompt = useCallback(() => {
-    return (settings.systemPrompt || DEFAULT_SYSTEM_PROMPT).replace(
+    return getActiveSystemPrompt(settings).replace(
       "[LIST OF ANIMATIONS]",
-      ANIMATION_KEYS_BRACKETS.join(", "),
+      ANSWER_KEYS_BRACKETS.join(", "),
     );
-  }, [settings.systemPrompt]);
+  }, [settings.systemPrompt, settings.language]);
 
   const addMessage = useCallback(
     async (message: Message) => {
@@ -90,6 +87,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         if (chatWithMessages) {
           setMessages(chatWithMessages.messages);
           setCurrentChatRecord(chatWithMessages.chat);
+          animator.react("restoreChat");
         }
       } catch (error) {
         console.error(error);
@@ -129,6 +127,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   const deleteChat = useCallback(
     async (chatId: string) => {
       await clippyApi.deleteChat(chatId);
+      animator.react("deleteChat");
 
       setChatRecords((prevChatRecords) => {
         const newChatRecords = { ...prevChatRecords };
@@ -145,6 +144,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
 
   const deleteAllChats = useCallback(async () => {
     await clippyApi.deleteAllChats();
+    animator.react("deleteChat");
 
     setChatRecords({});
     setMessages([]);
@@ -182,6 +182,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     clippyApi.offNewChat();
     clippyApi.onNewChat(async () => {
+      animator.react("newChat");
       await startNewChat();
     });
 
@@ -200,8 +201,6 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     messages,
     addMessage,
     setMessages,
-    animationKey,
-    setAnimationKey,
     status,
     setStatus,
     isModelLoaded,

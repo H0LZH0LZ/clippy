@@ -5,6 +5,7 @@ import { Chat } from "./Chat";
 import { Settings } from "./Settings";
 import { useBubbleView } from "../contexts/BubbleViewContext";
 import { useWindow } from "../contexts/WindowContext";
+import { useChat } from "../contexts/ChatContext";
 import { Chats } from "./Chats";
 import { useSharedState } from "../contexts/SharedStateContext";
 import { useTranslation } from "../contexts/useTranslation";
@@ -138,6 +139,7 @@ function SwapLabel({ label, activeLabel, isActive }: SwapLabelProps) {
 export function Bubble() {
   const { currentView, setCurrentView } = useBubbleView();
   const { currentWindow } = useWindow();
+  const { setIsChatWindowOpen } = useChat();
   const { settings } = useSharedState();
   const { t } = useTranslation();
   const bubbleColor: BubbleColor =
@@ -302,7 +304,7 @@ export function Bubble() {
             <button
               aria-label={t("bubble.close")}
               title={t("bubble.close")}
-              onClick={() => clippyApi.toggleChatWindow()}
+              onClick={() => setIsChatWindowOpen(false)}
             >
               ✕
             </button>

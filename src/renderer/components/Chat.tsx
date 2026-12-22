@@ -2,7 +2,8 @@ import { useState } from "react";
 
 import { Message } from "./Message";
 import { ChatInput } from "./ChatInput";
-import { ANIMATION_KEYS_BRACKETS } from "../clippy-animation-helpers";
+import { ANIMATION_KEYS, animator } from "../clippy-animation-helpers";
+import { splitAnimationKey } from "../answer-animation";
 import { useChat } from "../contexts/ChatContext";
 import { clippyApi } from "../clippyApi";
 import { SetupGuide } from "./SetupGuide";
@@ -15,7 +16,6 @@ export type ChatProps = {
 
 export function Chat({ style }: ChatProps) {
   const {
-    setAnimationKey,
     setStatus,
     status,
     messages,
@@ -32,6 +32,7 @@ export function Chat({ style }: ChatProps) {
 
   const handleAbortMessage = () => {
     clippyApi.cloudAbort(lastRequestUUID);
+    animator.react("aborted");
   };
 
   const handleSendMessage = async (message: string) => {
@@ -56,27 +57,31 @@ export function Chat({ style }: ChatProps) {
 
       let fullContent = "";
       let filteredContent = "";
-      let hasSetAnimationKey = false;
+      let hasPlayedAnimation = false;
 
       const handleChunk = (chunk: string) => {
         if (fullContent === "") {
           setStatus("responding");
         }
 
-        if (!hasSetAnimationKey) {
-          const { text, animationKey } = filterMessageContent(
-            fullContent + chunk,
-          );
+        fullContent += chunk;
 
-          filteredContent = text;
-          fullContent = fullContent + chunk;
+        const { text, animationKey } = splitAnimationKey(
+          fullContent,
+          ANIMATION_KEYS,
+        );
+
+        filteredContent = text;
+
+        // An answer without a keyword gets a matching animation as well
+        if (!hasPlayedAnimation && (animationKey || text)) {
+          hasPlayedAnimation = true;
 
           if (animationKey) {
-            setAnimationKey(animationKey);
-            hasSetAnimationKey = true;
+            animator.playKey(animationKey);
+          } else {
+            animator.react("answer");
           }
-        } else {
-          filteredContent += chunk;
         }
 
         setStreamingMessageContent(filteredContent);
@@ -114,6 +119,7 @@ export function Chat({ style }: ChatProps) {
       addMessage(assistantMessage);
     } catch (error) {
       console.error(error);
+      animator.react("error");
 
       addMessage({
         id: crypto.randomUUID(),
@@ -159,35 +165,4 @@ export function Chat({ style }: ChatProps) {
       <ChatInput onSend={handleSendMessage} onAbort={handleAbortMessage} />
     </div>
   );
-}
-
-/**
- * Filter the message content to get the text and animation key
- *
- * @param content - The content of the message
- * @returns The text and animation key
- */
-function filterMessageContent(content: string): {
-  text: string;
-  animationKey: string;
-} {
-  let text = content;
-  let animationKey = "";
-
-  if (content === "[") {
-    text = "";
-  } else if (/^\[[A-Za-z]*$/m.test(content)) {
-    text = content.replace(/^\[[A-Za-z]*$/m, "").trim();
-  } else {
-    // Check for animation keys in brackets
-    for (const key of ANIMATION_KEYS_BRACKETS) {
-      if (content.startsWith(key)) {
-        animationKey = key.slice(1, -1);
-        text = content.slice(key.length).trim();
-        break;
-      }
-    }
-  }
-
-  return { text, animationKey };
 }

@@ -1,33 +1,25 @@
 import { useCallback } from "react";
 
 import { clippyApi } from "../clippyApi";
-import { useBubbleView } from "../contexts/BubbleViewContext";
+import { animator } from "../clippy-animation-helpers";
 import { useChat } from "../contexts/ChatContext";
 import { useTranslation } from "../contexts/useTranslation";
 
 // Voice typing is a Windows feature
 const IS_WINDOWS = navigator.userAgent.includes("Windows");
-// Time for the speech bubble to open or to switch to the chat
-const CHAT_READY_DELAY = 500;
 
 /**
- * Microphone next to the character: opens the chat and starts Windows voice
- * typing in the message field.
+ * Microphone next to "Send": starts Windows voice typing in the message field.
  */
 export function VoiceButton() {
-  const { isChatWindowOpen, setIsChatWindowOpen, activeProvider } = useChat();
-  const { currentView, setCurrentView } = useBubbleView();
+  const { activeProvider } = useChat();
   const { t } = useTranslation();
 
   const handleClick = useCallback(async () => {
-    if (!isChatWindowOpen || currentView !== "chat") {
-      setIsChatWindowOpen(true);
-      setCurrentView("chat");
-      await new Promise((resolve) => setTimeout(resolve, CHAT_READY_DELAY));
+    if (await clippyApi.startVoiceInput()) {
+      animator.react("listening");
     }
-
-    await clippyApi.startVoiceInput();
-  }, [isChatWindowOpen, setIsChatWindowOpen, currentView, setCurrentView]);
+  }, []);
 
   // Without an API key there is no message field to talk into
   if (!IS_WINDOWS || !activeProvider) {
@@ -36,7 +28,7 @@ export function VoiceButton() {
 
   return (
     <button
-      className="voice-button app-no-drag"
+      className="voice-button"
       aria-label={t("chat.voice")}
       title={t("chat.voice")}
       onClick={handleClick}

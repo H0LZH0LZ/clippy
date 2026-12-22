@@ -1,95 +1,82 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 
-import { ANIMATIONS, Animation } from "../clippy-animations";
-import {
-  EMPTY_ANIMATION,
-  getRandomIdleAnimation,
-} from "../clippy-animation-helpers";
+import { Animation } from "../clippy-animations";
+import { EMPTY_ANIMATION, animator } from "../clippy-animation-helpers";
+import type { ClippyEvent } from "../../clippy-events";
+import { clippyApi } from "../clippyApi";
+import { BubbleView, useBubbleView } from "../contexts/BubbleViewContext";
 import { useChat } from "../contexts/ChatContext";
-import { log } from "../logging";
 import { useDebugState } from "../contexts/DebugContext";
-import { VoiceButton } from "./VoiceButton";
 
-const WAIT_TIME = 6000;
+// Time before the first message can be sent
+const WELCOME_TIME = 250;
+
+const VIEW_EVENTS: Partial<Record<BubbleView, ClippyEvent>> = {
+  chats: "viewChats",
+  settings: "viewAppearance",
+  "settings-general": "viewAppearance",
+  "settings-appearance": "viewAppearance",
+  "settings-provider": "viewProvider",
+  "settings-parameters": "viewParameters",
+  "settings-advanced": "viewAdvanced",
+  "settings-about": "viewAbout",
+};
 
 export function Clippy() {
-  const {
-    animationKey,
-    status,
-    setStatus,
-    setIsChatWindowOpen,
-    isChatWindowOpen,
-  } = useChat();
+  const { status, setStatus, setIsChatWindowOpen, isChatWindowOpen } =
+    useChat();
+  const { currentView, setCurrentView } = useBubbleView();
   const { enableDragDebug } = useDebugState();
   const [animation, setAnimation] = useState<Animation>(EMPTY_ANIMATION);
-  const [animationTimeoutId, setAnimationTimeoutId] = useState<
-    number | undefined
-  >(undefined);
-
-  const playAnimation = useCallback((key: string) => {
-    if (ANIMATIONS[key]) {
-      log(`Playing animation`, { key });
-
-      if (animationTimeoutId) {
-        window.clearTimeout(animationTimeoutId);
-      }
-
-      setAnimation(ANIMATIONS[key]);
-      setAnimationTimeoutId(
-        window.setTimeout(() => {
-          setAnimation(ANIMATIONS.Default);
-        }, ANIMATIONS[key].length + 200),
-      );
-    } else {
-      log(`Animation not found`, { key });
-    }
-  }, []);
+  const wasOpen = useRef(isChatWindowOpen);
 
   const toggleChat = useCallback(() => {
-    setIsChatWindowOpen(!isChatWindowOpen);
-  }, [isChatWindowOpen, setIsChatWindowOpen]);
-
-  useEffect(() => {
-    const playRandomIdleAnimation = () => {
-      if (status !== "idle") return;
-
-      const randomIdleAnimation = getRandomIdleAnimation(animation);
-      setAnimation(randomIdleAnimation);
-
-      // Reset back to default after 6 seconds and schedule next animation
-      setAnimationTimeoutId(
-        window.setTimeout(() => {
-          setAnimation(ANIMATIONS.Default);
-          setAnimationTimeoutId(
-            window.setTimeout(playRandomIdleAnimation, WAIT_TIME),
-          );
-        }, randomIdleAnimation.length),
-      );
-    };
-
-    if (status === "welcome" && animation === EMPTY_ANIMATION) {
-      setAnimation(ANIMATIONS.Show);
-      setTimeout(() => {
-        setStatus("idle");
-      }, ANIMATIONS.Show.length + 200);
-    } else if (status === "idle") {
-      if (!animationTimeoutId) {
-        playRandomIdleAnimation();
-      }
+    // The bubble always opens with the chat, not with the last view
+    if (!isChatWindowOpen) {
+      setCurrentView("chat");
     }
 
-    // Clean up timeouts when component unmounts or status changes
-    return () => {
-      if (animationTimeoutId) {
-        window.clearTimeout(animationTimeoutId);
-      }
-    };
-  }, [status]);
+    setIsChatWindowOpen(!isChatWindowOpen);
+  }, [isChatWindowOpen, setIsChatWindowOpen, setCurrentView]);
 
   useEffect(() => {
-    log(`New animation key`, { animationKey });
-    playAnimation(animationKey);
-  }, [animationKey, playAnimation]);
+    animator.start(setAnimation);
+
+    clippyApi.offClippyEvent();
+    clippyApi.onClippyEvent((event) => animator.react(event));
+
+    return () => {
+      clippyApi.offClippyEvent();
+      animator.stop();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (status === "welcome") {
+      const timeout = window.setTimeout(() => setStatus("idle"), WELCOME_TIME);
+
+      return () => window.clearTimeout(timeout);
+    }
+
+    animator.setBusy(
+      status === "thinking" || status === "responding" ? status : null,
+    );
+  }, [status, setStatus]);
+
+  useEffect(() => {
+    if (wasOpen.current !== isChatWindowOpen) {
+      wasOpen.current = isChatWindowOpen;
+      animator.react(isChatWindowOpen ? "openBubble" : "closeBubble");
+    }
+  }, [isChatWindowOpen]);
+
+  useEffect(() => {
+    const event = VIEW_EVENTS[currentView];
+
+    if (event) {
+      animator.react(event);
+    }
+  }, [currentView]);
 
   return (
     <div>
@@ -125,7 +112,6 @@ export function Clippy() {
         draggable={false}
         alt="Clippy"
       />
-      <VoiceButton />
     </div>
   );
 }

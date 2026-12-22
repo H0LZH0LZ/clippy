@@ -56,6 +56,33 @@ export interface SharedState {
 export const ANIMATION_PROMPT = `Start your response with one of the following keywords matching the users request: [LIST OF ANIMATIONS]. Use only one of the keywords for each response. Use it only at the beginning of your response. Always start with one.`;
 export const DEFAULT_SYSTEM_PROMPT = `You are the assistant inside the Clippy desktop app. Your answers are shown in a small speech bubble, so keep them short and to the point unless the user asks for detail. ${ANIMATION_PROMPT}`;
 
+// The default prompt in every language of the interface
+const DEFAULT_SYSTEM_PROMPTS: Record<Language, string> = {
+  en: DEFAULT_SYSTEM_PROMPT,
+  de: `Du bist der Assistent in der Desktop-App Clippy. Deine Antworten erscheinen in einer kleinen Sprechblase, halte sie also kurz und auf den Punkt, außer es wird nach Einzelheiten gefragt. Beginne jede Antwort mit einem der folgenden Stichwörter, das zur Anfrage passt: [LIST OF ANIMATIONS]. Verwende pro Antwort nur ein Stichwort und nur ganz am Anfang. Beginne immer mit einem Stichwort.`,
+};
+
+export function getDefaultSystemPrompt(language: Language | undefined): string {
+  return DEFAULT_SYSTEM_PROMPTS[language || "en"] || DEFAULT_SYSTEM_PROMPT;
+}
+
+/**
+ * The system prompt to show and send. An unchanged default follows the
+ * language of the interface, a customized prompt stays as it is.
+ */
+export function getActiveSystemPrompt(settings: SettingsState): string {
+  const { systemPrompt, language } = settings;
+
+  if (
+    !systemPrompt ||
+    Object.values(DEFAULT_SYSTEM_PROMPTS).includes(systemPrompt)
+  ) {
+    return getDefaultSystemPrompt(language);
+  }
+
+  return systemPrompt;
+}
+
 export const DEFAULT_CLAUDE_MODEL = "claude-haiku-5-5";
 export const DEFAULT_GEMINI_MODEL = "gemini-3.8-flash";
 

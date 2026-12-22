@@ -12,6 +12,7 @@ import { DebugState } from "../debugState";
 
 import type { BubbleView } from "./contexts/BubbleViewContext";
 import { Data } from "electron";
+import type { ClippyEvent } from "../clippy-events";
 
 export type ClippyApi = {
   // Window
@@ -23,6 +24,9 @@ export type ClippyApi = {
   offSetBubbleView: () => void;
   popupAppMenu: () => void;
   startVoiceInput: () => Promise<boolean>;
+  getCursorOffset: () => Promise<{ x: number; y: number } | null>;
+  onClippyEvent: (callback: (event: ClippyEvent) => void) => void;
+  offClippyEvent: () => void;
   // State
   offStateChanged: () => void;
   onStateChanged: (callback: (state: SharedState) => void) => void;

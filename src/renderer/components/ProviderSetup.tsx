@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { clippyApi } from "../clippyApi";
+import { animator } from "../clippy-animation-helpers";
 import { useSharedState } from "../contexts/SharedStateContext";
 import {
   ChatProvider,
@@ -199,12 +200,14 @@ export const ProviderSetup: React.FC<ProviderSetupProps> = ({
   const handleSaveKey = async () => {
     const result = await clippyApi.setCloudApiKey(provider, apiKey);
 
+    animator.react(result.ok ? "connected" : "error");
     setApiKey("");
     setNotice(result.ok && !result.persisted ? t("provider.noKeychain") : "");
   };
 
   const handleRemoveKey = async () => {
     await clippyApi.clearCloudApiKey(provider);
+    animator.react("disconnected");
     setNotice("");
   };
 

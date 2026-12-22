@@ -1,6 +1,9 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useChat } from "../contexts/ChatContext";
 import { useTranslation } from "../contexts/useTranslation";
+import { animator } from "../clippy-animation-helpers";
+import { VoiceButton } from "./VoiceButton";
+
 export type ChatInputProps = {
   onSend: (message: string) => void;
   onAbort: () => void;
@@ -71,7 +74,13 @@ export function ChatInput({ onSend, onAbort }: ChatInputProps) {
         rows={1}
         ref={textareaRef}
         value={message}
-        onChange={(e) => setMessage(e.target.value)}
+        onChange={(e) => {
+          if (!message && e.target.value) {
+            animator.react("typing");
+          }
+
+          setMessage(e.target.value);
+        }}
         disabled={!isModelLoaded}
         onKeyDown={handleKeyDown}
         placeholder={placeholder}
@@ -83,6 +92,7 @@ export function ChatInput({ onSend, onAbort }: ChatInputProps) {
           width: 80,
         }}
       />
+      <VoiceButton />
       <button
         className="primary"
         disabled={!isModelLoaded}

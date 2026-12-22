@@ -4,6 +4,7 @@ import {
   maximizeChatWindow,
   resizeChatWindow,
   minimizeChatWindow,
+  getCursorOffset,
 } from "./windows";
 import { IpcMessages } from "../ipc-messages";
 import { getStateManager } from "./state";
@@ -28,6 +29,7 @@ export function setupIpcListeners() {
   );
   ipcMain.handle(IpcMessages.POPUP_APP_MENU, () => getMainAppMenu().popup());
   ipcMain.handle(IpcMessages.START_VOICE_INPUT, () => startVoiceInput());
+  ipcMain.handle(IpcMessages.GET_CURSOR_OFFSET, () => getCursorOffset());
 
   // App
   ipcMain.handle(IpcMessages.APP_CHECK_FOR_UPDATES, () => checkForUpdates());
