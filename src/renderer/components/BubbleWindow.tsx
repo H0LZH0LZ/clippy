@@ -24,6 +24,7 @@ const BUBBLE_PALETTES: Record<BubbleColor, Record<string, string>> = {
     "--bubble-ink": "#1f2430",
     "--bubble-muted": "#726a4d",
     "--bubble-accent": "#0f766e",
+    "--bubble-menu": "#fffdf3",
   },
   white: {
     "--bubble-bg": "#ffffff",
@@ -33,15 +34,18 @@ const BUBBLE_PALETTES: Record<BubbleColor, Record<string, string>> = {
     "--bubble-ink": "#1f2430",
     "--bubble-muted": "#6b7280",
     "--bubble-accent": "#0f766e",
+    "--bubble-menu": "#ffffff",
   },
+  // Dark, see-through glass: whatever is behind the bubble shines through
   darkgray: {
-    "--bubble-bg": "#2f3238",
-    "--bubble-field": "#3b3f47",
-    "--bubble-soft": "#4a4f59",
-    "--bubble-line": "#9aa1ad",
-    "--bubble-ink": "#f1f3f5",
-    "--bubble-muted": "#b3bac5",
-    "--bubble-accent": "#5eead4",
+    "--bubble-bg": "rgba(18, 20, 24, 0.84)",
+    "--bubble-field": "rgba(255, 255, 255, 0.09)",
+    "--bubble-soft": "rgba(255, 255, 255, 0.16)",
+    "--bubble-line": "rgba(255, 255, 255, 0.34)",
+    "--bubble-ink": "#f5f7f9",
+    "--bubble-muted": "rgba(255, 255, 255, 0.68)",
+    "--bubble-accent": "#8fd8ff",
+    "--bubble-menu": "#22252b",
   },
 };
 
@@ -55,8 +59,12 @@ export function Bubble() {
   const { currentWindow } = useWindow();
   const { settings } = useSharedState();
   const { t } = useTranslation();
-  const palette =
-    BUBBLE_PALETTES[settings.bubbleColor || "yellow"] || BUBBLE_PALETTES.yellow;
+  const bubbleColor: BubbleColor =
+    settings.bubbleColor && BUBBLE_PALETTES[settings.bubbleColor]
+      ? settings.bubbleColor
+      : "yellow";
+  const palette = BUBBLE_PALETTES[bubbleColor];
+  const isGlass = bubbleColor === "darkgray";
   const frameRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -138,7 +146,7 @@ export function Bubble() {
 
   return (
     <div
-      className="speech-bubble-frame"
+      className={`speech-bubble-frame${isGlass ? " is-glass" : ""}`}
       ref={frameRef}
       style={palette as React.CSSProperties}
     >

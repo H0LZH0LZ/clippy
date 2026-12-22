@@ -9,6 +9,7 @@
 .speech-bubble-frame {
   --bubble-bg: #fff8dc;
   --bubble-field: #fffdf3;
+  --bubble-menu: #fffdf3;
   --bubble-ink: #1f2430;
   --bubble-line: #3a3423;
   --bubble-muted: #726a4d;
@@ -336,11 +337,60 @@
 
 .speech-bubble option {
   color: var(--bubble-ink);
-  background: var(--bubble-field);
+  background: var(--bubble-menu);
 }
 
 .speech-bubble table > tbody > tr.highlighted,
 .speech-bubble table > tbody > tr.highlighted td {
   background: var(--bubble-ink);
   color: var(--bubble-bg);
+}
+
+/*
+ * Glass variant (dark bubble): the fill is see-through, so the tail is a
+ * single shape that sits below the bubble instead of two stacked triangles,
+ * which would show through each other.
+ */
+.is-glass .speech-bubble {
+  border-width: 1px;
+}
+
+.is-glass .speech-bubble::before {
+  display: none;
+}
+
+.is-glass .speech-bubble::after {
+  right: 44px;
+  bottom: calc(var(--bubble-tail) * -1 - 1px);
+  border-width: var(--bubble-tail) 4px 0 22px;
+  border-color: var(--bubble-bg) transparent transparent transparent;
+}
+
+.is-glass .speech-bubble button,
+.is-glass .speech-bubble input[type="text"],
+.is-glass .speech-bubble input[type="password"],
+.is-glass .speech-bubble input[type="number"],
+.is-glass .speech-bubble textarea,
+.is-glass .speech-bubble select {
+  background: var(--bubble-field);
+}
+
+.is-glass .speech-bubble button:hover:not(:disabled),
+.is-glass .speech-bubble button:active:not(:disabled) {
+  background: var(--bubble-soft);
+}
+
+.is-glass .speech-bubble .speech-bubble-header button {
+  background: transparent;
+}
+
+.is-glass .speech-bubble legend {
+  /* The legend cannot cover the fieldset line with a see-through fill */
+  background: transparent;
+}
+
+.is-glass .speech-bubble table > tbody > tr.highlighted,
+.is-glass .speech-bubble table > tbody > tr.highlighted td {
+  background: rgba(255, 255, 255, 0.86);
+  color: #14161a;
 }

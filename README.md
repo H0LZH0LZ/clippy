@@ -21,7 +21,7 @@ This fork replaces the local models with hosted ones. Clippy answers through **C
 - **Settings > Provider**: switch between Claude and Gemini, change the model name, replace or remove keys. Defaults: `claude-haiku-5-5` and `gemini-3.8-flash`.
 - **Keys** are encrypted with the operating system's keychain (Electron `safeStorage`), stay in the main process and are never exposed to the window code.
 - **Autostart and position**: the app adds itself to the programs started at sign-in (switch off in Settings > Appearance). The character starts in the bottom right corner of the primary screen and returns there when the screen resolution changes. You can drag it anywhere in between, or lock it to the corner in Settings > Appearance.
-- **Speech bubble**: the chat is shown in a speech bubble above the character instead of a retro window. It is only as tall as its content and its color can be changed in Settings > Appearance.
+- **Speech bubble**: the chat is shown in a speech bubble above the character instead of a retro window. It is only as tall as its content and its color can be changed in Settings > Appearance: pale yellow, white, or a dark see-through glass look.
 - **Language**: the interface is available in English and German. It follows the system language on first start and can be switched in Settings > Appearance or in the app menu.
 - **Updates**: the automatic updater is switched off, because it would replace this build with the original app.
 
