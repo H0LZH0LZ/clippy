@@ -108,7 +108,7 @@
   min-height: 26px;
   padding: 3px 12px;
   color: var(--bubble-ink);
-  background: var(--bubble-bg);
+  background: var(--bubble-field);
   border: 1px solid var(--bubble-line);
   border-radius: 8px;
   box-shadow: none;
@@ -143,6 +143,8 @@
   min-height: 22px;
   padding: 1px 8px;
   border-color: transparent;
+  /* No fill of its own, or it would stack on a see-through bubble */
+  background: transparent;
   color: var(--bubble-muted);
 }
 
