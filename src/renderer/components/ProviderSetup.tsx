@@ -5,14 +5,16 @@ import { animator } from "../clippy-animation-helpers";
 import { useSharedState } from "../contexts/SharedStateContext";
 import {
   ChatProvider,
-  DEFAULT_CLAUDE_CODE_MODEL,
-  DEFAULT_CLAUDE_MODEL,
-  DEFAULT_GEMINI_MODEL,
-  DEFAULT_OPENAI_MODEL,
   PROVIDER_LABELS,
   getConnectedProviders,
 } from "../../sharedState";
 import { Language } from "../../i18n";
+import {
+  AUTO_MODEL,
+  getRecommendedModels,
+  getSelectedModel,
+} from "../../models";
+import type { Route } from "../../router";
 import { CloudModel } from "../../types/interfaces";
 import { useTranslation } from "../contexts/useTranslation";
 
@@ -189,6 +191,69 @@ export type ProviderSetupProps = {
  * Everything needed to connect one provider: how to get a key, a field to
  * paste it into and (optionally) the model name.
  */
+type ModelSelectProps = {
+  route: Route;
+  setting: "claudeModel" | "claudeCodeModel" | "geminiModel" | "openaiModel";
+  label: string;
+  // What the provider offers, empty while that is not known
+  models: CloudModel[];
+};
+
+/**
+ * Choose a model or leave it to Clippy, with the recommendation below
+ */
+const ModelSelect: React.FC<ModelSelectProps> = ({
+  route,
+  setting,
+  label,
+  models,
+}) => {
+  const { settings } = useSharedState();
+  const { t } = useTranslation();
+  const selected = getSelectedModel(settings, route);
+  const [recommended] = getRecommendedModels(
+    route,
+    models.map((model) => model.id),
+  );
+  const recommendedLabel =
+    models.find((model) => model.id === recommended)?.label || recommended;
+  // The saved model stays selectable even if the provider no longer lists it
+  const options =
+    selected === AUTO_MODEL || models.some((model) => model.id === selected)
+      ? models
+      : [{ id: selected, label: selected }, ...models];
+
+  return (
+    <div className="field-row-stacked">
+      <label htmlFor={setting}>{label}</label>
+      <select
+        id={setting}
+        value={selected}
+        onChange={(event) =>
+          clippyApi.setState(`settings.${setting}`, event.target.value)
+        }
+      >
+        <option value={AUTO_MODEL}>
+          {t("provider.autoModel", { model: recommendedLabel })}
+        </option>
+        {options.map((model) => (
+          <option key={model.id} value={model.id}>
+            {model.label === model.id
+              ? model.id
+              : `${model.label} (${model.id})`}
+          </option>
+        ))}
+      </select>
+      <p className="model-hint">
+        {t("provider.recommended", {
+          model: recommendedLabel,
+          reason: t(`provider.reason.${route}`),
+        })}
+      </p>
+    </div>
+  );
+};
+
 export const ProviderSetup: React.FC<ProviderSetupProps> = ({
   provider,
   showModel = true,
@@ -196,12 +261,6 @@ export const ProviderSetup: React.FC<ProviderSetupProps> = ({
 }) => {
   const { settings } = useSharedState();
   const hasKey = getConnectedProviders(settings).includes(provider);
-  const model = {
-    claude: settings.claudeModel || DEFAULT_CLAUDE_MODEL,
-    gemini: settings.geminiModel || DEFAULT_GEMINI_MODEL,
-    openai: settings.openaiModel || DEFAULT_OPENAI_MODEL,
-  }[provider];
-  const modelSetting = `settings.${provider}Model`;
   const { t, language } = useTranslation();
   const guide = GUIDES[language][provider];
   const keyPlaceholder = {
@@ -211,7 +270,6 @@ export const ProviderSetup: React.FC<ProviderSetupProps> = ({
   }[provider];
 
   const [apiKey, setApiKey] = useState("");
-  const [tempModel, setTempModel] = useState(model);
   const [notice, setNotice] = useState("");
   const [models, setModels] = useState<CloudModel[]>([]);
 
@@ -235,18 +293,6 @@ export const ProviderSetup: React.FC<ProviderSetupProps> = ({
     };
   }, [provider, hasKey, showModel]);
 
-  useEffect(() => {
-    setTempModel(model);
-  }, [model]);
-
-  const codeModel = settings.claudeCodeModel || DEFAULT_CLAUDE_CODE_MODEL;
-
-  // The saved model stays selectable even if the provider no longer lists it
-  const getModelOptions = (selected: string) =>
-    models.some((entry) => entry.id === selected)
-      ? models
-      : [{ id: selected, label: selected }, ...models];
-
   const handleSaveKey = async () => {
     const result = await clippyApi.setCloudApiKey(provider, apiKey);
 
@@ -259,16 +305,6 @@ export const ProviderSetup: React.FC<ProviderSetupProps> = ({
     await clippyApi.clearCloudApiKey(provider);
     animator.react("disconnected");
     setNotice("");
-  };
-
-  const handleModelBlur = () => {
-    const trimmed = tempModel.trim();
-
-    if (trimmed && trimmed !== model) {
-      clippyApi.setState(modelSetting, trimmed);
-    } else if (!trimmed) {
-      setTempModel(model);
-    }
   };
 
   return (
@@ -322,57 +358,25 @@ export const ProviderSetup: React.FC<ProviderSetupProps> = ({
         )}
       </div>
       {notice && <p>{notice}</p>}
-      {showModel && (
-        <div className="field-row-stacked">
-          <label htmlFor={`${provider}-model`}>{t("provider.model")}</label>
-          {models.length > 0 ? (
-            <select
-              id={`${provider}-model`}
-              value={model}
-              onChange={(e) => clippyApi.setState(modelSetting, e.target.value)}
-            >
-              {getModelOptions(model).map((entry) => (
-                <option key={entry.id} value={entry.id}>
-                  {entry.label === entry.id
-                    ? entry.id
-                    : `${entry.label} (${entry.id})`}
-                </option>
-              ))}
-            </select>
-          ) : (
-            <input
-              id={`${provider}-model`}
-              type="text"
-              spellCheck={false}
-              value={tempModel}
-              onChange={(e) => setTempModel(e.target.value)}
-              onBlur={handleModelBlur}
-            />
-          )}
-        </div>
+      {showModel && hasKey && (
+        <ModelSelect
+          route={provider}
+          setting={`${provider}Model`}
+          label={t("provider.model")}
+          models={models}
+        />
       )}
-      {showModel && provider === "claude" &&
-        settings.useClaudeCode !== false &&
-        models.length > 0 && (
-        <div className="field-row-stacked">
-          <label htmlFor="claude-code-model">{t("provider.codeModel")}</label>
-          <select
-            id="claude-code-model"
-            value={codeModel}
-            onChange={(e) =>
-              clippyApi.setState("settings.claudeCodeModel", e.target.value)
-            }
-          >
-            {getModelOptions(codeModel).map((entry) => (
-              <option key={entry.id} value={entry.id}>
-                {entry.label === entry.id
-                  ? entry.id
-                  : `${entry.label} (${entry.id})`}
-              </option>
-            ))}
-          </select>
-        </div>
-      )}
+      {showModel &&
+        hasKey &&
+        provider === "claude" &&
+        settings.useClaudeCode !== false && (
+          <ModelSelect
+            route="code"
+            setting="claudeCodeModel"
+            label={t("provider.codeModel")}
+            models={models}
+          />
+        )}
     </fieldset>
   );
 };

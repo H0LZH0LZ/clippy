@@ -23,11 +23,20 @@ import { app } from "electron";
 import { applyOpenAtLogin } from "./autostart";
 import { languageFromLocale } from "../i18n";
 import { getCloudManager } from "./cloud";
+import { AUTO_MODEL } from "../models";
 import { getLogger } from "./logger";
 import { setupAppMenu } from "./menu";
 
 // Left behind by versions of the app that ran local models
 const LEGACY_LOCAL_PROMPT_MARKER = "running locally on the user's computer";
+
+// Models that earlier versions selected without asking
+const LEGACY_DEFAULT_MODELS = [
+  "claude-haiku-5-5",
+  "gemini-3.8-flash",
+  "gemini-3.5-flash-lite",
+  "gpt-6-luna",
+];
 
 export class StateManager {
   public store = new Store<SharedState>({
@@ -57,16 +66,22 @@ export class StateManager {
       settings.providerMode = DEFAULT_SETTINGS.providerMode;
     }
 
-    if (!settings.claudeModel) {
-      settings.claudeModel = DEFAULT_SETTINGS.claudeModel;
-    }
+    // Earlier versions always saved a model, also if none had been selected.
+    // What they saved on their own becomes the automatic choice, once.
+    if (!settings.hasAutoModels) {
+      if (LEGACY_DEFAULT_MODELS.includes(settings.claudeModel)) {
+        settings.claudeModel = AUTO_MODEL;
+      }
 
-    if (!settings.geminiModel) {
-      settings.geminiModel = DEFAULT_SETTINGS.geminiModel;
-    }
+      if (LEGACY_DEFAULT_MODELS.includes(settings.geminiModel)) {
+        settings.geminiModel = AUTO_MODEL;
+      }
 
-    if (!settings.openaiModel) {
-      settings.openaiModel = DEFAULT_SETTINGS.openaiModel;
+      if (LEGACY_DEFAULT_MODELS.includes(settings.openaiModel)) {
+        settings.openaiModel = AUTO_MODEL;
+      }
+
+      settings.hasAutoModels = true;
     }
 
     // The old default told the model to present itself as a local AI,

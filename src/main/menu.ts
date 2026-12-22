@@ -10,6 +10,7 @@ import {
 import { getLogger } from "./logger";
 import { FileTransport } from "electron-log";
 import { getStateManager } from "./state";
+import { CLIPPY_ZOOM_LEVELS } from "../sharedState";
 
 import type { BubbleView } from "../renderer/contexts/BubbleViewContext";
 import {
@@ -152,16 +153,8 @@ export function getTrayMenu(): Menu {
     },
     { type: "separator" },
     getLanguageMenuItem(),
-    {
-      label: t("menu.view"),
-      submenu: [
-        { label: t("menu.zoomIn"), click: () => stepClippyZoom(1) },
-        { label: t("menu.zoomOut"), click: () => stepClippyZoom(-1) },
-        { label: t("menu.resetZoom"), click: () => resetClippyZoom() },
-        { type: "separator" },
-        ...getWindowOptions(),
-      ],
-    },
+    getSizeMenuItem(),
+    { label: t("menu.view"), submenu: getWindowOptions() },
     {
       label: t("menu.help"),
       submenu: [
@@ -180,6 +173,25 @@ export function getTrayMenu(): Menu {
     { type: "separator" },
     { label: t("menu.quit"), click: () => quitWithGoodBye() },
   ]);
+}
+
+/**
+ * The size of the character in percent, to choose from
+ */
+function getSizeMenuItem(): MenuItemConstructorOptions {
+  const { store } = getStateManager();
+  const current = store.get("settings").clippyZoom || 1;
+  const format = (zoom: number) => `${Math.round(zoom * 100)} %`;
+
+  return {
+    label: `${t("menu.size")} ${format(current)}`,
+    submenu: CLIPPY_ZOOM_LEVELS.map((level) => ({
+      label: format(level),
+      type: "radio",
+      checked: level === current,
+      click: () => store.set("settings.clippyZoom", level),
+    })),
+  };
 }
 
 function getWindowOptions(): MenuItemConstructorOptions[] {

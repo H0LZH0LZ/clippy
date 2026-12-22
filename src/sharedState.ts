@@ -15,6 +15,7 @@ export const FONTS: DefaultFont[] = [
 export type DefaultFontSize = number;
 
 import type { Language } from "./i18n";
+import { AUTO_MODEL } from "./models";
 
 export type ChatProvider = "claude" | "gemini" | "openai";
 export const PROVIDERS: ChatProvider[] = ["claude", "gemini", "openai"];
@@ -40,6 +41,7 @@ export interface SettingsState {
   // Which hosted model answers. Undefined until the first key has been saved.
   provider?: ChatProvider;
   providerMode?: ProviderMode;
+  // A model id, or AUTO_MODEL for the recommended one
   claudeModel?: string;
   // Used for programming when the choice is automatic
   claudeCodeModel?: string;
@@ -49,6 +51,8 @@ export interface SettingsState {
   useWebSearch?: boolean;
   geminiModel?: string;
   openaiModel?: string;
+  // The models saved by earlier versions have been turned into AUTO_MODEL
+  hasAutoModels?: boolean;
   systemPrompt?: string;
   // Maintained by the main process. The keys themselves never reach the renderer.
   hasClaudeKey?: boolean;
@@ -77,7 +81,7 @@ export interface SettingsState {
   disableAutoUpdate?: boolean;
 }
 
-export const CLIPPY_ZOOM_LEVELS = [0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3];
+export const CLIPPY_ZOOM_LEVELS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3];
 
 export interface SharedState {
   settings: SettingsState;
@@ -113,11 +117,7 @@ export function getActiveSystemPrompt(settings: SettingsState): string {
   return systemPrompt;
 }
 
-export const DEFAULT_CLAUDE_MODEL = "claude-haiku-5-5";
-export const DEFAULT_CLAUDE_CODE_MODEL = "claude-opus-5-6";
-export const DEFAULT_GEMINI_MODEL = "gemini-3.8-flash";
 
-export const DEFAULT_OPENAI_MODEL = "gpt-6-luna";
 export const PROVIDER_LABELS: Record<ChatProvider, string> = {
   claude: "Claude",
   gemini: "Gemini",
@@ -126,12 +126,12 @@ export const PROVIDER_LABELS: Record<ChatProvider, string> = {
 
 export const DEFAULT_SETTINGS: SettingsState = {
   providerMode: "manual",
-  claudeModel: DEFAULT_CLAUDE_MODEL,
-  claudeCodeModel: DEFAULT_CLAUDE_CODE_MODEL,
+  claudeModel: AUTO_MODEL,
+  claudeCodeModel: AUTO_MODEL,
   useClaudeCode: true,
   useWebSearch: true,
-  geminiModel: DEFAULT_GEMINI_MODEL,
-  openaiModel: DEFAULT_OPENAI_MODEL,
+  geminiModel: AUTO_MODEL,
+  openaiModel: AUTO_MODEL,
   systemPrompt: DEFAULT_SYSTEM_PROMPT,
   clippyAlwaysOnTop: true,
   chatAlwaysOnTop: true,

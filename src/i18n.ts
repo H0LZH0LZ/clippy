@@ -19,7 +19,7 @@ const en = {
 
   // Chat
   "chat.placeholder": "Type a message, press Enter to send...",
-  "chat.placeholderNoKey": "Add an API key in Settings > Provider...",
+  "chat.placeholderNoKey": "Add an API key in Settings > Models...",
   "chat.send": "Send",
   "chat.avatarAi": "AI",
   "chat.abort": "Abort",
@@ -38,7 +38,7 @@ const en = {
 
   // Settings tabs
   "tab.appearance": "Appearance",
-  "tab.provider": "Provider",
+  "tab.provider": "Models",
   "tab.parameters": "Prompt",
   "tab.advanced": "Advanced",
   "tab.about": "About",
@@ -88,6 +88,12 @@ const en = {
   "provider.saveKey": "Save key",
   "provider.removeKey": "Remove key",
   "provider.model": "Model",
+  "provider.autoModel": "Automatic ({model})",
+  "provider.recommended": "Recommended: {model}. {reason}",
+  "provider.reason.claude": "Fast and cheap, good for everyday questions.",
+  "provider.reason.code": "Strong at programming, but costs more.",
+  "provider.reason.gemini": "Fast and economical, good for short questions.",
+  "provider.reason.openai": "Cheap and quick, good for short questions.",
   "provider.useWebSearch": "Search Google for current topics",
   "chat.webSearch":
     "[Searching] I opened your browser and searched Google for: {link}",
@@ -104,7 +110,7 @@ const en = {
   "setup.homage":
     "This app is a love letter and homage to the late, great Clippy, the assistant from Microsoft Office 1997. It is not affiliated, approved, or supported by Microsoft.",
   "setup.intro":
-    "Before we can chat, connect at least one AI service. You need an API key from Anthropic (Claude), Google (Gemini) or OpenAI (ChatGPT). One is enough, and you can add the others later in Settings > Provider.",
+    "Before we can chat, connect at least one AI service. You need an API key from Anthropic (Claude), Google (Gemini) or OpenAI (ChatGPT). One is enough, and you can add the others later in Settings > Models.",
   "setup.outro":
     "As soon as a key is saved, the chat opens here. By the way, you can open or close this speech bubble by clicking right on Clippy's head.",
 
@@ -128,6 +134,7 @@ const en = {
   // Menu
   "menu.file": "File",
   "menu.showClippy": "Show Clippy",
+  "menu.size": "Size:",
   "menu.view": "View",
   "menu.edit": "Edit",
   "menu.window": "Window",
@@ -172,13 +179,13 @@ const en = {
   "update.title": "Update Check",
   "update.noFeed":
     "This is a custom build of Clippy without an update feed. To update, install a newer setup file.",
-  "error.noKey": "No API key saved yet. Add one in Settings > Provider.",
+  "error.noKey": "No API key saved yet. Add one in Settings > Models.",
   "error.noKeyFor":
-    "No API key saved for {provider}. Add one in Settings > Provider.",
+    "No API key saved for {provider}. Add one in Settings > Models.",
   "error.keyRejected":
-    "The API key was rejected. Check it in Settings > Provider.",
+    "The API key was rejected. Check it in Settings > Models.",
   "error.modelNotFound":
-    "The model was not found. Check the model name in Settings > Provider. ({message})",
+    "The model was not found. Check the model name in Settings > Models. ({message})",
   "error.noCredit":
     "The account has no credit left. Add some in the billing settings of the provider.",
   "error.rateLimit": "Rate limit or quota reached. Try again in a moment.",
@@ -194,7 +201,7 @@ const de: Record<TranslationKey, string> = {
 
   "chat.placeholder": "Nachricht eingeben, mit Enter senden...",
   "chat.placeholderNoKey":
-    "API-Schlüssel unter Einstellungen > Anbieter hinzufügen...",
+    "API-Schlüssel unter Einstellungen > Modelle hinzufügen...",
   "chat.send": "Senden",
   "chat.avatarAi": "KI",
   "chat.abort": "Abbrechen",
@@ -212,7 +219,7 @@ const de: Record<TranslationKey, string> = {
   "chats.lastUpdated": "Zuletzt geändert",
 
   "tab.appearance": "Darstellung",
-  "tab.provider": "Anbieter",
+  "tab.provider": "Modelle",
   "tab.parameters": "Prompt",
   "tab.advanced": "Erweitert",
   "tab.about": "Info",
@@ -260,6 +267,12 @@ const de: Record<TranslationKey, string> = {
   "provider.saveKey": "Schlüssel speichern",
   "provider.removeKey": "Schlüssel entfernen",
   "provider.model": "Modell",
+  "provider.autoModel": "Automatisch ({model})",
+  "provider.recommended": "Empfehlung: {model}. {reason}",
+  "provider.reason.claude": "Schnell und günstig, gut für Alltagsfragen.",
+  "provider.reason.code": "Stark beim Programmieren, kostet aber mehr.",
+  "provider.reason.gemini": "Schnell und sparsam, gut für kurze Fragen.",
+  "provider.reason.openai": "Günstig und flott, gut für kurze Fragen.",
   "provider.useWebSearch": "Aktuelles bei Google suchen",
   "chat.webSearch":
     "[Searching] Ich habe deinen Browser geöffnet und bei Google gesucht: {link}",
@@ -275,7 +288,7 @@ const de: Record<TranslationKey, string> = {
   "setup.homage":
     "Diese App ist eine Hommage an Clippy, den Assistenten aus Microsoft Office 1997. Sie steht in keiner Verbindung zu Microsoft und wird von Microsoft weder unterstützt noch gebilligt.",
   "setup.intro":
-    "Bevor wir chatten können, verbinde mindestens einen KI-Dienst. Du brauchst einen API-Schlüssel von Anthropic (Claude), Google (Gemini) oder OpenAI (ChatGPT). Einer genügt, die anderen kannst du später unter Einstellungen > Anbieter ergänzen.",
+    "Bevor wir chatten können, verbinde mindestens einen KI-Dienst. Du brauchst einen API-Schlüssel von Anthropic (Claude), Google (Gemini) oder OpenAI (ChatGPT). Einer genügt, die anderen kannst du später unter Einstellungen > Modelle ergänzen.",
   "setup.outro":
     "Sobald ein Schlüssel gespeichert ist, öffnet sich hier der Chat. Übrigens: Mit einem Klick auf Clippys Kopf öffnest und schließt du diese Sprechblase.",
 
@@ -295,6 +308,7 @@ const de: Record<TranslationKey, string> = {
 
   "menu.file": "Datei",
   "menu.showClippy": "Clippy anzeigen",
+  "menu.size": "Größe:",
   "menu.view": "Ansicht",
   "menu.edit": "Bearbeiten",
   "menu.window": "Fenster",
@@ -341,13 +355,13 @@ const de: Record<TranslationKey, string> = {
   "update.noFeed":
     "Dies ist eine angepasste Version von Clippy ohne Update-Kanal. Zum Aktualisieren installierst du eine neuere Setup-Datei.",
   "error.noKey":
-    "Noch kein API-Schlüssel gespeichert. Füge einen unter Einstellungen > Anbieter hinzu.",
+    "Noch kein API-Schlüssel gespeichert. Füge einen unter Einstellungen > Modelle hinzu.",
   "error.noKeyFor":
-    "Für {provider} ist kein API-Schlüssel gespeichert. Füge ihn unter Einstellungen > Anbieter hinzu.",
+    "Für {provider} ist kein API-Schlüssel gespeichert. Füge ihn unter Einstellungen > Modelle hinzu.",
   "error.keyRejected":
-    "Der API-Schlüssel wurde abgelehnt. Prüfe ihn unter Einstellungen > Anbieter.",
+    "Der API-Schlüssel wurde abgelehnt. Prüfe ihn unter Einstellungen > Modelle.",
   "error.modelNotFound":
-    "Das Modell wurde nicht gefunden. Prüfe den Modellnamen unter Einstellungen > Anbieter. ({message})",
+    "Das Modell wurde nicht gefunden. Prüfe den Modellnamen unter Einstellungen > Modelle. ({message})",
   "error.noCredit":
     "Das Konto hat kein Guthaben mehr. Lade es in den Abrechnungseinstellungen des Anbieters auf.",
   "error.rateLimit":

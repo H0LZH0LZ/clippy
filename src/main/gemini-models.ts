@@ -1,9 +1,7 @@
 import Store from "electron-store";
 
-// Google does not offer every listed model to every account. This one answers
-// if the selected model is refused; Google recommends it in that case.
-export const REPLACEMENT_GEMINI_MODEL = "gemini-3.5-flash-lite";
-
+// Google does not offer every listed model to every account. The ones that were
+// refused are remembered here.
 const store = new Store<{ unavailable: string[] }>({
   name: "gemini-models",
   defaults: { unavailable: [] },

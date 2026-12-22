@@ -6,11 +6,8 @@ import { GoogleGenAI } from "@google/genai";
 import { IpcMessages } from "../ipc-messages";
 import {
   ChatProvider,
-  DEFAULT_CLAUDE_CODE_MODEL,
-  DEFAULT_CLAUDE_MODEL,
-  DEFAULT_GEMINI_MODEL,
-  DEFAULT_OPENAI_MODEL,
   PROVIDER_LABELS,
+  SettingsState,
   getActiveProvider,
   isAutoModeActive,
 } from "../sharedState";
@@ -22,6 +19,7 @@ import {
   pickRoute,
 } from "../router";
 import { getWebSearchQuery, getWebSearchUrl } from "../web-search";
+import { AUTO_MODEL, getRecommendedModels, getSelectedModel } from "../models";
 import {
   CloudChatMessage,
   CloudKeyResult,
@@ -33,7 +31,6 @@ import {
 import { getLogger } from "./logger";
 import { listOpenAiModels, streamOpenAi } from "./openai";
 import {
-  REPLACEMENT_GEMINI_MODEL,
   isModelAvailable,
   markModelUnavailable,
   resetModelAvailability,
@@ -233,43 +230,26 @@ export class CloudManager {
             hasKey(getRouteProvider(candidate)),
           )
         : [route];
-    const attempts = routes.flatMap((candidate): Attempt[] => {
-      if (candidate === "openai") {
-        return [
-          {
-            route: candidate,
-            model: settings.openaiModel || DEFAULT_OPENAI_MODEL,
-          },
-        ];
-      }
-
-      if (candidate !== "gemini") {
-        return [
-          {
-            route: candidate,
-            model:
-              candidate === "code"
-                ? settings.claudeCodeModel || DEFAULT_CLAUDE_CODE_MODEL
-                : settings.claudeModel || DEFAULT_CLAUDE_MODEL,
-          },
-        ];
-      }
-
-      const model = settings.geminiModel || DEFAULT_GEMINI_MODEL;
-
-      return [model, REPLACEMENT_GEMINI_MODEL]
-        .filter((name, index, all) => all.indexOf(name) === index)
-        .filter(isModelAvailable)
-        .map((name) => ({ route: candidate, model: name }));
-    });
+    const attempts = routes.flatMap((candidate): Attempt[] =>
+      this.getModels(settings, candidate).map((model) => ({
+        route: candidate,
+        model,
+      })),
+    );
 
     const controller = new AbortController();
     this.requests.set(request.requestUUID, controller);
 
     let lastError = "";
+    // Its other models would fail for the same reason
+    let failedRoute: Route | undefined;
 
     try {
       for (const attempt of attempts) {
+        if (attempt.route === failedRoute) {
+          continue;
+        }
+
         const candidate = getRouteProvider(attempt.route);
         let text = "";
 
@@ -327,6 +307,11 @@ export class CloudManager {
             this.replaceGeminiModel(attempt.model);
           }
 
+          // Google has a limit per model, the others one per account
+          if (candidate !== "gemini" && status !== 404) {
+            failedRoute = attempt.route;
+          }
+
           // Part of an answer is already on screen: do not start over
           if (text) {
             break;
@@ -365,15 +350,40 @@ export class CloudManager {
   }
 
   /**
-   * The selected model is not offered to the account: select the one Google
-   * recommends instead
+   * The models to try for a route, in this order
+   */
+  private getModels(settings: SettingsState, route: Route): string[] {
+    const selected = getSelectedModel(settings, route);
+    const listed = this.modelCache[getRouteProvider(route)]?.models;
+    const recommended = getRecommendedModels(
+      route,
+      listed?.map((model) => model.id),
+    );
+
+    if (route !== "gemini") {
+      return selected === AUTO_MODEL ? recommended : [selected];
+    }
+
+    // Google lists models that it refuses to some accounts, so the recommended
+    // ones step in for a selected model as well
+    const models =
+      selected === AUTO_MODEL
+        ? recommended
+        : [selected, ...recommended.filter((model) => model !== selected)];
+    const available = models.filter(isModelAvailable);
+
+    return available.length > 0 ? available : models;
+  }
+
+  /**
+   * The selected model is not offered to the account: choose automatically
    */
   private replaceGeminiModel(model: string) {
     const store = getStateManager().store;
 
     if (store.get("settings").geminiModel === model) {
-      getLogger().info(`Cloud: ${model} is not available, changing the model`);
-      store.set("settings.geminiModel", REPLACEMENT_GEMINI_MODEL);
+      getLogger().info(`Cloud: ${model} is not available, choosing another`);
+      store.set("settings.geminiModel", AUTO_MODEL);
     }
   }
 

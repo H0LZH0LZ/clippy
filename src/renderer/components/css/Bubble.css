@@ -1287,3 +1287,9 @@
 .speech-bubble .about p + p {
   margin-top: 6px;
 }
+
+/* The recommendation below the choice of a model */
+.speech-bubble .field-row-stacked > .model-hint {
+  margin: 4px 0 0;
+  color: var(--bubble-muted);
+}
