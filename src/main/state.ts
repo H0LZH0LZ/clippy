@@ -92,11 +92,15 @@ export class StateManager {
       settings.bubbleColor = DEFAULT_SETTINGS.bubbleColor;
     }
 
+    // Earlier versions had one value for all colors
+    delete (settings as SettingsState & { bubbleTransparency?: number })
+      .bubbleTransparency;
+
     if (
-      typeof settings.bubbleTransparency !== "number" ||
-      !Number.isFinite(settings.bubbleTransparency)
+      !settings.bubbleTransparencies ||
+      typeof settings.bubbleTransparencies !== "object"
     ) {
-      settings.bubbleTransparency = DEFAULT_SETTINGS.bubbleTransparency;
+      settings.bubbleTransparencies = {};
     }
 
     if (!ANIMATION_FREQUENCIES.includes(settings.animationFrequency)) {

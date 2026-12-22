@@ -28,6 +28,12 @@ export const ANIMATION_FREQUENCIES: AnimationFrequency[] = [
 export type BubbleColor = "yellow" | "white" | "darkgray";
 export const BUBBLE_COLORS: BubbleColor[] = ["yellow", "white", "darkgray"];
 export const MAX_BUBBLE_TRANSPARENCY = 90;
+// The dark bubble looks like a Rainmeter skin with this transparency
+const DEFAULT_BUBBLE_TRANSPARENCIES: Record<BubbleColor, number> = {
+  yellow: 0,
+  white: 0,
+  darkgray: 30,
+};
 
 export interface SettingsState {
   // Which hosted model answers. Undefined until the first key has been saved.
@@ -49,8 +55,9 @@ export interface SettingsState {
   // Language of the interface. Set from the system language on first start.
   language?: Language;
   bubbleColor?: BubbleColor;
-  // How see-through the bubble is, in percent, for every color. 0 is solid.
-  bubbleTransparency?: number;
+  // How see-through the bubble is, in percent and per color. 0 is solid.
+  // Colors that are missing here use their default.
+  bubbleTransparencies?: Partial<Record<BubbleColor, number>>;
   // Start the app when the user signs in to the computer
   openAtLogin?: boolean;
   // Pin the character to the bottom right corner so it cannot be moved away.
@@ -121,7 +128,7 @@ export const DEFAULT_SETTINGS: SettingsState = {
   chatAlwaysOnTop: true,
   alwaysOpenChat: true,
   bubbleColor: "yellow",
-  bubbleTransparency: 15,
+  bubbleTransparencies: {},
   openAtLogin: true,
   lockBottomRight: false,
   clippyZoom: 1,
@@ -170,4 +177,24 @@ export function isAutoModeActive(settings: SettingsState): boolean {
     !!settings.hasClaudeKey &&
     !!settings.hasGeminiKey
   );
+}
+
+/**
+ * The color of the speech bubble and how see-through it is in this color
+ */
+export function getBubbleAppearance(settings: SettingsState): {
+  color: BubbleColor;
+  transparency: number;
+} {
+  const color =
+    BUBBLE_COLORS.find((option) => option === settings.bubbleColor) || "yellow";
+  const saved = settings.bubbleTransparencies?.[color];
+
+  return {
+    color,
+    transparency:
+      typeof saved === "number" && Number.isFinite(saved)
+        ? Math.min(MAX_BUBBLE_TRANSPARENCY, Math.max(0, saved))
+        : DEFAULT_BUBBLE_TRANSPARENCIES[color],
+  };
 }

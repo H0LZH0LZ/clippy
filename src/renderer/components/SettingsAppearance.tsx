@@ -6,6 +6,7 @@ import {
   DEFAULT_SETTINGS,
   FONTS,
   SettingsState,
+  getBubbleAppearance,
 } from "../../sharedState";
 import { clippyApi } from "../clippyApi";
 import { useSharedState } from "../contexts/SharedStateContext";
@@ -16,6 +17,7 @@ import { LANGUAGES, Language } from "../../i18n";
 export const SettingsAppearance: React.FC = () => {
   const { settings } = useSharedState();
   const { t, language } = useTranslation();
+  const { color, transparency } = getBubbleAppearance(settings);
 
   const onChangeFontSize = (event: React.ChangeEvent<HTMLInputElement>) => {
     const newSize = parseInt(event.target.value, 10);
@@ -33,7 +35,7 @@ export const SettingsAppearance: React.FC = () => {
       chatAlwaysOnTop: DEFAULT_SETTINGS.chatAlwaysOnTop,
       alwaysOpenChat: DEFAULT_SETTINGS.alwaysOpenChat,
       bubbleColor: DEFAULT_SETTINGS.bubbleColor,
-      bubbleTransparency: DEFAULT_SETTINGS.bubbleTransparency,
+      bubbleTransparencies: DEFAULT_SETTINGS.bubbleTransparencies,
       animationFrequency: DEFAULT_SETTINGS.animationFrequency,
       clippyZoom: DEFAULT_SETTINGS.clippyZoom,
     };
@@ -77,14 +79,14 @@ export const SettingsAppearance: React.FC = () => {
           </label>
           <select
             id="bubbleColor"
-            value={settings.bubbleColor || "yellow"}
+            value={color}
             onChange={(event) => {
               clippyApi.setState("settings.bubbleColor", event.target.value);
             }}
           >
-            {BUBBLE_COLORS.map((color) => (
-              <option key={color} value={color}>
-                {t(`color.${color}`)}
+            {BUBBLE_COLORS.map((option) => (
+              <option key={option} value={option}>
+                {t(`color.${option}`)}
               </option>
             ))}
           </select>
@@ -99,17 +101,15 @@ export const SettingsAppearance: React.FC = () => {
             min={0}
             max={MAX_BUBBLE_TRANSPARENCY}
             step={5}
-            value={settings.bubbleTransparency ?? 15}
+            value={transparency}
             onChange={(event) => {
               clippyApi.setState(
-                "settings.bubbleTransparency",
+                `settings.bubbleTransparencies.${color}`,
                 parseInt(event.target.value, 10),
               );
             }}
           />
-          <label style={{ width: 40 }}>
-            {settings.bubbleTransparency ?? 15} %
-          </label>
+          <label style={{ width: 40 }}>{transparency} %</label>
         </div>
       </fieldset>
       <fieldset>

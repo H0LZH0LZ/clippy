@@ -10,7 +10,7 @@ import { useChat } from "../contexts/ChatContext";
 import { Chats } from "./Chats";
 import { useSharedState } from "../contexts/SharedStateContext";
 import { useTranslation } from "../contexts/useTranslation";
-import { BubbleColor, MAX_BUBBLE_TRANSPARENCY } from "../../sharedState";
+import { BubbleColor, getBubbleAppearance } from "../../sharedState";
 
 // Asked for by views that should use all the room there is. The main
 // process caps it at the largest size the bubble may have.
@@ -180,15 +180,8 @@ export function Bubble() {
   } = useChat();
   const { settings } = useSharedState();
   const { t } = useTranslation();
-  const bubbleColor: BubbleColor =
-    settings.bubbleColor && BUBBLE_PALETTES[settings.bubbleColor]
-      ? settings.bubbleColor
-      : "yellow";
+  const { color: bubbleColor, transparency } = getBubbleAppearance(settings);
   const isGlass = bubbleColor === "darkgray";
-  const transparency = Math.min(
-    MAX_BUBBLE_TRANSPARENCY,
-    Math.max(0, settings.bubbleTransparency ?? 15),
-  );
   const border = BUBBLE_BORDER[bubbleColor];
   const { fill, bar } = getBubbleFill(bubbleColor, transparency);
   const palette = {
