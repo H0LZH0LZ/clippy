@@ -59,6 +59,9 @@ the model of each provider, or you set it in **Settings > Models**.
 |---|---|---|
 | <img src="web/img/chat-yellow-en.png" alt="Yellow speech bubble" width="260"> | <img src="web/img/chat-white-en.png" alt="White speech bubble" width="260"> | <img src="web/img/chat-darkgray-en.png" alt="Dark speech bubble" width="260"> |
 
+**Updates:** on Windows Clippy looks for new versions by itself, downloads them in the background and uses them from the
+next start on. Clippy gives you a hint when it is ready. On macOS and Linux it tells you about them. This can be switched off in **Settings > Advanced**.
+
 ## Compared with the original
 | | Original | This edition |
 |---|---|---|
@@ -70,7 +73,7 @@ the model of each provider, or you set it in **Settings > Models**.
 | Chat | window in the style of Windows 98 | speech bubble in three designs, adjustable transparency |
 | Interface | English | English and German |
 | Extras | load your own models | Google search, voice input (Windows 11), more animations, size from 50 to 150%, icon next to the clock |
-| Updates | automatic | download again by hand |
+| Updates | automatic | automatic, on macOS and Linux with a note to download it |
 
 ## Privacy
 - **Keys** are stored encrypted on the computer (Electron `safeStorage`). Without a system keychain Clippy only keeps

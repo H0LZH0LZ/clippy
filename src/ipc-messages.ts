@@ -32,6 +32,9 @@ export const IpcMessages = {
 
   // App messages
   APP_CHECK_FOR_UPDATES: "clippy_app_check_for_updates",
+  UPDATE_NOTICE: "clippy_update_notice",
+  GET_UPDATE_NOTICE: "clippy_get_update_notice",
+  APPLY_UPDATE: "clippy_apply_update",
   APP_GET_VERSIONS: "clippy_app__get_versions",
 
   // Chat messages

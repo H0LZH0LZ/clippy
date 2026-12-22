@@ -37,7 +37,7 @@ async function onReady() {
 
   console.info(`Welcome to Clippy v${app.getVersion()}`);
 
-  await setupAutoUpdater();
+  setupAutoUpdater();
   setupAppMenu();
   setupIpcListeners();
   setupWindowListener();

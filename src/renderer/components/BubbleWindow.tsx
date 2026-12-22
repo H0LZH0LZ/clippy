@@ -4,6 +4,7 @@ import { clippyApi } from "../clippyApi";
 import { animator } from "../clippy-animation-helpers";
 import { Chat } from "./Chat";
 import { Settings } from "./Settings";
+import { UpdateHint } from "./UpdateHint";
 import { BubbleView, useBubbleView } from "../contexts/BubbleViewContext";
 import { useWindow } from "../contexts/WindowContext";
 import { useChat } from "../contexts/ChatContext";
@@ -235,6 +236,7 @@ export function Bubble() {
   }, [currentWindow]);
   const frameRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
+  const hintRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
   const isChat = currentView === "chat";
@@ -280,7 +282,12 @@ export function Bubble() {
         border * 2;
 
       clippyApi.resizeChatWindow(
-        Math.ceil(header.offsetHeight + inner.scrollHeight + chrome),
+        Math.ceil(
+          header.offsetHeight +
+            (hintRef.current?.offsetHeight || 0) +
+            inner.scrollHeight +
+            chrome,
+        ),
       );
     };
 
@@ -290,6 +297,10 @@ export function Bubble() {
       (view as Window & typeof globalThis).ResizeObserver || ResizeObserver;
     const observer = new ObserverClass(measure);
     observer.observe(inner);
+
+    if (hintRef.current) {
+      observer.observe(hintRef.current);
+    }
 
     return () => observer.disconnect();
   }, [isChat, currentWindow, border]);
@@ -383,6 +394,9 @@ export function Bubble() {
               </button>
             </div>
           </div>
+        </div>
+        <div ref={hintRef}>
+          <UpdateHint />
         </div>
         <div
           className={`speech-bubble-content${isChat ? " is-chat" : ""}${isSettings ? " is-settings" : ""}`}

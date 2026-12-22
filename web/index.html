@@ -123,7 +123,8 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
 /* Clippy zum Anklicken: Sprechblase aus echten Bildern der App, darunter die Figur */
 .stage{position:relative;display:flex;flex-direction:column;align-items:flex-end;padding:18px 18px 14px;border-radius:var(--rad);
  background:linear-gradient(170deg,#5f86a8 0%,#9fb7c4 45%,#6f8a72 100%);overflow:hidden}
-.stage .bubble{display:block;width:min(100%,380px);height:auto}
+/* Eine Größe für alle Designs: Die Bilder sind verschieden hoch, die Spitze bleibt am selben Platz */
+.stage .bubble{display:block;width:min(100%,380px);height:auto;aspect-ratio:760/540;object-fit:contain;object-position:right bottom}
 .stage .pet{display:block;padding:0;margin:-6px 0 0;border:0;background:none;cursor:pointer;border-radius:var(--rad)}
 .stage .pet img{display:block;width:124px;height:93px}
 .stage .pet:focus-visible{outline:2px solid #fff;outline-offset:2px}
@@ -159,8 +160,7 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
  <a href="#kap4"><span data-l="de">4 Bedienung</span><span data-l="en">4 Using it</span></a>
  <a href="#kap5"><span data-l="de">5 Vergleich mit dem Original</span><span data-l="en">5 Compared with the original</span></a>
  <a href="#kap6"><span data-l="de">6 Datenschutz</span><span data-l="en">6 Privacy</span></a>
- <a href="#kap7"><span data-l="de">7 Weitere Projekte</span><span data-l="en">7 More projects</span></a>
- <a href="#kap8"><span data-l="de">8 Herkunft und Lizenzen</span><span data-l="en">8 Origin and licences</span></a>
+ <a href="#kap7"><span data-l="de">7 Herkunft und Lizenzen</span><span data-l="en">7 Origin and licences</span></a>
 </nav>
 <div id="shade"></div>
 
@@ -171,8 +171,8 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
  <button type="button" id="allBtn" data-open="1"></button></h2>
 <section class="intro">
  <div class="stage">
-  <img class="bubble" data-l="de" src="img/chat-yellow-de.png" width="380" height="265" alt="Sprechblase mit einer Beispielfrage und Antwort">
-  <img class="bubble" data-l="en" src="img/chat-yellow-en.png" width="380" height="265" alt="Speech bubble with an example question and answer">
+  <img class="bubble" data-l="de" src="img/chat-yellow-de.png" alt="Sprechblase mit einer Beispielfrage und Antwort">
+  <img class="bubble" data-l="en" src="img/chat-yellow-en.png" alt="Speech bubble with an example question and answer">
   <button type="button" class="pet" id="pet" aria-label="Clippy animieren / Animate Clippy"><img id="fig" src="anim/Default.png" width="124" height="93" alt=""></button>
  </div>
  <div class="bar"><span class="cap">Design</span><div class="seg">
@@ -233,7 +233,8 @@ sudo dnf install ./Clippy-Linux-x64.rpm     # Fedora</pre>
 <tr><td>Anbieter von Hand wählen</td><td>Nachricht mit <code>/claude</code>, <code>/gemini</code>, <code>/chatgpt</code> oder <code>/code</code> beginnen</td></tr>
 <tr><td>Bei Google suchen</td><td>„google …“ oder <code>/google</code>; Fragen nach Wetter, Nachrichten oder Preisen öffnen die Suche von selbst</td></tr>
 <tr><td>Sprechen statt tippen</td><td>Mikrofon im Eingabefeld (nur Windows 11), noch ein Klick beendet es</td></tr></table></div>
-<h3>4.1 Automatische Modellauswahl</h3><p>Mit mindestens zwei Schlüsseln wählt Clippy je Nachricht selbst: kurze Fragen an Gemini, schwierige an Claude, Programmierfragen an ein stärkeres Claude-Modell. Fällt ein Anbieter aus, springt ein anderer ein.</p></div>
+<h3>4.1 Automatische Modellauswahl</h3><p>Mit mindestens zwei Schlüsseln wählt Clippy je Nachricht selbst: kurze Fragen an Gemini, schwierige an Claude, Programmierfragen an ein stärkeres Claude-Modell. Fällt ein Anbieter aus, springt ein anderer ein.</p>
+<h3>4.2 Updates</h3><p>Unter Windows sucht Clippy selbst nach neuen Versionen, lädt sie im Hintergrund und nutzt sie ab dem nächsten Start. Clippy gibt einen Hinweis, sobald es so weit ist. Auf Mac und Linux weist es darauf hin. Abschalten lässt sich das unter <b>Einstellungen &gt; Erweitert</b>.</p></div>
 <div data-l="en">
 <div class="tw"><table><tr><th>Action</th><th>How</th></tr>
 <tr><td>Open and close the chat</td><td>click Clippy's head</td></tr>
@@ -243,7 +244,8 @@ sudo dnf install ./Clippy-Linux-x64.rpm     # Fedora</pre>
 <tr><td>Pick the provider by hand</td><td>start the message with <code>/claude</code>, <code>/gemini</code>, <code>/chatgpt</code> or <code>/code</code></td></tr>
 <tr><td>Search Google</td><td>“google …” or <code>/google</code>; questions about the weather, news or prices open the search by themselves</td></tr>
 <tr><td>Speak instead of typing</td><td>microphone in the message field (Windows 11 only), another click ends it</td></tr></table></div>
-<h3>4.1 Automatic model choice</h3><p>With at least two keys Clippy picks for each message: short questions go to Gemini, demanding ones to Claude, programming questions to a stronger Claude model. If one provider fails, another steps in.</p></div>
+<h3>4.1 Automatic model choice</h3><p>With at least two keys Clippy picks for each message: short questions go to Gemini, demanding ones to Claude, programming questions to a stronger Claude model. If one provider fails, another steps in.</p>
+<h3>4.2 Updates</h3><p>On Windows Clippy looks for new versions by itself, downloads them in the background and uses them from the next start on. Clippy gives you a hint when it is ready. On macOS and Linux it tells you about them. This can be switched off in <b>Settings &gt; Advanced</b>.</p></div>
 </section></div>
 
 <div class="grp"><h2 class="coll" id="kap5" role="button" tabindex="0" aria-expanded="true"><span data-l="de">5 Vergleich mit dem Original</span><span data-l="en">5 Compared with the original</span></h2>
@@ -258,7 +260,7 @@ sudo dnf install ./Clippy-Linux-x64.rpm     # Fedora</pre>
 <tr><td>Chat</td><td>Fenster im Stil von Windows 98</td><td>Sprechblase in drei Designs, Transparenz einstellbar</td></tr>
 <tr><td>Oberfläche</td><td>Englisch</td><td>Deutsch und Englisch</td></tr>
 <tr><td>Zusätzlich</td><td>eigene Modelle laden</td><td>Google-Suche, Spracheingabe (Windows 11), mehr Animationen, Größe von 50 bis 150 %, Symbol neben der Uhr</td></tr>
-<tr><td>Updates</td><td>automatisch</td><td>von Hand neu herunterladen</td></tr></table></div></div>
+<tr><td>Updates</td><td>automatisch</td><td>automatisch, auf Mac und Linux mit einem Hinweis zum Herunterladen</td></tr></table></div></div>
 <div data-l="en">
 <p>This edition is based on <a href="https://github.com/felixrieseberg/clippy" target="_blank" rel="noopener">Clippy by Felix Rieseberg</a>. Which one suits you better depends on what matters to you.</p>
 <div class="tw"><table><tr><th></th><th>Original</th><th>This edition</th></tr>
@@ -270,7 +272,7 @@ sudo dnf install ./Clippy-Linux-x64.rpm     # Fedora</pre>
 <tr><td>Chat</td><td>window in the style of Windows 98</td><td>speech bubble in three designs, adjustable transparency</td></tr>
 <tr><td>Interface</td><td>English</td><td>English and German</td></tr>
 <tr><td>Extras</td><td>load your own models</td><td>Google search, voice input (Windows 11), more animations, size from 50 to 150%, icon next to the clock</td></tr>
-<tr><td>Updates</td><td>automatic</td><td>download again by hand</td></tr></table></div></div>
+<tr><td>Updates</td><td>automatic</td><td>automatic, on macOS and Linux with a note to download it</td></tr></table></div></div>
 </section></div>
 
 <div class="grp"><h2 class="coll" id="kap6" role="button" tabindex="0" aria-expanded="true"><span data-l="de">6 Datenschutz</span><span data-l="en">6 Privacy</span></h2>
@@ -288,21 +290,17 @@ sudo dnf install ./Clippy-Linux-x64.rpm     # Fedora</pre>
 <li><b>Voice input</b> is done by Windows through Microsoft's online service.</li></ul></div>
 </section></div>
 
-<div class="grp"><h2 class="coll" id="kap7" role="button" tabindex="0" aria-expanded="true"><span data-l="de">7 Weitere Projekte</span><span data-l="en">7 More projects</span></h2>
-<section class="tiles"><a class="row" href="https://h0lzh0lz.github.io/esp32-oszi-clock/"><span><span data-l="de">ESP32 Oscilloscope Clock</span><span data-l="en">ESP32 Oscilloscope Clock</span><span class="note"><span data-l="de">Uhr auf dem Oszilloskop</span><span data-l="en">Clock on an oscilloscope</span></span></span><span aria-hidden="true">→</span></a><a class="row" href="https://h0lzh0lz.github.io/esp32-mini-cpu/"><span><span data-l="de">ESP32 Mini CPU</span><span data-l="en">ESP32 Mini CPU</span><span class="note"><span data-l="de">Prozessor bei der Arbeit zusehen</span><span data-l="en">Watch a processor at work</span></span></span><span aria-hidden="true">→</span></a><a class="row" href="https://h0lzh0lz.github.io/esp32-air-traffic-monitor/"><span><span data-l="de">ESP32 Air Traffic Monitor</span><span data-l="en">ESP32 Air Traffic Monitor</span><span class="note"><span data-l="de">Flugzeuge in der Nähe auf dem Display</span><span data-l="en">Aircraft nearby on a display</span></span></span><span aria-hidden="true">→</span></a><a class="row" href="https://h0lzh0lz.github.io/esp32-textdisplay/"><span><span data-l="de">ESP32 Text Display</span><span data-l="en">ESP32 Text Display</span><span class="note"><span data-l="de">Text oder Uhr im 16-Segment-Stil</span><span data-l="en">Text or clock in 16-segment style</span></span></span><span aria-hidden="true">→</span></a>
-</section></div>
-
-<div class="grp"><h2 class="coll" id="kap8" role="button" tabindex="0" aria-expanded="true"><span data-l="de">8 Herkunft und Lizenzen</span><span data-l="en">8 Origin and licences</span></h2>
+<div class="grp"><h2 class="coll" id="kap7" role="button" tabindex="0" aria-expanded="true"><span data-l="de">7 Herkunft und Lizenzen</span><span data-l="en">7 Origin and licences</span></h2>
 <section class="doc"><div data-l="de">
-<h3>8.1 Lizenz</h3><p><b>MIT-Lizenz</b>: Original © 2025 Felix Rieseberg, Änderungen © 2026 Christian Holz.</p>
+<h3>7.1 Lizenz</h3><p><b>MIT-Lizenz</b>: Original © 2025 Felix Rieseberg, Änderungen © 2026 Christian Holz.</p>
 <p class="note">Clippy, die Figur und alle zugehörigen Grafiken gehören Microsoft und fallen nicht unter die MIT-Lizenz. Dieses Projekt ist eine Hommage. Es steht in keiner Verbindung zu Microsoft und wird von Microsoft weder unterstützt noch gebilligt.</p>
-<h3>8.2 Dank</h3><ul><li><a href="https://github.com/felixrieseberg/clippy" target="_blank" rel="noopener">Felix Rieseberg</a> für die App</li><li><a href="https://www.kevanatteberry.com/" target="_blank" rel="noopener">Kevan Atteberry</a>, der die Figur gezeichnet hat</li><li><a href="https://github.com/jdan/98.css" target="_blank" rel="noopener">Jordan Scales</a> für das Windows-98-Design</li></ul>
-<h3>8.3 Verwendete Komponenten</h3><div class="tw"><table><tr><th>Komponente</th><th>Verwendung</th><th>Lizenz</th></tr><tr><td>Electron</td><td>Grundlage der App</td><td>MIT</td></tr><tr><td>React</td><td>Oberfläche</td><td>MIT</td></tr><tr><td>98.css</td><td>Grundstil</td><td>MIT</td></tr><tr><td>Raleway</td><td>Schrift dieser Seite, in der App wählbar</td><td>SIL Open Font License 1.1</td></tr></table></div></div>
+<h3>7.2 Dank</h3><ul><li><a href="https://github.com/felixrieseberg/clippy" target="_blank" rel="noopener">Felix Rieseberg</a> für die App</li><li><a href="https://www.kevanatteberry.com/" target="_blank" rel="noopener">Kevan Atteberry</a>, der die Figur gezeichnet hat</li><li><a href="https://github.com/jdan/98.css" target="_blank" rel="noopener">Jordan Scales</a> für das Windows-98-Design</li></ul>
+<h3>7.3 Verwendete Komponenten</h3><div class="tw"><table><tr><th>Komponente</th><th>Verwendung</th><th>Lizenz</th></tr><tr><td>Electron</td><td>Grundlage der App</td><td>MIT</td></tr><tr><td>React</td><td>Oberfläche</td><td>MIT</td></tr><tr><td>98.css</td><td>Grundstil</td><td>MIT</td></tr><tr><td>Raleway</td><td>Schrift dieser Seite, in der App wählbar</td><td>SIL Open Font License 1.1</td></tr></table></div></div>
 <div data-l="en">
-<h3>8.1 Licence</h3><p><b>MIT licence</b>: original © 2025 Felix Rieseberg, modifications © 2026 Christian Holz.</p>
+<h3>7.1 Licence</h3><p><b>MIT licence</b>: original © 2025 Felix Rieseberg, modifications © 2026 Christian Holz.</p>
 <p class="note">Clippy, the character and all related artwork belong to Microsoft and are not covered by the MIT licence. This project is an homage. It is not affiliated with, approved or supported by Microsoft.</p>
-<h3>8.2 Thanks</h3><ul><li><a href="https://github.com/felixrieseberg/clippy" target="_blank" rel="noopener">Felix Rieseberg</a> for the app</li><li><a href="https://www.kevanatteberry.com/" target="_blank" rel="noopener">Kevan Atteberry</a>, who drew the character</li><li><a href="https://github.com/jdan/98.css" target="_blank" rel="noopener">Jordan Scales</a> for the Windows 98 design</li></ul>
-<h3>8.3 Components used</h3><div class="tw"><table><tr><th>Component</th><th>Used for</th><th>Licence</th></tr><tr><td>Electron</td><td>foundation of the app</td><td>MIT</td></tr><tr><td>React</td><td>interface</td><td>MIT</td></tr><tr><td>98.css</td><td>base style</td><td>MIT</td></tr><tr><td>Raleway</td><td>font of this page, selectable in the app</td><td>SIL Open Font License 1.1</td></tr></table></div></div>
+<h3>7.2 Thanks</h3><ul><li><a href="https://github.com/felixrieseberg/clippy" target="_blank" rel="noopener">Felix Rieseberg</a> for the app</li><li><a href="https://www.kevanatteberry.com/" target="_blank" rel="noopener">Kevan Atteberry</a>, who drew the character</li><li><a href="https://github.com/jdan/98.css" target="_blank" rel="noopener">Jordan Scales</a> for the Windows 98 design</li></ul>
+<h3>7.3 Components used</h3><div class="tw"><table><tr><th>Component</th><th>Used for</th><th>Licence</th></tr><tr><td>Electron</td><td>foundation of the app</td><td>MIT</td></tr><tr><td>React</td><td>interface</td><td>MIT</td></tr><tr><td>98.css</td><td>base style</td><td>MIT</td></tr><tr><td>Raleway</td><td>font of this page, selectable in the app</td><td>SIL Open Font License 1.1</td></tr></table></div></div>
 </section></div>
 </main>
 <footer class="copy"><span data-l="de">Änderungen © 2026 Christian Holz · Original © 2025 Felix Rieseberg</span><span data-l="en">Modifications © 2026 Christian Holz · Original © 2025 Felix Rieseberg</span></footer>
@@ -360,7 +358,11 @@ function play(n){clearTimeout(timer);$('fig').src='anim/'+n+'.png?'+Date.now();t
 $('pet').onclick=()=>{play(names[next++%names.length])};
 document.querySelectorAll('[data-design]').forEach(b=>b.onclick=()=>{design=b.dataset.design;bubble();
  document.querySelectorAll('[data-design]').forEach(o=>o.setAttribute('aria-pressed',String(o===b)))});
+// Vorab laden, damit beim Umschalten nichts flackert
+addEventListener('load',()=>['yellow','white','darkgray'].forEach(d=>['de','en'].forEach(l=>{new Image().src='img/chat-'+d+'-'+l+'.png'})));
 if(!still)setTimeout(()=>play('Wave'),900);
+// Aktuelle Version aus dem Namen der neuesten Veröffentlichung, z. B. "Clippy 0.5.70"
+fetch('https://api.github.com/repos/H0LZH0LZ/clippy/releases/latest').then(r=>r.json()).then(r=>{const m=/\d+\.\d+\.\d+/.exec(r.name||'');if(m)document.querySelector('.ver').textContent='v'+m[0]}).catch(()=>{});
 // Passenden Download hervorheben
 {const u=navigator.userAgent,os=/Windows/.test(u)?'win':/Mac/.test(u)&&!/iPhone|iPad/.test(u)?'mac':/Linux/.test(u)&&!/Android/.test(u)?'deb':'';if(os)document.querySelector('[data-os="'+os+'"]').classList.add('main')}
 </script>

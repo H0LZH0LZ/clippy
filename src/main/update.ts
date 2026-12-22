@@ -1,121 +1,264 @@
-import { app, autoUpdater, dialog, shell } from "electron";
+import fs from "fs";
+import path from "path";
+import {
+  app,
+  autoUpdater,
+  dialog,
+  Notification,
+  powerMonitor,
+  shell,
+} from "electron";
+
+import { translate, TranslationKey } from "../i18n";
+import { IpcMessages } from "../ipc-messages";
+import type { UpdateNotice } from "../types/interfaces";
 import { getLogger } from "./logger";
 import { getStateManager } from "./state";
-import { translate } from "../i18n";
+import { getMainWindow, sendClippyEvent } from "./windows";
 
-const IS_UPDATE_FEED_CONFIGURED = false;
+const REPOSITORY = "H0LZH0LZ/clippy";
+// Holds "RELEASES" and the package it names, which is all Squirrel needs
+const FEED_URL = `https://github.com/${REPOSITORY}/releases/latest/download`;
+const LATEST_RELEASE_URL = `https://api.github.com/repos/${REPOSITORY}/releases/latest`;
+const DOWNLOAD_PAGE = "https://h0lzh0lz.github.io/clippy/#kap1";
+
+// After the start and after standby, when the network may need a moment
+const FIRST_CHECK_DELAY = 10 * 1000;
+const CHECK_INTERVAL = 60 * 60 * 1000;
+
+type CheckResult = "latest" | "downloading" | "ready" | "available" | "failed";
+
+let isDownloading = false;
+let isReady = false;
+let notice: UpdateNotice | undefined;
 
 /**
- * Setup the auto updater
+ * Only the installed Windows app can replace itself. macOS demands a paid
+ * signature for that, and on Linux it is up to the package manager.
  */
-export function setupAutoUpdater() {
-  // This fork is not published through the upstream update feed. Pointing the
-  // updater at it would replace this build with the original app, so
-  // automatic updates stay off.
-  getLogger().info("Auto updater is disabled in this build");
+function canUpdateItself(): boolean {
+  return (
+    process.platform === "win32" &&
+    app.isPackaged &&
+    fs.existsSync(
+      path.resolve(path.dirname(process.execPath), "..", "Update.exe"),
+    )
+  );
 }
 
 /**
- * Check if a new update is available
- *
- * @returns {Promise<boolean>} True if a new update is available, false otherwise
+ * Look for a new version regularly. On Windows it is downloaded in the
+ * background and used from the next start on. Either way the user gets a hint.
  */
-export function getIsNewUpdateAvailable() {
-  return new Promise((resolve, reject) => {
-    if (!autoUpdater.getFeedURL()) {
-      return reject(`The auto updater did not initialize with a feed URL`);
+export function setupAutoUpdater() {
+  if (!app.isPackaged) {
+    return;
+  }
+
+  if (canUpdateItself()) {
+    autoUpdater.setFeedURL({ url: FEED_URL });
+    autoUpdater.on("update-available", () => {
+      isDownloading = true;
+      getLogger().info("Update: downloading a new version");
+    });
+    autoUpdater.on("update-downloaded", (_event, _notes, name) => {
+      isDownloading = false;
+      isReady = true;
+      getLogger().info(`Update: ${name} is used from the next start on`);
+      announce({ kind: "ready" });
+    });
+    autoUpdater.on("error", (error) => {
+      isDownloading = false;
+      getLogger().warn("Update: failed", error);
+    });
+  }
+
+  const checkInBackground = async () => {
+    if (getStateManager().store.get("settings").autoUpdate === false) {
+      return;
     }
 
-    autoUpdater.once("update-available", () => {
-      resolve(true);
-    });
+    const { result, version } = await check();
 
-    autoUpdater.once("update-not-available", () => {
-      resolve(false);
-    });
+    if (result === "available" && version !== notice?.version) {
+      announce({ kind: "available", version });
+    }
+  };
 
+  setTimeout(checkInBackground, FIRST_CHECK_DELAY);
+  setInterval(checkInBackground, CHECK_INTERVAL);
+  powerMonitor.on("resume", () =>
+    setTimeout(checkInBackground, FIRST_CHECK_DELAY),
+  );
+}
+
+/**
+ * Look for a new version now and tell the result. Chosen in the menu or in
+ * the settings.
+ */
+export async function checkForUpdates() {
+  const { result, version } = await check();
+  const texts: Record<CheckResult, TranslationKey> = {
+    latest: "update.latest",
+    downloading: "update.downloading",
+    ready: "update.ready",
+    available: "update.available",
+    failed: "update.failed",
+  };
+  const actions: Partial<Record<CheckResult, TranslationKey>> = {
+    ready: "update.restart",
+    available: "update.openPage",
+    failed: "update.openPage",
+  };
+  const action = actions[result];
+  const { response } = await dialog.showMessageBox({
+    type: result === "failed" ? "warning" : "info",
+    title: t("update.title"),
+    message: t(texts[result], { version: version || app.getVersion() }),
+    buttons: action ? [t(action), t("update.later")] : ["OK"],
+    defaultId: 0,
+    cancelId: action ? 1 : 0,
+  });
+
+  if (!action || response !== 0) {
+    return;
+  }
+
+  applyUpdate();
+}
+
+/**
+ * Restart into the downloaded version, or open the page to download it from
+ */
+export function applyUpdate() {
+  if (isReady) {
+    autoUpdater.quitAndInstall();
+  } else {
+    shell.openExternal(DOWNLOAD_PAGE);
+  }
+}
+
+/**
+ * What the bubble tells about a new version, if there is one
+ */
+export function getUpdateNotice(): UpdateNotice | undefined {
+  return notice;
+}
+
+async function check(): Promise<{ result: CheckResult; version?: string }> {
+  if (isReady) {
+    return { result: "ready" };
+  }
+
+  if (isDownloading) {
+    return { result: "downloading" };
+  }
+
+  if (canUpdateItself()) {
+    return { result: await checkWithSquirrel() };
+  }
+
+  try {
+    const version = await getLatestVersion();
+
+    return isNewer(version, app.getVersion())
+      ? { result: "available", version }
+      : { result: "latest" };
+  } catch (error) {
+    getLogger().warn("Update: could not look for a new version", error);
+
+    return { result: "failed" };
+  }
+}
+
+function checkWithSquirrel(): Promise<CheckResult> {
+  return new Promise((resolve) => {
+    const finish = (result: CheckResult) => {
+      autoUpdater.off("update-available", onAvailable);
+      autoUpdater.off("update-not-available", onLatest);
+      autoUpdater.off("error", onError);
+      resolve(result);
+    };
+    const onAvailable = () => finish("downloading");
+    const onLatest = () => finish("latest");
+    const onError = () => finish("failed");
+
+    autoUpdater.on("update-available", onAvailable);
+    autoUpdater.on("update-not-available", onLatest);
+    autoUpdater.on("error", onError);
     autoUpdater.checkForUpdates();
   });
 }
 
 /**
- * Check for updates
- *
- * @returns {Promise<void>}
+ * The version in the label of the download for this system, for example
+ * "macOS 0.5.70". The systems are built independently, so the version in the
+ * name of the release may not be there for all of them yet.
  */
-export async function checkForUpdates() {
-  if (!IS_UPDATE_FEED_CONFIGURED) {
-    const language = getStateManager().store.get("settings").language;
+async function getLatestVersion(): Promise<string> {
+  const response = await fetch(LATEST_RELEASE_URL);
+  const { name, assets } = (await response.json()) as {
+    name?: string;
+    assets?: Array<{ name: string; label?: string | null }>;
+  };
+  const label =
+    process.platform === "win32"
+      ? name
+      : assets?.find((asset) => asset.name === getDownloadName())?.label;
+  const version = /\d+\.\d+\.\d+/.exec(label || "")?.[0];
 
-    return dialog.showMessageBox({
-      type: "info",
-      title: translate(language, "update.title"),
-      message: translate(language, "update.noFeed"),
-    });
+  if (!version) {
+    throw new Error(`No version in the release (HTTP ${response.status})`);
   }
 
-  try {
-    const [comparisonString, isUpdateAvailable] = await Promise.all([
-      getVersionComparisonString(),
-      getIsNewUpdateAvailable(),
-    ]);
+  return version;
+}
 
-    if (isUpdateAvailable) {
-      await dialog.showMessageBox({
-        type: "info",
-        title: "Update Available",
-        message: `${comparisonString} The auto updater is already downloading the update in the background.`,
-      });
-    } else {
-      await dialog.showMessageBox({
-        type: "info",
-        title: "You're Up-to-Date",
-        message: `${comparisonString} You are already using the latest version of Clippy.`,
-      });
-    }
-  } catch (error) {
-    const result = await dialog.showMessageBox({
-      type: "error",
-      title: "Update Check Failed",
-      message: `An error occurred while running the auto updater: ${error}. Would you like to visit the homepage to check for updates manually?`,
-      buttons: ["Open Homepage", "Cancel"],
-    });
-
-    if (result.response === 0) {
-      shell.openExternal("https://felixrieseberg.github.io/clippy/");
-    }
+function getDownloadName(): string {
+  if (process.platform === "darwin") {
+    return process.arch === "arm64"
+      ? "Clippy-macOS-Apple-Silicon.zip"
+      : "Clippy-macOS-Intel.zip";
   }
+
+  return "Clippy-Linux-x64.deb";
+}
+
+export function isNewer(version: string, current: string): boolean {
+  return version.localeCompare(current, "en", { numeric: true }) > 0;
 }
 
 /**
- * Get the version comparison string
- *
- * @returns {Promise<string>} The version comparison string
+ * Clippy waves, the system shows a notification and the bubble a hint
  */
-export async function getVersionComparisonString() {
-  const latestVersionTagName = await getLatestVersionFromGitHub();
-  const latestVersionString = latestVersionTagName
-    ? `  The latest published version is ${latestVersionTagName}.`
-    : "";
+function announce(newNotice: UpdateNotice) {
+  notice = newNotice;
+  sendClippyEvent("attention");
 
-  return `You are on version ${app.getVersion()}.${latestVersionString}`;
+  const window = getMainWindow();
+
+  if (window && !window.isDestroyed()) {
+    window.webContents.send(IpcMessages.UPDATE_NOTICE, notice);
+  }
+
+  if (!Notification.isSupported()) {
+    return;
+  }
+
+  const isRestart = notice.kind === "ready";
+  const notification = new Notification({
+    title: isRestart
+      ? t("update.ready")
+      : t("update.available", { version: notice.version || "" }),
+    body: t(isRestart ? "update.clickToRestart" : "update.clickToOpen"),
+  });
+
+  notification.on("click", () => applyUpdate());
+  notification.show();
 }
 
-/**
- * Get's the latest version's tag_name from GitHub. Returns null if it fails.
- *
- * @returns {Promise<string>} The latest version from GitHub
- */
-export async function getLatestVersionFromGitHub(): Promise<string | null> {
-  try {
-    const response = await fetch(
-      "https://api.github.com/repos/felixrieseberg/clippy/releases/latest",
-    );
-    const data = await response.json();
-    return data.tag_name;
-  } catch (error) {
-    getLogger().warn("Failed to fetch latest version from GitHub", error);
+function t(key: TranslationKey, values?: Record<string, string>): string {
+  const { language } = getStateManager().store.get("settings");
 
-    return null;
-  }
+  return translate(language, key, values);
 }

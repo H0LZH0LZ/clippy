@@ -24,7 +24,14 @@ function check() {
     const target = path.basename(process.execPath);
 
     if (cmd === "--squirrel-install" || cmd === "--squirrel-updated") {
-      run(["--createShortcut=" + target + ""], app.quit);
+      const args = ["--createShortcut=" + target + ""];
+
+      // An update must not bring back shortcuts that the user has deleted
+      if (cmd === "--squirrel-updated") {
+        args.push("--updateOnly");
+      }
+
+      run(args, app.quit);
       return true;
     }
 

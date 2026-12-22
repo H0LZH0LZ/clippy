@@ -81,3 +81,11 @@ export interface CloudModelsResult {
   models: CloudModel[];
   error?: string;
 }
+
+/**
+ * A new version of the app: already downloaded, or only available
+ */
+export interface UpdateNotice {
+  kind: "ready" | "available";
+  version?: string;
+}

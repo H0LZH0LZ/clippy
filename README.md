@@ -61,6 +61,9 @@ anderer ein. Welches Modell je Anbieter antwortet, wählt Clippy ebenfalls selbs
 |---|---|---|
 | <img src="web/img/chat-yellow-de.png" alt="Gelbe Sprechblase" width="260"> | <img src="web/img/chat-white-de.png" alt="Weiße Sprechblase" width="260"> | <img src="web/img/chat-darkgray-de.png" alt="Dunkle Sprechblase" width="260"> |
 
+**Updates:** Unter Windows sucht Clippy selbst nach neuen Versionen, lädt sie im Hintergrund und nutzt sie ab dem nächsten
+Start. Clippy gibt einen Hinweis, sobald es so weit ist. Auf Mac und Linux weist es darauf hin. Abschalten lässt sich das unter **Einstellungen > Erweitert**.
+
 ## Vergleich mit dem Original
 | | Original | Diese Fassung |
 |---|---|---|
@@ -72,7 +75,7 @@ anderer ein. Welches Modell je Anbieter antwortet, wählt Clippy ebenfalls selbs
 | Chat | Fenster im Stil von Windows 98 | Sprechblase in drei Designs, Transparenz einstellbar |
 | Oberfläche | Englisch | Deutsch und Englisch |
 | Zusätzlich | eigene Modelle laden | Google-Suche, Spracheingabe (Windows 11), mehr Animationen, Größe von 50 bis 150 %, Symbol neben der Uhr |
-| Updates | automatisch | von Hand neu herunterladen |
+| Updates | automatisch | automatisch, auf Mac und Linux mit einem Hinweis zum Herunterladen |
 
 ## Datenschutz
 - **Schlüssel** liegen verschlüsselt auf dem Computer (Electron `safeStorage`). Fehlt der Schlüsselbund des Systems,

@@ -79,6 +79,21 @@
   container-type: inline-size;
 }
 
+/* Hint about a new version */
+.update-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 14px;
+  padding: 6px 0 8px;
+  border-bottom: 1px solid var(--bubble-soft);
+}
+
+.update-hint span {
+  flex: 1 1 auto;
+}
+
 .speech-bubble-content {
   flex: 1;
   min-height: 0;

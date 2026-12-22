@@ -10,6 +10,7 @@ import {
   ChatWithMessages,
   CloudPromptRequest,
   CloudPromptResult,
+  UpdateNotice,
 } from "../types/interfaces";
 import type { ChatProvider } from "../sharedState";
 import { DebugState } from "../debugState";
@@ -118,6 +119,16 @@ const clippyApi: ClippyApi = {
   // App
   getVersions: () => ipcRenderer.invoke(IpcMessages.APP_GET_VERSIONS),
   checkForUpdates: () => ipcRenderer.invoke(IpcMessages.APP_CHECK_FOR_UPDATES),
+  getUpdateNotice: () => ipcRenderer.invoke(IpcMessages.GET_UPDATE_NOTICE),
+  onUpdateNotice: (callback: (notice: UpdateNotice) => void) => {
+    ipcRenderer.on(IpcMessages.UPDATE_NOTICE, (_event, notice: UpdateNotice) =>
+      callback(notice),
+    );
+  },
+  offUpdateNotice: () => {
+    ipcRenderer.removeAllListeners(IpcMessages.UPDATE_NOTICE);
+  },
+  applyUpdate: () => ipcRenderer.invoke(IpcMessages.APPLY_UPDATE),
 
   // Cloud providers
   cloudPrompt: async (

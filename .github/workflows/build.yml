@@ -45,6 +45,10 @@ jobs:
           cache: npm
       - name: Install
         run: npm ci
+      - name: Set the version
+        # Each build needs a higher one, or installed apps would not update
+        shell: bash
+        run: npm version "$(node -p "require('./package.json').version.split('.').slice(0, 2).join('.')").$GITHUB_RUN_NUMBER" --no-git-tag-version
       - name: Type check
         run: npx tsc --noEmit -p .
       - name: Make
@@ -66,13 +70,22 @@ jobs:
           TAG: windows-latest
         run: |
           cp "$(find out/make -name '*setup*.exe' | head -n 1)" Clippy-Windows-Setup.exe
+          package="$(find out/make -name '*-full.nupkg' | head -n 1)"
+          folder="$(dirname "$package")"
+          title="Clippy $(node -p "require('./package.json').version")"
           notes="Unsigned installers for Windows, macOS and Linux, built automatically. The Windows one is from $GITHUB_SHA. Windows SmartScreen and macOS show a warning on first launch, see the README."
           if gh release view "$TAG" > /dev/null 2>&1; then
-            gh release upload "$TAG" Clippy-Windows-Setup.exe --clobber
+            # The package first and "RELEASES", which names it, last: installed
+            # apps that look for updates meanwhile always find both
+            gh release upload "$TAG" "$package" Clippy-Windows-Setup.exe --clobber
+            gh release upload "$TAG" "$folder/RELEASES" --clobber
             gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/$TAG" -f sha="$GITHUB_SHA" -F force=true > /dev/null
-            gh release edit "$TAG" --title "Clippy (latest)" --notes "$notes" --latest
+            gh release edit "$TAG" --title "$title" --notes "$notes" --latest
+            gh release view "$TAG" --json assets --jq '.assets[].name' | tr -d '\r' | { grep -- '-full.nupkg$' || true; } | { grep -vF "$(basename "$package")" || true; } | while read -r old; do
+              gh release delete-asset "$TAG" "$old" --yes
+            done
           else
-            gh release create "$TAG" Clippy-Windows-Setup.exe --target "$GITHUB_SHA" --title "Clippy (latest)" --notes "$notes" --latest
+            gh release create "$TAG" "$package" Clippy-Windows-Setup.exe "$folder/RELEASES" --target "$GITHUB_SHA" --title "$title" --notes "$notes" --latest
           fi
       - name: Release
         uses: softprops/action-gh-release@v2
@@ -97,6 +110,10 @@ jobs:
           node-version: 22.x
           cache: npm
       - run: npm ci
+      - name: Set the version
+        # Each build needs a higher one, or installed apps would not update
+        shell: bash
+        run: npm version "$(node -p "require('./package.json').version.split('.').slice(0, 2).join('.')").$GITHUB_RUN_NUMBER" --no-git-tag-version
       - name: Package
         run: npm run package -- --arch=${{ matrix.arch }}
       - name: Sign without a certificate and zip
@@ -125,7 +142,9 @@ jobs:
         if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload windows-latest "$FILE" --clobber
+        # The label tells installed apps which version the file has
+        run: |
+          gh release upload windows-latest "$FILE#macOS $(node -p "require('./package.json').version")" --clobber
 
   linux:
     name: Linux x64
@@ -138,6 +157,10 @@ jobs:
           node-version: 22.x
           cache: npm
       - run: npm ci
+      - name: Set the version
+        # Each build needs a higher one, or installed apps would not update
+        shell: bash
+        run: npm version "$(node -p "require('./package.json').version.split('.').slice(0, 2).join('.')").$GITHUB_RUN_NUMBER" --no-git-tag-version
       - name: Install tools
         run: sudo apt-get update && sudo apt-get install -y rpm fakeroot xvfb x11-xserver-utils openbox picom imagemagick
       - name: Make
@@ -172,4 +195,7 @@ jobs:
         if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload windows-latest Clippy-Linux-x64.deb Clippy-Linux-x64.rpm --clobber
+        # The label tells installed apps which version the file has
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          gh release upload windows-latest "Clippy-Linux-x64.deb#Linux deb $version" "Clippy-Linux-x64.rpm#Linux rpm $version" --clobber

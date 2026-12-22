@@ -123,6 +123,22 @@ const en = {
     "Reset the system prompt to the default? Your changes will be lost.",
 
   // Advanced
+  "update.title": "Updates",
+  "update.latest": "You have the latest version ({version}).",
+  "update.downloading":
+    "A new version is being downloaded in the background. Clippy uses it from the next start on.",
+  "update.ready": "A new version is ready. Clippy uses it after a restart.",
+  "update.available": "Clippy {version} is available.",
+  "update.failed": "Could not look for updates. Please try again later.",
+  "update.restart": "Restart now",
+  "update.openPage": "Open download page",
+  "update.later": "Later",
+  "update.clickToRestart": "Click here to restart Clippy now.",
+  "update.clickToOpen": "Click here to download it.",
+  "update.noticeReady": "A new version is ready.",
+  "advanced.autoUpdate": "Update automatically",
+  "advanced.announceUpdates": "Tell me about new versions",
+  "advanced.checkForUpdates": "Look for updates now",
   "advanced.legend": "Configuration",
   "advanced.text":
     "Clippy keeps its configuration in JSON files. Restart Clippy after editing them.",
@@ -176,9 +192,6 @@ const en = {
   "menu.logsError": "Failed to open logs. The error was: {error}",
 
   // Dialogs and errors from the main process
-  "update.title": "Update Check",
-  "update.noFeed":
-    "This is a custom build of Clippy without an update feed. To update, install a newer setup file.",
   "error.noKey": "No API key saved yet. Add one in Settings > Models.",
   "error.noKeyFor":
     "No API key saved for {provider}. Add one in Settings > Models.",
@@ -299,6 +312,24 @@ const de: Record<TranslationKey, string> = {
   "prompt.confirmReset":
     "System-Prompt auf den Standard zurücksetzen? Deine Anpassungen gehen verloren.",
 
+  "update.title": "Updates",
+  "update.latest": "Du hast die neueste Version ({version}).",
+  "update.downloading":
+    "Eine neue Version wird im Hintergrund geladen. Clippy nutzt sie ab dem nächsten Start.",
+  "update.ready":
+    "Eine neue Version ist bereit. Clippy nutzt sie nach einem Neustart.",
+  "update.available": "Clippy {version} ist verfügbar.",
+  "update.failed":
+    "Die Suche nach Updates hat nicht geklappt. Versuche es später noch einmal.",
+  "update.restart": "Jetzt neu starten",
+  "update.openPage": "Download-Seite öffnen",
+  "update.later": "Später",
+  "update.clickToRestart": "Klicke hier, um Clippy jetzt neu zu starten.",
+  "update.clickToOpen": "Klicke hier, um sie herunterzuladen.",
+  "update.noticeReady": "Eine neue Version ist bereit.",
+  "advanced.autoUpdate": "Automatisch aktualisieren",
+  "advanced.announceUpdates": "Auf neue Versionen hinweisen",
+  "advanced.checkForUpdates": "Jetzt nach Updates suchen",
   "advanced.legend": "Konfiguration",
   "advanced.text":
     "Clippy speichert seine Konfiguration in JSON-Dateien. Starte Clippy nach dem Bearbeiten neu.",
@@ -351,9 +382,6 @@ const de: Record<TranslationKey, string> = {
   "menu.logsError":
     "Die Protokolle konnten nicht geöffnet werden. Der Fehler war: {error}",
 
-  "update.title": "Update-Prüfung",
-  "update.noFeed":
-    "Dies ist eine angepasste Version von Clippy ohne Update-Kanal. Zum Aktualisieren installierst du eine neuere Setup-Datei.",
   "error.noKey":
     "Noch kein API-Schlüssel gespeichert. Füge einen unter Einstellungen > Modelle hinzu.",
   "error.noKeyFor":

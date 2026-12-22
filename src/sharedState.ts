@@ -78,7 +78,8 @@ export interface SettingsState {
   clippyZoom?: number;
   defaultFont: DefaultFont;
   defaultFontSize: number;
-  disableAutoUpdate?: boolean;
+  // Look for new versions regularly
+  autoUpdate?: boolean;
 }
 
 export const MIN_CLIPPY_ZOOM = 0.5;
@@ -150,8 +151,7 @@ export const DEFAULT_SETTINGS: SettingsState = {
   animationFrequency: "medium",
   defaultFont: "System Default",
   defaultFontSize: 12,
-  // This build is not published through the upstream update feed
-  disableAutoUpdate: true,
+  autoUpdate: true,
 };
 
 export const EMPTY_SHARED_STATE: SharedState = {
