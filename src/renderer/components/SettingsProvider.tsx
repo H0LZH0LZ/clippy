@@ -4,6 +4,7 @@ import {
   ChatProvider,
   PROVIDER_LABELS,
   getActiveProvider,
+  isAutoModeActive,
 } from "../../sharedState";
 import { KeyStorageNote, ProviderSetup } from "./ProviderSetup";
 import { useTranslation } from "../contexts/useTranslation";
@@ -18,11 +19,28 @@ export const SettingsProvider: React.FC = () => {
     claude: !!settings.hasClaudeKey,
     gemini: !!settings.hasGeminiKey,
   };
+  const hasBothKeys = hasKey.claude && hasKey.gemini;
+  const isAuto = isAutoModeActive(settings);
 
   return (
     <>
       <fieldset>
         <legend>{t("provider.who")}</legend>
+        <div className="field-row">
+          <input
+            type="radio"
+            id="provider-auto"
+            name="provider"
+            disabled={!hasBothKeys}
+            checked={isAuto}
+            onChange={() => clippyApi.setState("settings.providerMode", "auto")}
+          />
+          <label htmlFor="provider-auto">
+            <strong>{t("provider.auto")}</strong>:{" "}
+            {t("provider.autoDescription")}
+            {hasBothKeys ? "" : t("provider.autoNeedsKeys")}
+          </label>
+        </div>
         {PROVIDERS.map((key) => (
           <div className="field-row" key={key}>
             <input
@@ -30,8 +48,11 @@ export const SettingsProvider: React.FC = () => {
               id={`provider-${key}`}
               name="provider"
               disabled={!hasKey[key]}
-              checked={activeProvider === key}
-              onChange={() => clippyApi.setState("settings.provider", key)}
+              checked={!isAuto && activeProvider === key}
+              onChange={() => {
+                clippyApi.setState("settings.providerMode", "manual");
+                clippyApi.setState("settings.provider", key);
+              }}
             />
             <label htmlFor={`provider-${key}`}>
               <strong>{PROVIDER_LABELS[key]}</strong>:{" "}

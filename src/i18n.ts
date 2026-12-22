@@ -73,6 +73,10 @@ const en = {
 
   // Provider
   "provider.who": "Who answers?",
+  "provider.auto": "Automatic",
+  "provider.autoDescription":
+    "short questions go to Gemini, demanding ones to Claude",
+  "provider.autoNeedsKeys": " (needs a key for both providers)",
   "provider.claudeDescription": "Anthropic's Claude",
   "provider.geminiDescription": "Google's Gemini",
   "provider.needsKey": " (add an API key below first)",
@@ -147,6 +151,8 @@ const en = {
   "update.noFeed":
     "This is a custom build of Clippy without an update feed. To update, install a newer setup file.",
   "error.noKey": "No API key saved yet. Add one in Settings > Provider.",
+  "error.noKeyFor":
+    "No API key saved for {provider}. Add one in Settings > Provider.",
   "error.keyRejected":
     "The API key was rejected. Check it in Settings > Provider.",
   "error.modelNotFound":
@@ -212,6 +218,10 @@ const de: Record<TranslationKey, string> = {
   "appearance.reset": "Zurücksetzen",
 
   "provider.who": "Wer antwortet?",
+  "provider.auto": "Automatisch",
+  "provider.autoDescription":
+    "kurze Fragen an Gemini, anspruchsvolle an Claude",
+  "provider.autoNeedsKeys": " (braucht einen Schlüssel für beide Anbieter)",
   "provider.claudeDescription": "Claude von Anthropic",
   "provider.geminiDescription": "Gemini von Google",
   "provider.needsKey": " (zuerst unten einen API-Schlüssel hinzufügen)",
@@ -282,6 +292,8 @@ const de: Record<TranslationKey, string> = {
     "Dies ist eine angepasste Version von Clippy ohne Update-Kanal. Zum Aktualisieren installierst du eine neuere Setup-Datei.",
   "error.noKey":
     "Noch kein API-Schlüssel gespeichert. Füge einen unter Einstellungen > Anbieter hinzu.",
+  "error.noKeyFor":
+    "Für {provider} ist kein API-Schlüssel gespeichert. Füge ihn unter Einstellungen > Anbieter hinzu.",
   "error.keyRejected":
     "Der API-Schlüssel wurde abgelehnt. Prüfe ihn unter Einstellungen > Anbieter.",
   "error.modelNotFound":

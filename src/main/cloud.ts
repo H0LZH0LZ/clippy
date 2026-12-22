@@ -10,10 +10,14 @@ import {
   DEFAULT_GEMINI_MODEL,
   PROVIDER_LABELS,
   getActiveProvider,
+  isAutoModeActive,
 } from "../sharedState";
+import { parseProviderCommand, pickProvider } from "../router";
 import {
   CloudChatMessage,
   CloudKeyResult,
+  CloudModel,
+  CloudModelsResult,
   CloudPromptRequest,
   CloudPromptResult,
 } from "../types/interfaces";
@@ -22,6 +26,11 @@ import { getStateManager } from "./state";
 import { Language, translate } from "../i18n";
 
 const MAX_OUTPUT_TOKENS = 4096;
+const MODEL_CACHE_MS = 10 * 60 * 1000;
+const MAX_LISTED_MODELS = 200;
+// Gemini lists many models that cannot hold a text chat
+const GEMINI_NON_CHAT =
+  /embedding|imagen|image|tts|audio|live|veo|aqa|robotics|computer-use/i;
 
 type CredentialStore = Partial<Record<ChatProvider, string>>;
 
@@ -45,6 +54,9 @@ export class CloudManager {
   private store = new Store<CredentialStore>({ name: "credentials" });
   private sessionKeys: CredentialStore = {};
   private requests = new Map<string, AbortController>();
+  private modelCache: Partial<
+    Record<ChatProvider, { models: CloudModel[]; fetchedAt: number }>
+  > = {};
 
   public hasApiKey(provider: ChatProvider): boolean {
     return !!this.getApiKey(provider);
@@ -72,6 +84,7 @@ export class CloudManager {
       this.store.delete(provider);
     }
 
+    delete this.modelCache[provider];
     this.syncKeyState();
     getLogger().info(`Cloud: API key set for ${provider}`, { persisted });
 
@@ -81,8 +94,45 @@ export class CloudManager {
   public clearApiKey(provider: ChatProvider) {
     this.store.delete(provider);
     delete this.sessionKeys[provider];
+    delete this.modelCache[provider];
     this.syncKeyState();
     getLogger().info(`Cloud: API key removed for ${provider}`);
+  }
+
+  /**
+   * The models the saved key can use, straight from the provider, so new
+   * models show up without an app update. Cached briefly to keep the
+   * settings snappy.
+   */
+  public async listModels(provider: ChatProvider): Promise<CloudModelsResult> {
+    const apiKey = this.getApiKey(provider);
+
+    if (!apiKey) {
+      return { ok: false, models: [] };
+    }
+
+    const cached = this.modelCache[provider];
+
+    if (cached && Date.now() - cached.fetchedAt < MODEL_CACHE_MS) {
+      return { ok: true, models: cached.models };
+    }
+
+    try {
+      const models =
+        provider === "claude"
+          ? await listClaudeModels(apiKey)
+          : await listGeminiModels(apiKey);
+
+      this.modelCache[provider] = { models, fetchedAt: Date.now() };
+
+      return { ok: true, models };
+    } catch (error) {
+      const language = getStateManager().store.get("settings").language;
+      const message = describeError(error, language);
+      getLogger().warn(`Cloud: could not list ${provider} models`, message);
+
+      return { ok: false, models: [], error: message };
+    }
   }
 
   public abort(requestUUID: string) {
@@ -93,60 +143,102 @@ export class CloudManager {
     sender: WebContents,
     request: CloudPromptRequest,
   ): Promise<CloudPromptResult> {
-    const settings = getStateManager().store.get("settings");
-    const provider = getActiveProvider({
-      ...settings,
+    const stored = getStateManager().store.get("settings");
+    const settings = {
+      ...stored,
       hasClaudeKey: this.hasApiKey("claude"),
       hasGeminiKey: this.hasApiKey("gemini"),
-    });
-    const apiKey = provider ? this.getApiKey(provider) : undefined;
+    };
+    const hasKey = (provider: ChatProvider) => this.hasApiKey(provider);
+    const messages = normalizeMessages(request.messages);
+    const last = messages[messages.length - 1];
 
-    if (!provider || !apiKey) {
+    if (!getActiveProvider(settings) || !last || last.role !== "user") {
       return {
         ok: false,
         error: translate(settings.language, "error.noKey"),
       };
     }
 
+    // 1. A leading /claude or /gemini picks the provider for this message
+    const command = parseProviderCommand(last.content);
+
+    if (command.provider && !hasKey(command.provider)) {
+      return {
+        ok: false,
+        error: translate(settings.language, "error.noKeyFor", {
+          provider: PROVIDER_LABELS[command.provider],
+        }),
+      };
+    }
+
+    if (command.provider && command.text.trim()) {
+      last.content = command.text;
+    }
+
+    // 2. Otherwise automatic mode decides, or the selected provider answers
+    const isAuto = isAutoModeActive(settings);
+    const provider: ChatProvider =
+      command.provider ||
+      (isAuto ? pickProvider(last.content) : getActiveProvider(settings)!);
+    // In automatic mode the other provider steps in if the first one fails
+    const other: ChatProvider = provider === "claude" ? "gemini" : "claude";
+    const candidates: ChatProvider[] =
+      isAuto && !command.provider ? [provider, other] : [provider];
+
     const controller = new AbortController();
     this.requests.set(request.requestUUID, controller);
 
-    const params: StreamParams = {
-      apiKey,
-      model:
-        provider === "claude"
-          ? settings.claudeModel || DEFAULT_CLAUDE_MODEL
-          : settings.geminiModel || DEFAULT_GEMINI_MODEL,
-      systemPrompt: request.systemPrompt,
-      messages: normalizeMessages(request.messages),
-      signal: controller.signal,
-      onText: (text: string) => {
-        if (text && !sender.isDestroyed()) {
-          sender.send(IpcMessages.CLOUD_CHUNK, request.requestUUID, text);
-        }
-      },
-    };
+    let lastError = "";
 
     try {
-      if (provider === "claude") {
-        await streamClaude(params);
-      } else {
-        await streamGemini(params);
+      for (const candidate of candidates) {
+        let hasSentText = false;
+
+        const params: StreamParams = {
+          apiKey: this.getApiKey(candidate)!,
+          model:
+            candidate === "claude"
+              ? settings.claudeModel || DEFAULT_CLAUDE_MODEL
+              : settings.geminiModel || DEFAULT_GEMINI_MODEL,
+          systemPrompt: request.systemPrompt,
+          messages,
+          signal: controller.signal,
+          onText: (text: string) => {
+            if (text && !sender.isDestroyed()) {
+              hasSentText = true;
+              sender.send(IpcMessages.CLOUD_CHUNK, request.requestUUID, text);
+            }
+          },
+        };
+
+        try {
+          if (candidate === "claude") {
+            await streamClaude(params);
+          } else {
+            await streamGemini(params);
+          }
+
+          return { ok: true, provider: candidate };
+        } catch (error) {
+          if (controller.signal.aborted) {
+            return { ok: false, aborted: true, provider: candidate };
+          }
+
+          lastError = describeError(error, settings.language);
+          getLogger().warn(
+            `Cloud: ${PROVIDER_LABELS[candidate]} request failed`,
+            lastError,
+          );
+
+          // Part of an answer is already on screen: do not start over
+          if (hasSentText) {
+            break;
+          }
+        }
       }
 
-      return { ok: true };
-    } catch (error) {
-      if (controller.signal.aborted) {
-        return { ok: false, aborted: true };
-      }
-
-      const message = describeError(error, settings.language);
-      getLogger().warn(
-        `Cloud: ${PROVIDER_LABELS[provider]} request failed`,
-        message,
-      );
-
-      return { ok: false, error: message };
+      return { ok: false, error: lastError };
     } finally {
       this.requests.delete(request.requestUUID);
     }
@@ -229,6 +321,52 @@ async function streamGemini(params: StreamParams) {
 
     params.onText(chunk.text || "");
   }
+}
+
+async function listClaudeModels(apiKey: string): Promise<CloudModel[]> {
+  const client = new Anthropic({ apiKey });
+  const found: Array<CloudModel & { createdAt: string }> = [];
+
+  for await (const model of client.models.list({ limit: 100 })) {
+    found.push({
+      id: model.id,
+      label: model.display_name || model.id,
+      createdAt: model.created_at || "",
+    });
+
+    if (found.length >= MAX_LISTED_MODELS) {
+      break;
+    }
+  }
+
+  // Newest first
+  found.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
+  return found.map(({ id, label }) => ({ id, label }));
+}
+
+async function listGeminiModels(apiKey: string): Promise<CloudModel[]> {
+  const client = new GoogleGenAI({ apiKey });
+  const pager = await client.models.list({ config: { pageSize: 100 } });
+  const found: CloudModel[] = [];
+
+  for await (const model of pager) {
+    const id = (model.name || "").replace(/^models\//, "");
+    const canChat = (model.supportedActions || []).includes("generateContent");
+
+    if (id.startsWith("gemini") && canChat && !GEMINI_NON_CHAT.test(id)) {
+      found.push({ id, label: model.displayName || id });
+    }
+
+    if (found.length >= MAX_LISTED_MODELS) {
+      break;
+    }
+  }
+
+  // Higher version numbers first
+  found.sort((a, b) => b.id.localeCompare(a.id, undefined, { numeric: true }));
+
+  return found;
 }
 
 /**

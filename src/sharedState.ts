@@ -15,6 +15,8 @@ export type DefaultFontSize = number;
 import type { Language } from "./i18n";
 
 export type ChatProvider = "claude" | "gemini";
+// manual: always the selected provider. auto: picked per message.
+export type ProviderMode = "manual" | "auto";
 export type BubbleColor = "yellow" | "white" | "darkgray";
 export const BUBBLE_COLORS: BubbleColor[] = ["yellow", "white", "darkgray"];
 export const MAX_BUBBLE_TRANSPARENCY = 90;
@@ -22,6 +24,7 @@ export const MAX_BUBBLE_TRANSPARENCY = 90;
 export interface SettingsState {
   // Which hosted model answers. Undefined until the first key has been saved.
   provider?: ChatProvider;
+  providerMode?: ProviderMode;
   claudeModel?: string;
   geminiModel?: string;
   systemPrompt?: string;
@@ -62,6 +65,7 @@ export const PROVIDER_LABELS: Record<ChatProvider, string> = {
 };
 
 export const DEFAULT_SETTINGS: SettingsState = {
+  providerMode: "manual",
   claudeModel: DEFAULT_CLAUDE_MODEL,
   geminiModel: DEFAULT_GEMINI_MODEL,
   systemPrompt: DEFAULT_SYSTEM_PROMPT,
@@ -104,4 +108,16 @@ export function getActiveProvider(
   if (hasKey.gemini) return "gemini";
 
   return undefined;
+}
+
+/**
+ * Automatic choice needs both providers. With only one key it behaves like
+ * the manual mode.
+ */
+export function isAutoModeActive(settings: SettingsState): boolean {
+  return (
+    settings.providerMode === "auto" &&
+    !!settings.hasClaudeKey &&
+    !!settings.hasGeminiKey
+  );
 }

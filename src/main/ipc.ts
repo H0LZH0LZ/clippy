@@ -95,6 +95,9 @@ export function setupIpcListeners() {
     (_, provider: ChatProvider, apiKey: string) =>
       getCloudManager().setApiKey(provider, apiKey),
   );
+  ipcMain.handle(IpcMessages.CLOUD_LIST_MODELS, (_, provider: ChatProvider) =>
+    getCloudManager().listModels(provider),
+  );
   ipcMain.handle(IpcMessages.CLOUD_CLEAR_API_KEY, (_, provider: ChatProvider) =>
     getCloudManager().clearApiKey(provider),
   );

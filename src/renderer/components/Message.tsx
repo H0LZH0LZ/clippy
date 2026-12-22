@@ -2,6 +2,7 @@ import Markdown from "react-markdown";
 import questionIcon from "../images/icons/question.png";
 import defaultClippy from "../images/animations/Default.png";
 import { MessageRecord } from "../../types/interfaces";
+import { ChatProvider, PROVIDER_LABELS } from "../../sharedState";
 
 export interface Message extends MessageRecord {
   id: string;
@@ -36,6 +37,13 @@ export function Message({ message }: { message: Message }) {
             {message.content}
           </Markdown>
         )}
+        {message.sender === "clippy" &&
+          message.provider &&
+          PROVIDER_LABELS[message.provider as ChatProvider] && (
+            <div className="message-provider">
+              {PROVIDER_LABELS[message.provider as ChatProvider]}
+            </div>
+          )}
       </div>
     </div>
   );

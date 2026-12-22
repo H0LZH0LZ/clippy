@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { clippyApi } from "../clippyApi";
 import { useSharedState } from "../contexts/SharedStateContext";
@@ -9,6 +9,7 @@ import {
   PROVIDER_LABELS,
 } from "../../sharedState";
 import { Language } from "../../i18n";
+import { CloudModel } from "../../types/interfaces";
 import { useTranslation } from "../contexts/useTranslation";
 
 type ProviderGuide = {
@@ -164,6 +165,36 @@ export const ProviderSetup: React.FC<ProviderSetupProps> = ({
   const [apiKey, setApiKey] = useState("");
   const [tempModel, setTempModel] = useState(model);
   const [notice, setNotice] = useState("");
+  const [models, setModels] = useState<CloudModel[]>([]);
+
+  // Ask the provider which models exist, so new ones appear by themselves
+  useEffect(() => {
+    let isCurrent = true;
+
+    if (!hasKey || !showModel) {
+      setModels([]);
+      return;
+    }
+
+    clippyApi.listCloudModels(provider).then((result) => {
+      if (isCurrent) {
+        setModels(result.ok ? result.models : []);
+      }
+    });
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [provider, hasKey, showModel]);
+
+  useEffect(() => {
+    setTempModel(model);
+  }, [model]);
+
+  // The saved model stays selectable even if the provider no longer lists it
+  const modelOptions = models.some((entry) => entry.id === model)
+    ? models
+    : [{ id: model, label: model }, ...models];
 
   const handleSaveKey = async () => {
     const result = await clippyApi.setCloudApiKey(provider, apiKey);
@@ -241,14 +272,30 @@ export const ProviderSetup: React.FC<ProviderSetupProps> = ({
       {showModel && (
         <div className="field-row-stacked">
           <label htmlFor={`${provider}-model`}>{t("provider.model")}</label>
-          <input
-            id={`${provider}-model`}
-            type="text"
-            spellCheck={false}
-            value={tempModel}
-            onChange={(e) => setTempModel(e.target.value)}
-            onBlur={handleModelBlur}
-          />
+          {models.length > 0 ? (
+            <select
+              id={`${provider}-model`}
+              value={model}
+              onChange={(e) => clippyApi.setState(modelSetting, e.target.value)}
+            >
+              {modelOptions.map((entry) => (
+                <option key={entry.id} value={entry.id}>
+                  {entry.label === entry.id
+                    ? entry.id
+                    : `${entry.label} (${entry.id})`}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <input
+              id={`${provider}-model`}
+              type="text"
+              spellCheck={false}
+              value={tempModel}
+              onChange={(e) => setTempModel(e.target.value)}
+              onBlur={handleModelBlur}
+            />
+          )}
         </div>
       )}
     </fieldset>

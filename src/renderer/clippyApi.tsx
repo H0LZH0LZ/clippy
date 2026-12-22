@@ -4,6 +4,7 @@ import {
   ChatWithMessages,
   ClippyDebugInfo,
   CloudKeyResult,
+  CloudModelsResult,
   CloudPromptRequest,
   Versions,
 } from "../types/interfaces";
@@ -51,13 +52,14 @@ export type ClippyApi = {
   cloudPrompt: (
     request: CloudPromptRequest,
     onChunk: (text: string) => void,
-  ) => Promise<void>;
+  ) => Promise<"claude" | "gemini" | undefined>;
   cloudAbort: (requestUUID: string) => Promise<void>;
   setCloudApiKey: (
     provider: ChatProvider,
     apiKey: string,
   ) => Promise<CloudKeyResult>;
   clearCloudApiKey: (provider: ChatProvider) => Promise<void>;
+  listCloudModels: (provider: ChatProvider) => Promise<CloudModelsResult>;
   // Clipboard
   clipboardWrite: (data: Data) => Promise<void>;
 };

@@ -90,7 +90,7 @@ export function Chat({ style }: ChatProps) {
           content: m.content,
         }));
 
-      await clippyApi.cloudPrompt(
+      const answeredBy = await clippyApi.cloudPrompt(
         { requestUUID, messages: history, systemPrompt: getSystemPrompt() },
         handleChunk,
       );
@@ -107,6 +107,7 @@ export function Chat({ style }: ChatProps) {
         content: filteredContent,
         sender: "clippy",
         createdAt: Date.now(),
+        provider: answeredBy,
       };
 
       addMessage(assistantMessage);

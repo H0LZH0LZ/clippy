@@ -48,6 +48,13 @@ export class StateManager {
   private ensureCorrectSettingsState() {
     const settings = this.store.get("settings");
 
+    if (
+      settings.providerMode !== "auto" &&
+      settings.providerMode !== "manual"
+    ) {
+      settings.providerMode = DEFAULT_SETTINGS.providerMode;
+    }
+
     if (!settings.claudeModel) {
       settings.claudeModel = DEFAULT_SETTINGS.claudeModel;
     }

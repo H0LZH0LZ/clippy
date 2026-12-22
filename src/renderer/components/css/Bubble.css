@@ -714,3 +714,10 @@
 .speech-bubble table > tbody > tr:not(.highlighted) > td {
   background: transparent;
 }
+
+/* Small note under an answer naming the provider that wrote it */
+.speech-bubble .message-provider {
+  margin: 2px 0 4px 0;
+  font-size: 0.85em;
+  color: var(--bubble-muted);
+}

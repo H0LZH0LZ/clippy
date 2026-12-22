@@ -3,6 +3,8 @@ export interface MessageRecord {
   content?: string;
   sender: "user" | "clippy";
   createdAt: number;
+  // Which provider wrote an answer ("claude" or "gemini")
+  provider?: string;
 }
 
 export interface ChatRecord {
@@ -50,6 +52,8 @@ export interface CloudPromptRequest {
 
 export interface CloudPromptResult {
   ok: boolean;
+  // The provider that answered
+  provider?: "claude" | "gemini";
   aborted?: boolean;
   error?: string;
 }
@@ -58,4 +62,15 @@ export interface CloudKeyResult {
   ok: boolean;
   // False when the OS offers no secure storage and the key only lives until the app quits
   persisted: boolean;
+}
+
+export interface CloudModel {
+  id: string;
+  label: string;
+}
+
+export interface CloudModelsResult {
+  ok: boolean;
+  models: CloudModel[];
+  error?: string;
 }
