@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { clippyApi } from "../clippyApi";
+import { animator } from "../clippy-animation-helpers";
 import { Chat } from "./Chat";
 import { Settings } from "./Settings";
 import { useBubbleView } from "../contexts/BubbleViewContext";
@@ -139,7 +140,13 @@ function SwapLabel({ label, activeLabel, isActive }: SwapLabelProps) {
 export function Bubble() {
   const { currentView, setCurrentView } = useBubbleView();
   const { currentWindow } = useWindow();
-  const { setIsChatWindowOpen } = useChat();
+  const {
+    setIsChatWindowOpen,
+    startNewChat,
+    messages,
+    status,
+    isModelLoaded,
+  } = useChat();
   const { settings } = useSharedState();
   const { t } = useTranslation();
   const bubbleColor: BubbleColor =
@@ -266,6 +273,13 @@ export function Bubble() {
     }
   }, [setCurrentView, currentView]);
 
+  // The old chat stays in the chat history
+  const handleNewChatClick = useCallback(async () => {
+    animator.react("newChat");
+    await startNewChat();
+    frameRef.current?.querySelector<HTMLElement>(".chat-input")?.focus();
+  }, [startNewChat]);
+
   return (
     <div
       className={frameClass}
@@ -285,7 +299,21 @@ export function Bubble() {
       )}
       <div className="bubble-container speech-bubble">
         <div className="speech-bubble-header app-drag" ref={headerRef}>
-          <div className="speech-bubble-title">{title}</div>
+          <div className="speech-bubble-title">
+            {isChat && isModelLoaded ? (
+              <button
+                className="new-chat-button app-no-drag"
+                title={t("bubble.newChatHint")}
+                // An answer that is still coming in belongs to the old chat
+                disabled={messages.length === 0 || status !== "idle"}
+                onClick={handleNewChatClick}
+              >
+                + {t("menu.newChat")}
+              </button>
+            ) : (
+              title
+            )}
+          </div>
           <div className="app-no-drag" style={{ display: "flex", gap: "2px" }}>
             <button onClick={handleChatsClick}>
               <SwapLabel

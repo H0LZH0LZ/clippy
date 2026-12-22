@@ -125,6 +125,7 @@ const en = {
   "menu.file": "File",
   "menu.view": "View",
   "menu.newChat": "New Chat",
+  "bubble.newChatHint": "Start a new chat. The old one stays under Chats.",
   "menu.quit": "Quit Clippy",
   "menu.settings": "Settings",
   "menu.language": "Language",
@@ -264,6 +265,8 @@ const de: Record<TranslationKey, string> = {
   "menu.file": "Datei",
   "menu.view": "Ansicht",
   "menu.newChat": "Neuer Chat",
+  "bubble.newChatHint":
+    "Neuen Chat beginnen. Der alte bleibt unter „Chats“ erhalten.",
   "menu.quit": "Clippy beenden",
   "menu.settings": "Einstellungen",
   "menu.language": "Sprache",

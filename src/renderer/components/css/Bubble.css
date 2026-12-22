@@ -62,6 +62,10 @@
 .speech-bubble-title {
   flex: 1;
   font-weight: bold;
+  min-width: 0;
+  /* Room for the frame of the button inside */
+  margin-left: -9px;
+  padding-left: 9px;
   color: var(--bubble-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -160,6 +164,21 @@
 /* Same size as at rest, so nothing moves while the button is pressed */
 .speech-bubble .speech-bubble-header button:active:not(:disabled) {
   padding: 1px 8px;
+}
+
+.speech-bubble .speech-bubble-header .new-chat-button {
+  max-width: 100%;
+  min-width: 0;
+  /* The text lines up with the messages below */
+  margin-left: -9px;
+  overflow: hidden;
+  font-weight: normal;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.speech-bubble .speech-bubble-header .new-chat-button:disabled {
+  opacity: 0.5;
 }
 
 /* Both labels of a header button share one cell. The button is always as wide
