@@ -35,6 +35,7 @@ const clippyApi: ClippyApi = {
   },
   popupAppMenu: () => ipcRenderer.invoke(IpcMessages.POPUP_APP_MENU),
   startVoiceInput: () => ipcRenderer.invoke(IpcMessages.START_VOICE_INPUT),
+  isStartedByUser: () => ipcRenderer.invoke(IpcMessages.IS_STARTED_BY_USER),
   getCursorOffset: () => ipcRenderer.invoke(IpcMessages.GET_CURSOR_OFFSET),
   onClippyEvent: (callback: (event: ClippyEvent) => void) => {
     ipcRenderer.on(IpcMessages.CLIPPY_EVENT, (_event, event: ClippyEvent) =>

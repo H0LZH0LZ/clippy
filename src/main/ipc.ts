@@ -18,6 +18,7 @@ import { getDebugManager } from "./debug";
 import { getCloudManager } from "./cloud";
 import { ChatProvider } from "../sharedState";
 import { startVoiceInput } from "./voice";
+import { isAutostart } from "./autostart";
 
 export function setupIpcListeners() {
   // Window
@@ -29,6 +30,10 @@ export function setupIpcListeners() {
   );
   ipcMain.handle(IpcMessages.POPUP_APP_MENU, () => getMainAppMenu().popup());
   ipcMain.handle(IpcMessages.START_VOICE_INPUT, () => startVoiceInput());
+  ipcMain.handle(
+    IpcMessages.IS_STARTED_BY_USER,
+    () => !isAutostart(process.argv),
+  );
   ipcMain.handle(IpcMessages.GET_CURSOR_OFFSET, () => getCursorOffset());
 
   // App

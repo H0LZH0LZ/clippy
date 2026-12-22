@@ -3,6 +3,18 @@ import { app } from "electron";
 
 import { getLogger } from "./logger";
 
+// Passed by the login item, to tell it apart from a start by the user
+const AUTOSTART_ARG = "--autostart";
+
+/**
+ * Check if the app was started at sign-in and not by the user
+ *
+ * @param argv The arguments the app was started with
+ */
+export function isAutostart(argv: string[]): boolean {
+  return argv.includes(AUTOSTART_ARG);
+}
+
 /**
  * On Windows the app is installed by Squirrel. The login item has to start
  * the stable `Update.exe` stub rather than the versioned app folder, which
@@ -20,7 +32,15 @@ function getLoginItemOptions(): { path?: string; args?: string[] } {
     "Update.exe",
   );
 
-  return { path: updateExe, args: ["--processStart", `"${exeName}"`] };
+  return {
+    path: updateExe,
+    args: [
+      "--processStart",
+      `"${exeName}"`,
+      "--process-start-args",
+      `"${AUTOSTART_ARG}"`,
+    ],
+  };
 }
 
 /**

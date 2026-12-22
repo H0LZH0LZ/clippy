@@ -14,7 +14,7 @@ import {
 } from "./windows";
 import { setupAutoUpdater } from "./update";
 import { setupAppMenu } from "./menu";
-import { applyOpenAtLogin } from "./autostart";
+import { applyOpenAtLogin, isAutostart } from "./autostart";
 import { getStateManager } from "./state";
 
 // Without a taskbar button, starting Clippy again is the way to bring it to
@@ -25,7 +25,9 @@ if (!isFirstInstance) {
   app.quit();
 }
 
-app.on("second-instance", showMainWindow);
+app.on("second-instance", (_event, argv) => {
+  showMainWindow({ openChat: !isAutostart(argv) });
+});
 
 async function onReady() {
   if (!isFirstInstance) {

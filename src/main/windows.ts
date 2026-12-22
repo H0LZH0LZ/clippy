@@ -427,9 +427,11 @@ export function getCursorOffset(): { x: number; y: number } | null {
 }
 
 /**
- * Bring the character to the front, for example after a second start
+ * Bring the character to the front after a second start
+ *
+ * @param options.openChat Also open the speech bubble with the chat
  */
-export function showMainWindow() {
+export function showMainWindow({ openChat }: { openChat: boolean }) {
   const window = getMainWindow();
 
   if (!window || window.isDestroyed()) {
@@ -444,6 +446,17 @@ export function showMainWindow() {
   window.moveTop();
   window.focus();
   sendClippyEvent("attention");
+
+  if (!openChat) {
+    return;
+  }
+
+  if (getChatWindow()?.isVisible()) {
+    showChatWindow();
+  } else {
+    // The renderer creates the bubble and keeps track of it being open
+    window.webContents.send(IpcMessages.SET_BUBBLE_VIEW, "chat");
+  }
 }
 
 /**

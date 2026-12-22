@@ -46,6 +46,16 @@ export function Clippy() {
     return () => clippyApi.offToggleBubble();
   }, [toggleChat]);
 
+  // Whoever starts Clippy wants to chat. At sign-in only the character shows,
+  // unless the settings say otherwise.
+  useEffect(() => {
+    clippyApi.isStartedByUser().then((isStartedByUser) => {
+      if (isStartedByUser) {
+        setIsChatWindowOpen(true);
+      }
+    });
+  }, [setIsChatWindowOpen]);
+
   useEffect(() => {
     animator.start(setAnimation);
 
