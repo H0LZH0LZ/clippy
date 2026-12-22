@@ -62,6 +62,10 @@ the model of each provider, or you set it in **Settings > Models**.
 **Updates:** on Windows Clippy looks for new versions by itself, downloads them in the background and uses them from the
 next start on. Clippy gives you a hint when it is ready. On macOS and Linux it tells you about them. This can be switched off in **Settings > About**.
 
+| Settings: Appearance | Settings: Models | Settings: About |
+|---|---|---|
+| <img src="web/img/darstellung-en.png" alt="Settings: Appearance" width="260"> | <img src="web/img/modelle-en.png" alt="Settings: Models" width="260"> | <img src="web/img/info-en.png" alt="Settings: About" width="260"> |
+
 ## Compared with the original
 | | Original | This edition |
 |---|---|---|

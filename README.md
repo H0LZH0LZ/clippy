@@ -64,6 +64,10 @@ anderer ein. Welches Modell je Anbieter antwortet, wählt Clippy ebenfalls selbs
 **Updates:** Unter Windows sucht Clippy selbst nach neuen Versionen, lädt sie im Hintergrund und nutzt sie ab dem nächsten
 Start. Clippy gibt einen Hinweis, sobald es so weit ist. Auf Mac und Linux weist es darauf hin. Abschalten lässt sich das unter **Einstellungen > Info**.
 
+| Einstellungen: Darstellung | Einstellungen: Modelle | Einstellungen: Info |
+|---|---|---|
+| <img src="web/img/darstellung-de.png" alt="Einstellungen: Darstellung" width="260"> | <img src="web/img/modelle-de.png" alt="Einstellungen: Modelle" width="260"> | <img src="web/img/info-de.png" alt="Einstellungen: Info" width="260"> |
+
 ## Vergleich mit dem Original
 | | Original | Diese Fassung |
 |---|---|---|
