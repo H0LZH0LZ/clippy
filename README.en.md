@@ -60,7 +60,7 @@ the model of each provider, or you set it in **Settings > Models**.
 | <img src="web/img/chat-yellow-en.png" alt="Yellow speech bubble" width="260"> | <img src="web/img/chat-white-en.png" alt="White speech bubble" width="260"> | <img src="web/img/chat-darkgray-en.png" alt="Dark speech bubble" width="260"> |
 
 **Updates:** on Windows Clippy looks for new versions by itself, downloads them in the background and uses them from the
-next start on. Clippy gives you a hint when it is ready. On macOS and Linux it tells you about them. This can be switched off in **Settings > Advanced**.
+next start on. Clippy gives you a hint when it is ready. On macOS and Linux it tells you about them. This can be switched off in **Settings > About**.
 
 ## Compared with the original
 | | Original | This edition |

@@ -10,7 +10,6 @@ export type BubbleView =
   | "settings-appearance"
   | "settings-provider"
   | "settings-parameters"
-  | "settings-advanced"
   | "settings-about";
 
 type BubbleViewContextType = {

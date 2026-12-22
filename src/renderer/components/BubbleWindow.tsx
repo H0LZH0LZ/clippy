@@ -395,7 +395,7 @@ export function Bubble() {
             </div>
           </div>
         </div>
-        <div ref={hintRef}>
+        <div className="update-hint-area" ref={hintRef}>
           <UpdateHint />
         </div>
         <div

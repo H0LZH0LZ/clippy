@@ -3,7 +3,12 @@ import { useEffect, useState } from "react";
 import { Language } from "../../i18n";
 import { Versions } from "../../types/interfaces";
 import { clippyApi } from "../clippyApi";
+import { useSharedState } from "../contexts/SharedStateContext";
 import { useTranslation } from "../contexts/useTranslation";
+import { Checkbox } from "./Checkbox";
+
+// Only there the app can replace itself
+const IS_WINDOWS = navigator.userAgent.includes("Windows");
 
 const Link: React.FC<{ href: string; children: React.ReactNode }> = ({
   href,
@@ -26,34 +31,82 @@ const ILLUSTRATOR = (
   <Link href="https://www.kevanatteberry.com/">Kevan Atteberry</Link>
 );
 
+/**
+ * Automatic updates and the button to look for one right away
+ */
+const Updates: React.FC = () => {
+  const { settings } = useSharedState();
+  const { t } = useTranslation();
+
+  return (
+    <>
+      <Checkbox
+        id="autoUpdate"
+        label={t(IS_WINDOWS ? "update.auto" : "update.announce")}
+        checked={settings.autoUpdate !== false}
+        onChange={(checked) => {
+          clippyApi.setState("settings.autoUpdate", checked);
+        }}
+      />
+      <div className="button-row is-even">
+        <button onClick={() => clippyApi.checkForUpdates()}>
+          {t("update.check")}
+        </button>
+      </div>
+    </>
+  );
+};
+
+const Configuration: React.FC = () => {
+  const { t } = useTranslation();
+
+  return (
+    <fieldset>
+      <legend>{t("config.legend")}</legend>
+      <p>{t("config.text")}</p>
+      <div className="button-row is-even">
+        <button onClick={clippyApi.openStateInEditor}>
+          {t("config.open")}
+        </button>
+        <button onClick={clippyApi.openDebugStateInEditor}>
+          {t("config.openDebug")}
+        </button>
+      </div>
+    </fieldset>
+  );
+};
+
 type Section = { title: string; content: React.ReactNode };
 
 const SECTIONS: Record<Language, (versions: Partial<Versions>) => Section[]> = {
   de: (versions) => [
     {
-      title: "Version",
+      title: "Version und Updates",
       content: (
         <>
           <p>
             Clippy {versions.clippy || "–"} mit Electron{" "}
             {versions.electron || "–"}
           </p>
-          <p>Änderungen: © 2026 Christian Holz</p>
-          <p>Quelltext: {FORK}</p>
+          <Updates />
         </>
       ),
     },
     {
       title: "Neu in dieser Fassung",
       content: (
-        <p>
-          Clippy antwortet jetzt mit Claude, Gemini oder ChatGPT und wählt auf
-          Wunsch selbst das passende Modell. Aktuelles sucht Clippy bei Google
-          im Browser, und Fragen kannst du auch sprechen. Die Sprechblase gibt
-          es in drei Designs mit einstellbarer Transparenz, dazu lassen sich
-          Größe und Animationen von Clippy anpassen. Das Menü liegt neben der
-          Uhr, und die Oberfläche gibt es auf Deutsch und Englisch.
-        </p>
+        <>
+          <p>
+            Clippy antwortet jetzt mit Claude, Gemini oder ChatGPT und wählt auf
+            Wunsch selbst das passende Modell. Aktuelles sucht Clippy bei Google
+            im Browser, und Fragen kannst du auch sprechen. Die Sprechblase gibt
+            es in drei Designs mit einstellbarer Transparenz, dazu lassen sich
+            Größe und Animationen von Clippy anpassen. Das Menü liegt neben der
+            Uhr, und die Oberfläche gibt es auf Deutsch und Englisch.
+          </p>
+          <p>Änderungen: © 2026 Christian Holz</p>
+          <p>Quelltext: {FORK}</p>
+        </>
       ),
     },
     {
@@ -85,29 +138,32 @@ const SECTIONS: Record<Language, (versions: Partial<Versions>) => Section[]> = {
   ],
   en: (versions) => [
     {
-      title: "Version",
+      title: "Version and updates",
       content: (
         <>
           <p>
             Clippy {versions.clippy || "–"} with Electron{" "}
             {versions.electron || "–"}
           </p>
-          <p>Modifications: © 2026 Christian Holz</p>
-          <p>Source code: {FORK}</p>
+          <Updates />
         </>
       ),
     },
     {
       title: "New in this edition",
       content: (
-        <p>
-          Clippy now answers with Claude, Gemini or ChatGPT and picks the right
-          model by itself if you like. It looks up current topics on Google in
-          the browser, and you can also speak your questions. The speech bubble
-          comes in three designs with adjustable transparency, and the size and
-          animations of Clippy can be changed. The menu is next to the clock,
-          and the interface is available in English and German.
-        </p>
+        <>
+          <p>
+            Clippy now answers with Claude, Gemini or ChatGPT and picks the right
+            model by itself if you like. It looks up current topics on Google in
+            the browser, and you can also speak your questions. The speech bubble
+            comes in three designs with adjustable transparency, and the size and
+            animations of Clippy can be changed. The menu is next to the clock,
+            and the interface is available in English and German.
+          </p>
+          <p>Modifications: © 2026 Christian Holz</p>
+          <p>Source code: {FORK}</p>
+        </>
       ),
     },
     {
@@ -156,6 +212,7 @@ export const SettingsAbout: React.FC = () => {
           {content}
         </fieldset>
       ))}
+      <Configuration />
     </div>
   );
 };

@@ -40,7 +40,6 @@ const en = {
   "tab.appearance": "Appearance",
   "tab.provider": "Models",
   "tab.parameters": "Prompt",
-  "tab.advanced": "Advanced",
   "tab.about": "About",
 
   // Appearance
@@ -122,7 +121,7 @@ const en = {
   "prompt.confirmReset":
     "Reset the system prompt to the default? Your changes will be lost.",
 
-  // Advanced
+  // Configuration
   "update.title": "Updates",
   "update.latest": "You have the latest version ({version}).",
   "update.downloading":
@@ -135,15 +134,15 @@ const en = {
   "update.later": "Later",
   "update.clickToRestart": "Click here to restart Clippy now.",
   "update.clickToOpen": "Click here to download it.",
-  "update.noticeReady": "A new version is ready.",
-  "advanced.autoUpdate": "Update automatically",
-  "advanced.announceUpdates": "Tell me about new versions",
-  "advanced.checkForUpdates": "Look for updates now",
-  "advanced.legend": "Configuration",
-  "advanced.text":
+  "update.noticeReady": "New version ready",
+  "update.auto": "Update automatically",
+  "update.announce": "Tell me about new versions",
+  "update.check": "Look for updates now",
+  "config.legend": "Configuration",
+  "config.text":
     "Clippy keeps its configuration in JSON files. Restart Clippy after editing them.",
-  "advanced.openConfig": "Open configuration",
-  "advanced.openDebug": "Open debug file",
+  "config.open": "Open configuration",
+  "config.openDebug": "Open debug file",
 
   // About
 
@@ -234,7 +233,6 @@ const de: Record<TranslationKey, string> = {
   "tab.appearance": "Darstellung",
   "tab.provider": "Modelle",
   "tab.parameters": "Prompt",
-  "tab.advanced": "Erweitert",
   "tab.about": "Info",
 
   "appearance.language": "Sprache",
@@ -326,15 +324,15 @@ const de: Record<TranslationKey, string> = {
   "update.later": "Später",
   "update.clickToRestart": "Klicke hier, um Clippy jetzt neu zu starten.",
   "update.clickToOpen": "Klicke hier, um sie herunterzuladen.",
-  "update.noticeReady": "Eine neue Version ist bereit.",
-  "advanced.autoUpdate": "Automatisch aktualisieren",
-  "advanced.announceUpdates": "Auf neue Versionen hinweisen",
-  "advanced.checkForUpdates": "Jetzt nach Updates suchen",
-  "advanced.legend": "Konfiguration",
-  "advanced.text":
+  "update.noticeReady": "Neue Version bereit",
+  "update.auto": "Automatisch aktualisieren",
+  "update.announce": "Auf neue Versionen hinweisen",
+  "update.check": "Jetzt nach Updates suchen",
+  "config.legend": "Konfiguration",
+  "config.text":
     "Clippy speichert seine Konfiguration in JSON-Dateien. Starte Clippy nach dem Bearbeiten neu.",
-  "advanced.openConfig": "Konfiguration öffnen",
-  "advanced.openDebug": "Debug-Datei öffnen",
+  "config.open": "Konfiguration öffnen",
+  "config.openDebug": "Debug-Datei öffnen",
 
 
   "menu.file": "Datei",

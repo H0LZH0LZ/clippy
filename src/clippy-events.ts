@@ -25,7 +25,6 @@ export type ClippyEvent =
   | "viewAppearance"
   | "viewProvider"
   | "viewParameters"
-  | "viewAdvanced"
   | "viewAbout";
 
 // Length of the "GoodBye" animation plus a short pause

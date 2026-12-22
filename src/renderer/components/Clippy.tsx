@@ -20,7 +20,6 @@ const VIEW_EVENTS: Partial<Record<BubbleView, ClippyEvent>> = {
   "settings-appearance": "viewAppearance",
   "settings-provider": "viewProvider",
   "settings-parameters": "viewParameters",
-  "settings-advanced": "viewAdvanced",
   "settings-about": "viewAbout",
 };
 

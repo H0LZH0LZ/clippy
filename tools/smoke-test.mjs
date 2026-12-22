@@ -127,7 +127,7 @@ try {
   await wait(600);
 
   const tabs = await chat.run("document.querySelectorAll('[role=tab]').length");
-  check("shows the tabs", tabs === 5, tabs);
+  check("shows the tabs", tabs === 4, tabs);
 
   for (let tab = 0; tab < tabs; tab++) {
     await chat.run(`document.querySelectorAll('[role=tab]')[${tab}].click()`);

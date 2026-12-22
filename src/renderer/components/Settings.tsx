@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 
 import { TabList } from "./TabList";
 import { BubbleView, useBubbleView } from "../contexts/BubbleViewContext";
-import { SettingsAdvanced } from "./SettingsAdvanced";
 import { SettingsAppearance } from "./SettingsAppearance";
 import { SettingsAbout } from "./SettingsAbout";
 import { SettingsParameters } from "./SettingsParameters";
@@ -13,7 +12,6 @@ export type SettingsTab =
   | "appearance"
   | "provider"
   | "parameters"
-  | "advanced"
   | "about";
 
 export type SettingsProps = {
@@ -51,11 +49,6 @@ export const Settings: React.FC<SettingsProps> = ({ onClose }) => {
       key: "parameters",
       content: <SettingsParameters />,
     },
-    {
-      label: t("tab.advanced"),
-      key: "advanced",
-      content: <SettingsAdvanced />,
-    },
     { label: t("tab.about"), key: "about", content: <SettingsAbout /> },
   ];
 
@@ -84,7 +77,6 @@ function bubbleViewToSettingsTab(view: BubbleView): SettingsTab {
     "appearance",
     "provider",
     "parameters",
-    "advanced",
     "about",
   ] as const;
 

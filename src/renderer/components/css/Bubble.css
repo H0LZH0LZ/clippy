@@ -79,19 +79,31 @@
   container-type: inline-size;
 }
 
-/* Hint about a new version */
+/* Hint about a new version. The bubble measures the area, so the margin of the
+   hint has to stay inside of it. */
+.update-hint-area {
+  display: flow-root;
+  flex-shrink: 0;
+}
+
 .update-hint {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  margin: 0 14px;
+  margin: 0 14px 8px;
   padding: 6px 0 8px;
   border-bottom: 1px solid var(--bubble-soft);
 }
 
 .update-hint span {
   flex: 1 1 auto;
+}
+
+/* Both move to the next line together */
+.update-hint-buttons {
+  display: flex;
+  gap: 6px;
 }
 
 .speech-bubble-content {
@@ -1301,6 +1313,10 @@
 
 .speech-bubble .about p + p {
   margin-top: 6px;
+}
+
+.speech-bubble .about p + :not(p) {
+  margin-top: 8px;
 }
 
 /* The recommendation below the choice of a model */

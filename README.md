@@ -62,7 +62,7 @@ anderer ein. Welches Modell je Anbieter antwortet, wählt Clippy ebenfalls selbs
 | <img src="web/img/chat-yellow-de.png" alt="Gelbe Sprechblase" width="260"> | <img src="web/img/chat-white-de.png" alt="Weiße Sprechblase" width="260"> | <img src="web/img/chat-darkgray-de.png" alt="Dunkle Sprechblase" width="260"> |
 
 **Updates:** Unter Windows sucht Clippy selbst nach neuen Versionen, lädt sie im Hintergrund und nutzt sie ab dem nächsten
-Start. Clippy gibt einen Hinweis, sobald es so weit ist. Auf Mac und Linux weist es darauf hin. Abschalten lässt sich das unter **Einstellungen > Erweitert**.
+Start. Clippy gibt einen Hinweis, sobald es so weit ist. Auf Mac und Linux weist es darauf hin. Abschalten lässt sich das unter **Einstellungen > Info**.
 
 ## Vergleich mit dem Original
 | | Original | Diese Fassung |

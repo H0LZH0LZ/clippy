@@ -38,17 +38,19 @@ export const UpdateHint: React.FC = () => {
           ? t("update.noticeReady")
           : t("update.available", { version: notice.version || "" })}
       </span>
-      <button onClick={() => clippyApi.applyUpdate()}>
-        {t(isReady ? "update.restart" : "update.openPage")}
-      </button>
-      <button
-        onClick={() => {
-          dismissed = getId(notice);
-          setNotice(undefined);
-        }}
-      >
-        {t("update.later")}
-      </button>
+      <div className="update-hint-buttons">
+        <button onClick={() => clippyApi.applyUpdate()}>
+          {t(isReady ? "update.restart" : "update.openPage")}
+        </button>
+        <button
+          onClick={() => {
+            dismissed = getId(notice);
+            setNotice(undefined);
+          }}
+        >
+          {t("update.later")}
+        </button>
+      </div>
     </div>
   );
 };

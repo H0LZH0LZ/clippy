@@ -40,8 +40,7 @@ const REACTIONS: Record<ClippyEvent, Reaction> = {
   viewAppearance: { steps: ["GetArtsy"], level: Level.Hint },
   viewProvider: { steps: ["Processing"], level: Level.Hint },
   viewParameters: { steps: ["GetWizardy"], level: Level.Hint },
-  viewAdvanced: { steps: ["GetTechy"], level: Level.Hint },
-  viewAbout: { steps: ["Explain"], level: Level.Hint },
+  viewAbout: { steps: [["Explain", "GetTechy"]], level: Level.Hint },
 };
 
 const THINKING_KEYS = [

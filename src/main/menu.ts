@@ -335,10 +335,6 @@ function getSettingsMenuItem(): MenuItem {
         click: () => openView("settings-parameters"),
       },
       {
-        label: t("tab.advanced"),
-        click: () => openView("settings-advanced"),
-      },
-      {
         label: t("tab.about"),
         click: () => openView("settings-about"),
       },
