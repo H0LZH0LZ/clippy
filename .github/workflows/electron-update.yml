@@ -1,0 +1,83 @@
+name: Update Electron
+
+# Looks every Monday for a newer Electron and builds it into the app if it
+# passes the test. Installed apps then get it as an ordinary update.
+#
+# Only versions of the same major version are taken, they bring fixes for
+# security holes and bugs. A new major version may change how windows, keys or
+# the tray work and needs somebody to look at it. Electron supports three of
+# them at a time. This workflow fails on purpose when the one in use is the
+# oldest of these, so GitHub sends a mail in time.
+
+on:
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: update-electron
+
+jobs:
+  update:
+    name: Update Electron
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: npm
+      - name: Look for a newer version
+        id: look
+        run: |
+          current="$(node -p "require('./package.json').devDependencies.electron")"
+          major="${current%%.*}"
+          npm view "electron@$major" version --json > "$RUNNER_TEMP/versions.json"
+          newest="$(node -p "[JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8'))].flat().sort((a, b) => a.localeCompare(b, 'en', { numeric: true })).at(-1)" "$RUNNER_TEMP/versions.json")"
+          latest="$(npm view electron version)"
+          echo "::notice title=Electron::In use: $current, newest $major: $newest, latest: $latest"
+          echo "newest=$newest" >> "$GITHUB_OUTPUT"
+          echo "latest=$latest" >> "$GITHUB_OUTPUT"
+          echo "major=$major" >> "$GITHUB_OUTPUT"
+          [ "$newest" = "$current" ] || echo "found=true" >> "$GITHUB_OUTPUT"
+      - name: Install it
+        if: steps.look.outputs.found
+        run: |
+          npm install --save-dev --save-exact --ignore-scripts "electron@${{ steps.look.outputs.newest }}"
+          npm ci
+      - name: Build and test it
+        if: steps.look.outputs.found
+        run: |
+          npx tsc --noEmit -p .
+          npm run package -- --arch=x64
+          app="$(find out -maxdepth 2 -iname clippy.exe | head -n 1)"
+          bash tools/report.sh "Smoke test" node tools/smoke-test.mjs "$app" screenshots
+      - name: Publish it
+        if: steps.look.outputs.found
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # A push by a workflow does not start others, so the build is started
+        # here. It tests every system again before it publishes the app.
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          git commit -m "Update to Electron ${{ steps.look.outputs.newest }}"
+          git push origin HEAD:main
+          gh workflow run build.yml --ref main
+      - name: Check how long this major version is supported
+        run: |
+          latest="${{ steps.look.outputs.latest }}"
+          if [ "${{ steps.look.outputs.major }}" -le "$((${latest%%.*} - 2))" ]; then
+            echo "::error title=New major version needed::Electron ${{ steps.look.outputs.major }} is about to lose its support. Please update Clippy to Electron ${latest%%.*} and test it."
+            exit 1
+          fi
