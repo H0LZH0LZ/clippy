@@ -79,6 +79,10 @@ function captureScreen(name) {
   const file = path.join(output, `${name}.png`);
 
   try {
+    if (process.platform === "win32") {
+      return;
+    }
+
     if (process.platform === "darwin") {
       execFileSync("screencapture", ["-x", file], { timeout: 15000 });
     } else {
@@ -110,7 +114,8 @@ try {
   const main = await connect(mainPage);
   await until(() => main.run("!!window.clippy"));
   await main.run("clippy.setState('settings.openAtLogin', false)");
-  await main.run("clippy.setCloudApiKey('claude', 'not-a-real-key')");
+  const key = await main.run("clippy.setCloudApiKey('claude', 'not-a-real-key')");
+  check("saves a key", key.ok && (key.persisted || process.platform === "linux"), JSON.stringify(key));
   check("draws the character", await until(() => main.run("document.querySelector('img')?.naturalWidth > 0")));
 
   const chatPage = await until(async () => (await getPages()).find((page) => !isMain(page)));
@@ -118,7 +123,12 @@ try {
 
   const chat = await connect(chatPage);
   check("shows the message field", await until(() => chat.run("!!document.querySelector('.chat-input')")));
-  check("has no Windows voice input", !(await chat.run("!!document.querySelector('.voice-button')")));
+
+  check(
+    "offers voice input on Windows only",
+    (await chat.run("!!document.querySelector('.voice-button')")) === (process.platform === "win32"),
+  );
+
   await wait(1500);
   await chat.screenshot("chat");
   captureScreen("screen-chat");

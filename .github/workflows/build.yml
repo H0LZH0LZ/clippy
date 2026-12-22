@@ -1,8 +1,8 @@
 name: Build installers
 
 # Builds unsigned installers for Windows, macOS and Linux for this fork. The
-# macOS and Linux apps are started and operated by a test before they are
-# published, the screenshots of it are attached to the run.
+# apps are started and operated by a test before they are published, the
+# screenshots of it are attached to the run.
 # Runs when main changes, when a version tag is pushed, or when started by
 # hand from the Actions tab. The installers are attached to the run as
 # artifacts. On main they also replace the files of the release
@@ -13,6 +13,8 @@ on:
   push:
     branches:
       - main
+      # Only built and tested, not published
+      - "electron-**"
     # Texts and the project page do not change the app
     paths-ignore:
       - "web/**"
@@ -56,6 +58,18 @@ jobs:
         shell: bash
         env:
           IS_CODESIGNING_ENABLED: "false"
+      - name: Test
+        # Nothing is published that does not start
+        shell: bash
+        run: |
+          app="$(find out -maxdepth 2 -iname clippy.exe | head -n 1)"
+          bash tools/report.sh "Smoke test Windows" node tools/smoke-test.mjs "$app" screenshots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Screenshots-Windows
+          path: screenshots
+          if-no-files-found: ignore
       - name: Upload installer
         uses: actions/upload-artifact@v4
         with:

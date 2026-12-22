@@ -254,6 +254,10 @@ function announce(newNotice: UpdateNotice) {
   });
 
   notification.on("click", () => applyUpdate());
+  // macOS refuses them to apps without a paid signature
+  notification.on("failed", (_event, error) =>
+    getLogger().info(`Update: no notification, ${error}`),
+  );
   notification.show();
 }
 

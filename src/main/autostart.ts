@@ -63,7 +63,7 @@ function applyLinuxAutostart(openAtLogin: boolean) {
       "[Desktop Entry]",
       "Type=Application",
       "Name=Clippy",
-      `Exec="${process.execPath}" ${AUTOSTART_ARG}`,
+      `Exec="${process.execPath}" --ozone-platform=x11 ${AUTOSTART_ARG}`,
       "Terminal=false",
       "",
     ].join("\n"),

@@ -70,7 +70,8 @@ type StreamParams = {
  */
 export class CloudManager {
   private store = new Store<CredentialStore>({ name: "credentials" });
-  private sessionKeys: CredentialStore = {};
+  // Decrypted once at the start, the keychain only answers asynchronously
+  private apiKeys: CredentialStore = {};
   private requests = new Map<string, AbortController>();
   private modelCache: Partial<
     Record<ChatProvider, { models: CloudModel[]; fetchedAt: number }>
@@ -80,7 +81,44 @@ export class CloudManager {
     return !!this.getApiKey(provider);
   }
 
-  public setApiKey(provider: ChatProvider, apiKey: string): CloudKeyResult {
+  /**
+   * Reads the saved keys. Has to be done before anything asks for them.
+   */
+  public async loadApiKeys() {
+    for (const provider of ["claude", "gemini", "openai"] as const) {
+      const encrypted = this.store.get(provider);
+
+      if (!encrypted) {
+        continue;
+      }
+
+      try {
+        const { result, shouldReEncrypt } =
+          await safeStorage.decryptStringAsync(
+            Buffer.from(encrypted, "base64"),
+          );
+
+        this.apiKeys[provider] = result;
+
+        if (shouldReEncrypt) {
+          await this.saveApiKey(provider, result);
+        }
+      } catch (error) {
+        getLogger().warn(`Cloud: Could not decrypt the key for ${provider}`);
+      }
+    }
+  }
+
+  private async saveApiKey(provider: ChatProvider, apiKey: string) {
+    const encrypted = await safeStorage.encryptStringAsync(apiKey);
+
+    this.store.set(provider, encrypted.toString("base64"));
+  }
+
+  public async setApiKey(
+    provider: ChatProvider,
+    apiKey: string,
+  ): Promise<CloudKeyResult> {
     const trimmed = (apiKey || "").trim();
 
     if (!trimmed) {
@@ -90,18 +128,16 @@ export class CloudManager {
 
     let persisted = false;
 
-    if (safeStorage.isEncryptionAvailable()) {
-      const encrypted = safeStorage.encryptString(trimmed).toString("base64");
-      this.store.set(provider, encrypted);
-      delete this.sessionKeys[provider];
+    if (await safeStorage.isAsyncEncryptionAvailable()) {
+      await this.saveApiKey(provider, trimmed);
       persisted = true;
     } else {
       // Without a keychain we refuse to write the key to disk in plain text
       // and only keep it until the app quits.
-      this.sessionKeys[provider] = trimmed;
       this.store.delete(provider);
     }
 
+    this.apiKeys[provider] = trimmed;
     delete this.modelCache[provider];
 
     if (provider === "gemini") {
@@ -116,7 +152,7 @@ export class CloudManager {
 
   public clearApiKey(provider: ChatProvider) {
     this.store.delete(provider);
-    delete this.sessionKeys[provider];
+    delete this.apiKeys[provider];
     delete this.modelCache[provider];
     this.syncKeyState();
     getLogger().info(`Cloud: API key removed for ${provider}`);
@@ -400,26 +436,7 @@ export class CloudManager {
   }
 
   private getApiKey(provider: ChatProvider): string | undefined {
-    if (this.sessionKeys[provider]) {
-      return this.sessionKeys[provider];
-    }
-
-    const encrypted = this.store.get(provider);
-
-    if (!encrypted) {
-      return undefined;
-    }
-
-    try {
-      if (!safeStorage.isEncryptionAvailable()) {
-        return undefined;
-      }
-
-      return safeStorage.decryptString(Buffer.from(encrypted, "base64"));
-    } catch (error) {
-      getLogger().warn(`Cloud: Could not decrypt the key for ${provider}`);
-      return undefined;
-    }
+    return this.apiKeys[provider];
   }
 
   private syncKeyState() {

@@ -1,4 +1,4 @@
-import { clipboard, Data, ipcMain } from "electron";
+import { ipcMain } from "electron";
 import {
   toggleChatWindow,
   maximizeChatWindow,
@@ -114,10 +114,5 @@ export function setupIpcListeners() {
   );
   ipcMain.handle(IpcMessages.CLOUD_CLEAR_API_KEY, (_, provider: ChatProvider) =>
     getCloudManager().clearApiKey(provider),
-  );
-
-  // Clipboard
-  ipcMain.handle(IpcMessages.CLIPBOARD_WRITE, (_, data: Data) =>
-    clipboard.write(data, "clipboard"),
   );
 }

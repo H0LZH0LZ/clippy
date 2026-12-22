@@ -13,6 +13,7 @@ import {
   showMainWindow,
 } from "./windows";
 import { setupAutoUpdater } from "./update";
+import { getCloudManager } from "./cloud";
 import { setupAppMenu } from "./menu";
 import { setupTray } from "./tray";
 import { applyOpenAtLogin, isAutostart } from "./autostart";
@@ -30,12 +31,21 @@ app.on("second-instance", (_event, argv) => {
   showMainWindow({ openChat: !isAutostart(argv) });
 });
 
+// The bubble has to stay above the character. Wayland, the default since
+// Electron 38, does not let apps place their windows.
+if (process.platform === "linux") {
+  app.commandLine.appendSwitch("ozone-platform", "x11");
+}
+
 async function onReady() {
   if (!isFirstInstance) {
     return;
   }
 
   console.info(`Welcome to Clippy v${app.getVersion()}`);
+
+  // The settings depend on which keys there are
+  await getCloudManager().loadApiKeys();
 
   setupAutoUpdater();
   setupAppMenu();

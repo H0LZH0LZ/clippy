@@ -12,7 +12,6 @@ import {
 import { DebugState } from "../debugState";
 
 import type { BubbleView } from "./contexts/BubbleViewContext";
-import { Data } from "electron";
 import type { ClippyEvent } from "../clippy-events";
 
 export type ClippyApi = {
@@ -83,8 +82,6 @@ export type ClippyApi = {
   ) => Promise<CloudKeyResult>;
   clearCloudApiKey: (provider: ChatProvider) => Promise<void>;
   listCloudModels: (provider: ChatProvider) => Promise<CloudModelsResult>;
-  // Clipboard
-  clipboardWrite: (data: Data) => Promise<void>;
 };
 
 declare global {

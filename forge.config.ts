@@ -235,6 +235,8 @@ const config: ForgeConfig = {
         icon: path.resolve(__dirname, "assets", "icon.png"),
         homepage: "https://github.com/H0LZH0LZ/clippy",
         categories: ["Utility"],
+        // Starts without Wayland, see main.ts
+        execArguments: ["--ozone-platform=x11"],
       },
     }),
     new MakerDeb({
@@ -242,6 +244,8 @@ const config: ForgeConfig = {
         icon: path.resolve(__dirname, "assets", "icon.png"),
         homepage: "https://github.com/H0LZH0LZ/clippy",
         categories: ["Utility"],
+        // Starts without Wayland, see main.ts
+        desktopTemplate: path.resolve(__dirname, "assets", "linux.desktop.ejs"),
       },
     }),
   ],

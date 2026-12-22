@@ -1,7 +1,7 @@
 // See the Electron documentation for details on how to use preload scripts:
 // https://www.electronjs.org/docs/latest/tutorial/process-model#preload-scripts
 
-import { contextBridge, Data, ipcRenderer } from "electron";
+import { contextBridge, ipcRenderer } from "electron";
 import { IpcMessages } from "../ipc-messages";
 import type { SharedState } from "../sharedState";
 
@@ -174,10 +174,6 @@ const clippyApi: ClippyApi = {
     ipcRenderer.invoke(IpcMessages.CLOUD_LIST_MODELS, provider),
   clearCloudApiKey: (provider: ChatProvider) =>
     ipcRenderer.invoke(IpcMessages.CLOUD_CLEAR_API_KEY, provider),
-
-  // Clipboard
-  clipboardWrite: (data: Data) =>
-    ipcRenderer.invoke(IpcMessages.CLIPBOARD_WRITE, data),
 };
 
 contextBridge.exposeInMainWorld("clippy", clippyApi);

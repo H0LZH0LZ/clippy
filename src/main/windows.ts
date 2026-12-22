@@ -1,5 +1,5 @@
 import { BrowserWindow, shell, screen, app } from "electron";
-import contextMenu from "electron-context-menu";
+import { setupContextMenu } from "./context-menu";
 import { getLogger } from "./logger";
 
 import path from "path";
@@ -9,7 +9,6 @@ import { getDebugManager } from "./debug";
 import { popupAppMenu } from "./menu";
 import { hasTray } from "./tray";
 import { IpcMessages } from "../ipc-messages";
-import { TranslationKey, translate } from "../i18n";
 import type { ClippyEvent } from "../clippy-events";
 
 let mainWindow: BrowserWindow | undefined;
@@ -352,10 +351,7 @@ export function setupWindowListener() {
       setupNavigationHandler(browserWindow);
 
       if (!isMainWindow) {
-        contextMenu({
-          window: browserWindow,
-          labels: getContextMenuLabels(),
-        });
+        setupContextMenu(browserWindow);
       }
 
       if (getDebugManager().store.get("openDevToolsOnStart")) {
@@ -379,45 +375,6 @@ export function setupWindowListener() {
       });
     },
   );
-}
-
-/**
- * Texts of the right-click menu in text fields. Read each time the menu
- * opens, so they follow the language chosen in the settings.
- */
-function getContextMenuLabels() {
-  const t = (key: TranslationKey) =>
-    translate(getStateManager().store.get("settings").language, key);
-
-  return {
-    get cut() {
-      return t("menu.cut");
-    },
-    get copy() {
-      return t("menu.copy");
-    },
-    get paste() {
-      return t("menu.paste");
-    },
-    get selectAll() {
-      return t("menu.selectAll");
-    },
-    get copyLink() {
-      return t("menu.copyLink");
-    },
-    get copyImage() {
-      return t("menu.copyImage");
-    },
-    get searchWithGoogle() {
-      return t("menu.searchWithGoogle");
-    },
-    get learnSpelling() {
-      return t("menu.learnSpelling");
-    },
-    get inspect() {
-      return t("menu.inspect");
-    },
-  };
 }
 
 /**
