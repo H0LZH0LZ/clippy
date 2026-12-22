@@ -116,11 +116,8 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       preview: "",
     };
 
+    // It gets into the history with its first message
     setCurrentChatRecord(newChatRecord);
-    setChatRecords((prevChatRecords) => ({
-      ...prevChatRecords,
-      [newChatRecord.id]: newChatRecord,
-    }));
     setMessages([]);
   }, [currentChatRecord, messages]);
 
@@ -139,7 +136,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         await startNewChat();
       }
     },
-    [currentChatRecord.id],
+    [currentChatRecord.id, startNewChat],
   );
 
   const deleteAllChats = useCallback(async () => {
@@ -149,7 +146,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     setChatRecords({});
     setMessages([]);
     startNewChat();
-  }, []);
+  }, [startNewChat]);
 
   // Update the chat record in the database whenever messages change
   useEffect(() => {
@@ -165,6 +162,14 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     };
 
     setCurrentChatRecord(updatedChatRecord);
+
+    // Show the chat in the history right away, not only after a restart
+    if (messages.length > 0) {
+      setChatRecords((prevChatRecords) => ({
+        ...prevChatRecords,
+        [updatedChatRecord.id]: updatedChatRecord,
+      }));
+    }
 
     clippyApi.writeChatWithMessages(chatWithMessages).catch((error) => {
       console.error(error);

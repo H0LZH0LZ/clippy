@@ -120,8 +120,8 @@ const en = {
   "advanced.legend": "Configuration",
   "advanced.text":
     "Clippy keeps its configuration in JSON files. Restart Clippy after editing them.",
-  "advanced.openConfig": "Open Configuration File",
-  "advanced.openDebug": "Open Debug File",
+  "advanced.openConfig": "Open configuration",
+  "advanced.openDebug": "Open debug file",
 
   // About
   "about.version": "Version",
@@ -293,7 +293,7 @@ const de: Record<TranslationKey, string> = {
   "advanced.legend": "Konfiguration",
   "advanced.text":
     "Clippy speichert seine Konfiguration in JSON-Dateien. Starte Clippy nach dem Bearbeiten neu.",
-  "advanced.openConfig": "Konfigurationsdatei öffnen",
+  "advanced.openConfig": "Konfiguration öffnen",
   "advanced.openDebug": "Debug-Datei öffnen",
 
   "about.version": "Version",
