@@ -228,7 +228,12 @@ function getViewMenu(): MenuItemConstructorOptions[] {
     },
     { type: "separator" },
     ...(process.platform === "win32" ? [] : [getLanguageMenuItem()]),
-    { role: "toggleDevTools", label: t("menu.toggleDevTools") },
+    {
+      label: t("menu.toggleDevTools"),
+      accelerator:
+        process.platform === "darwin" ? "Alt+Command+I" : "Ctrl+Shift+I",
+      click: () => toggleDevTools(),
+    },
     { type: "separator" },
     {
       label: t("menu.resetZoom"),
@@ -295,15 +300,6 @@ function getHelpMenu(): MenuItemConstructorOptions[] {
       type: "separator",
     },
     {
-      label: t("menu.devTools"),
-      click: () => {
-        const windows = BrowserWindow.getAllWindows();
-        for (const window of windows) {
-          window.webContents.openDevTools({ mode: "detach" });
-        }
-      },
-    },
-    {
       label: t("menu.debugger"),
       type: "checkbox",
       checked: getIsInspectorEnabled(),
@@ -336,6 +332,25 @@ function getHelpMenu(): MenuItemConstructorOptions[] {
       },
     },
   ];
+}
+
+/**
+ * Show or hide the developer tools of the character and the speech bubble
+ * together. Electron's own menu role only knows the focused window, so the
+ * tools of the other one stayed open.
+ */
+function toggleDevTools() {
+  const contents = BrowserWindow.getAllWindows().map(
+    (window) => window.webContents,
+  );
+  const opened = contents.filter((content) => content.isDevToolsOpened());
+
+  if (opened.length > 0) {
+    opened.forEach((content) => content.closeDevTools());
+  } else {
+    // In windows of their own, there is no room inside of the small ones
+    contents.forEach((content) => content.openDevTools({ mode: "detach" }));
+  }
 }
 
 let isSayingGoodBye = false;
