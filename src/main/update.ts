@@ -59,6 +59,7 @@ export function setupAutoUpdater() {
     autoUpdater.setFeedURL({ url: FEED_URL });
     autoUpdater.on("update-available", () => {
       isDownloading = true;
+      sendClippyEvent("update");
       getLogger().info("Update: downloading a new version");
     });
     autoUpdater.on("update-downloaded", (_event, _notes, name) => {
@@ -245,11 +246,11 @@ export function isNewer(version: string, current: string): boolean {
 }
 
 /**
- * Clippy waves, the system shows a notification and the bubble a hint
+ * Clippy turns into an exclamation mark, the system shows a notification and the bubble a hint
  */
 function announce(newNotice: UpdateNotice) {
   notice = newNotice;
-  sendClippyEvent("attention");
+  sendClippyEvent("update");
 
   tellRenderer(IpcMessages.UPDATE_NOTICE, notice);
 

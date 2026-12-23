@@ -34,6 +34,8 @@ const REACTIONS: Record<ClippyEvent, Reaction> = {
   saved: { steps: ["Save"], level: Level.Event },
   connected: { steps: ["Congratulate"], level: Level.Event },
   disconnected: { steps: ["EmptyTrash"], level: Level.Event },
+  // Clippy waves and turns into an exclamation mark
+  update: { steps: ["Wave"], level: Level.Event },
   checkUpdates: { steps: ["CheckingSomething"], level: Level.Event },
   viewChats: { steps: ["Searching"], level: Level.Hint },
   viewAppearance: { steps: ["GetArtsy"], level: Level.Hint },

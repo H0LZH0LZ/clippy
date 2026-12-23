@@ -21,6 +21,7 @@ export type ClippyEvent =
   | "connected"
   | "disconnected"
   | "checkUpdates"
+  | "update"
   | "viewChats"
   | "viewAppearance"
   | "viewProvider"
