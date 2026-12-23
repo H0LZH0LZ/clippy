@@ -2,8 +2,8 @@
  * Speech bubble for the chat window.
  *
  * The chat lives in its own transparent, frameless window. This sheet draws
- * the bubble inside it and gives everything shown in the bubble a plain,
- * flat look for everything shown in the bubble.
+ * the bubble inside it and gives everything shown there a plain,
+ * flat look.
  */
 
 .speech-bubble-frame {
