@@ -14,6 +14,8 @@ export const IpcMessages = {
   GET_BUBBLE_TAIL: "clippy_get_bubble_tail",
   IS_STARTED_BY_USER: "clippy_is_started_by_user",
   GET_CURSOR_OFFSET: "clippy_get_cursor_offset",
+  IS_GPU_DISABLED: "clippy_is_gpu_disabled",
+  RESTART_APP: "clippy_restart_app",
 
   // State messages
   STATE_CHANGED: "clippy_state_changed",

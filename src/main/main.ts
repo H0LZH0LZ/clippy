@@ -19,6 +19,7 @@ import { setupTray } from "./tray";
 import { updateFullscreenWatcher } from "./fullscreen";
 import { applyOpenAtLogin, isAutostart } from "./autostart";
 import { getStateManager } from "./state";
+import { applyGpuSetting } from "./gpu";
 
 // Without a taskbar button, starting Clippy again is the way to bring it to
 // the front. It must not open a second character.
@@ -37,6 +38,8 @@ app.on("second-instance", (_event, argv) => {
 if (process.platform === "linux") {
   app.commandLine.appendSwitch("ozone-platform", "x11");
 }
+
+applyGpuSetting();
 
 async function onReady() {
   // Squirrel starts the app during an update only to adjust the shortcuts. It
