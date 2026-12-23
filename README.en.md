@@ -90,11 +90,19 @@ Every Monday GitHub builds in the newest release of Electron 45 automatically, i
 | Updates | automatic | automatic, on macOS and Linux with a note to download it |
 
 ## Privacy
+Clippy has no server of its own, needs no account and contains no advertising and no usage statistics.
+
 - **Keys** are stored encrypted on the computer (Electron `safeStorage`). Without a system keychain Clippy only keeps
   them until it quits.
-- **Messages** go directly to the chosen provider, **chats** are stored on the computer only.
+- **Chats**, settings and log are stored on the computer only, the chats without encryption.
+- **Messages** go directly to the provider that answers, together with the chat so far. If a request fails with the
+  automatic model choice, it goes to another provider a key has been entered for.
 - **Short names for chats** come from the provider that answered in the chat. It gets an excerpt of it for that.
 - **Google searches** open in the browser. **Voice input** is done by Windows through Microsoft's online service.
+- **Updates:** Clippy asks GitHub at the start and every hour after that. This can be switched off.
+
+What the providers do with the data and how to delete everything is explained on the
+[project page](https://h0lzh0lz.github.io/clippy/?lang=en#kap6) in 6.2.
 
 ## Building it yourself
 With [Node.js](https://nodejs.org/) 22:
