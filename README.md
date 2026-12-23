@@ -40,6 +40,9 @@ Clippy braucht einen API-Schlüssel von mindestens einem Anbieter und zeigt beim
 [ChatGPT](https://platform.openai.com/settings/organization/api-keys). Die Nutzung rechnet der Anbieter ab, getrennt
 von Abos wie Claude Pro oder ChatGPT Plus.
 
+Schritt für Schritt steht es auf der Projektseite:
+**[Anleitung für jeden Anbieter](https://h0lzh0lz.github.io/clippy/?lang=de#kap3)**.
+
 ## Bedienung
 | Aktion | So geht es |
 |---|---|
@@ -52,6 +55,8 @@ von Abos wie Claude Pro oder ChatGPT Plus.
 | Anbieter von Hand wählen | Nachricht mit `/claude`, `/gemini`, `/chatgpt` oder `/code` beginnen |
 | Bei Google suchen | „google …“ oder `/google`; Fragen nach Wetter, Nachrichten oder Preisen öffnen die Suche von selbst |
 | Sprechen statt tippen | Mikrofon im Eingabefeld (nur Windows 11), noch ein Klick beendet es |
+
+Alle Einstellungen sind auf der [Projektseite](https://h0lzh0lz.github.io/clippy/?lang=de#kap4) erklärt.
 
 **Automatische Modellauswahl:** Mit mindestens zwei Schlüsseln wählt Clippy je Nachricht selbst. Kurze Fragen gehen an
 Gemini, schwierige an Claude, Programmierfragen an ein stärkeres Claude-Modell („Claude Code“ in den Einstellungen; das
