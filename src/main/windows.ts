@@ -16,6 +16,7 @@ import { IpcMessages } from "../ipc-messages";
 import type { ClippyEvent } from "../clippy-events";
 
 let mainWindow: BrowserWindow | undefined;
+let chatWindow: BrowserWindow | undefined;
 
 // The size the speech bubble should have. With a display scaling like 125% a
 // window reports a rounded size and grows by a pixel whenever it is moved with
@@ -355,6 +356,9 @@ export function setupWindowListener() {
       setupNavigationHandler(browserWindow);
 
       if (!isMainWindow) {
+        // The bubble is the only window that is opened. It is needed right away:
+        // its size is asked for before it even has a title.
+        chatWindow = browserWindow;
         setupContextMenu(browserWindow);
       }
 
@@ -511,17 +515,7 @@ function placeChatWindow(window: BrowserWindow, chatWindow: BrowserWindow) {
  * @returns The chat window
  */
 export function getChatWindow(): BrowserWindow | undefined {
-  return BrowserWindow.getAllWindows().find(isChatWindow);
-}
-
-/**
- * Check if a window is a chat window
- *
- * @param window The window to check
- * @returns True if the window is a chat window
- */
-function isChatWindow(window: BrowserWindow): boolean {
-  return window.webContents.getTitle() === "Clippy Chat";
+  return chatWindow?.isDestroyed() ? undefined : chatWindow;
 }
 
 /**
