@@ -32,6 +32,7 @@ Clippy has no paid signature, so Windows and macOS show a warning on first launc
 - **Linux:** `sudo apt install ./Clippy-Linux-x64.deb` or `sudo dnf install ./Clippy-Linux-x64.rpm`
 
 The builds for macOS and Linux are started and operated automatically each time, but not tested by hand on real devices.
+New versions for macOS come once a day, overnight.
 
 ## Setting up
 Clippy needs an API key from at least one provider and shows how to get it on first launch:

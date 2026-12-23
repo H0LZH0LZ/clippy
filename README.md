@@ -32,7 +32,7 @@ Clippy ist nicht kostenpflichtig signiert, deshalb warnen Windows und macOS beim
 - **Linux:** `sudo apt install ./Clippy-Linux-x64.deb` oder `sudo dnf install ./Clippy-Linux-x64.rpm`
 
 Die Fassungen für Mac und Linux werden bei jedem Build automatisch gestartet und bedient, aber nicht von Hand auf
-echten Geräten geprüft.
+echten Geräten geprüft. Für den Mac gibt es neue Versionen einmal täglich über Nacht.
 
 ## Einrichten
 Clippy braucht einen API-Schlüssel von mindestens einem Anbieter und zeigt beim ersten Start, wie man ihn bekommt:
