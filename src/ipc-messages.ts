@@ -32,6 +32,8 @@ export const IpcMessages = {
 
   // App messages
   APP_CHECK_FOR_UPDATES: "clippy_app_check_for_updates",
+  UPDATE_STATUS: "clippy_update_status",
+  GET_UPDATE_STATUS: "clippy_get_update_status",
   UPDATE_NOTICE: "clippy_update_notice",
   GET_UPDATE_NOTICE: "clippy_get_update_notice",
   APPLY_UPDATE: "clippy_apply_update",

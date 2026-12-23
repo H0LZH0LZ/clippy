@@ -7,6 +7,7 @@ import {
   CloudModelsResult,
   CloudPromptRequest,
   UpdateNotice,
+  UpdateStatus,
   Versions,
 } from "../types/interfaces";
 import { DebugState } from "../debugState";
@@ -53,6 +54,9 @@ export type ClippyApi = {
   // App
   getVersions: () => Promise<Versions>;
   checkForUpdates: () => Promise<void>;
+  getUpdateStatus: () => Promise<UpdateStatus | undefined>;
+  onUpdateStatus: (callback: (status: UpdateStatus) => void) => void;
+  offUpdateStatus: () => void;
   getUpdateNotice: () => Promise<UpdateNotice | undefined>;
   onUpdateNotice: (callback: (notice: UpdateNotice) => void) => void;
   offUpdateNotice: () => void;

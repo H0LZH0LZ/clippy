@@ -3,7 +3,6 @@ import path from "path";
 import {
   app,
   autoUpdater,
-  dialog,
   Notification,
   powerMonitor,
   shell,
@@ -11,10 +10,10 @@ import {
 
 import { translate, TranslationKey } from "../i18n";
 import { IpcMessages } from "../ipc-messages";
-import type { UpdateNotice } from "../types/interfaces";
+import type { UpdateNotice, UpdateStatus } from "../types/interfaces";
 import { getLogger } from "./logger";
 import { getStateManager } from "./state";
-import { getMainWindow, sendClippyEvent } from "./windows";
+import { getChatWindow, getMainWindow, sendClippyEvent } from "./windows";
 
 const REPOSITORY = "H0LZH0LZ/clippy";
 // Holds "RELEASES" and the package it names, which is all Squirrel needs
@@ -26,11 +25,12 @@ const DOWNLOAD_PAGE = "https://h0lzh0lz.github.io/clippy/#kap1";
 const FIRST_CHECK_DELAY = 10 * 1000;
 const CHECK_INTERVAL = 60 * 60 * 1000;
 
-type CheckResult = "latest" | "downloading" | "ready" | "available" | "failed";
+type CheckResult = Exclude<UpdateStatus["state"], "checking">;
 
 let isDownloading = false;
 let isReady = false;
 let notice: UpdateNotice | undefined;
+let status: UpdateStatus | undefined;
 
 /**
  * Only the installed Windows app can replace itself. macOS demands a paid
@@ -65,10 +65,17 @@ export function setupAutoUpdater() {
       isDownloading = false;
       isReady = true;
       getLogger().info(`Update: ${name} is used from the next start on`);
+      setStatus({ state: "ready" });
       announce({ kind: "ready" });
     });
     autoUpdater.on("error", (error) => {
-      isDownloading = false;
+
+      // Otherwise the check itself has failed and tells so
+      if (isDownloading) {
+        isDownloading = false;
+        setStatus({ state: "failed" });
+      }
+
       getLogger().warn("Update: failed", error);
     });
   }
@@ -93,38 +100,47 @@ export function setupAutoUpdater() {
 }
 
 /**
- * Look for a new version now and tell the result. Chosen in the menu or in
- * the settings.
+ * Look for a new version now. Chosen in the menu or in the settings, which
+ * show the result. Nothing has to be confirmed: Windows downloads a new version
+ * in the background, and the bubble tells when it is ready.
  */
 export async function checkForUpdates() {
-  const { result, version } = await check();
-  const texts: Record<CheckResult, TranslationKey> = {
-    latest: "update.latest",
-    downloading: "update.downloading",
-    ready: "update.ready",
-    available: "update.available",
-    failed: "update.failed",
-  };
-  const actions: Partial<Record<CheckResult, TranslationKey>> = {
-    ready: "update.restart",
-    available: "update.openPage",
-    failed: "update.openPage",
-  };
-  const action = actions[result];
-  const { response } = await dialog.showMessageBox({
-    type: result === "failed" ? "warning" : "info",
-    title: t("update.title"),
-    message: t(texts[result], { version: version || app.getVersion() }),
-    buttons: action ? [t(action), t("update.later")] : ["OK"],
-    defaultId: 0,
-    cancelId: action ? 1 : 0,
-  });
-
-  if (!action || response !== 0) {
+  if (status?.state === "checking") {
     return;
   }
 
-  applyUpdate();
+  setStatus({ state: "checking" });
+
+  const { result, version } = await check();
+
+  // A small update may already have been downloaded by now
+  if (isReady) {
+    setStatus({ state: "ready" });
+    return;
+  }
+
+  setStatus({ state: result, version: version || app.getVersion() });
+
+  if (result === "available") {
+    announce({ kind: "available", version });
+  }
+}
+
+export function getUpdateStatus(): UpdateStatus | undefined {
+  return status;
+}
+
+function setStatus(newStatus: UpdateStatus) {
+  status = newStatus;
+  tellRenderer(IpcMessages.UPDATE_STATUS, status);
+}
+
+function tellRenderer(message: string, content: unknown) {
+  const window = getMainWindow();
+
+  if (window && !window.isDestroyed()) {
+    window.webContents.send(message, content);
+  }
 }
 
 /**
@@ -235,13 +251,10 @@ function announce(newNotice: UpdateNotice) {
   notice = newNotice;
   sendClippyEvent("attention");
 
-  const window = getMainWindow();
+  tellRenderer(IpcMessages.UPDATE_NOTICE, notice);
 
-  if (window && !window.isDestroyed()) {
-    window.webContents.send(IpcMessages.UPDATE_NOTICE, notice);
-  }
-
-  if (!Notification.isSupported()) {
+  // An open bubble already shows the hint
+  if (!Notification.isSupported() || getChatWindow()?.isVisible()) {
     return;
   }
 

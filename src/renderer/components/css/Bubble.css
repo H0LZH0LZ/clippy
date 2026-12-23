@@ -1420,6 +1420,11 @@
   margin-top: 8px;
 }
 
+.speech-bubble .about .update-status {
+  margin-top: 8px;
+  color: var(--bubble-muted);
+}
+
 /* The recommendation below the choice of a model */
 .speech-bubble .field-row-stacked > .model-hint {
   margin: 4px 0 0;

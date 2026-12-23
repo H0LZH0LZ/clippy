@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { Language } from "../../i18n";
-import { Versions } from "../../types/interfaces";
+import { UpdateStatus, Versions } from "../../types/interfaces";
 import { clippyApi } from "../clippyApi";
 import { useSharedState } from "../contexts/SharedStateContext";
 import { useTranslation } from "../contexts/useTranslation";
@@ -39,6 +39,17 @@ const ILLUSTRATOR = (
 const Updates: React.FC = () => {
   const { settings } = useSharedState();
   const { t } = useTranslation();
+  const [status, setStatus] = useState<UpdateStatus | undefined>();
+  const isBusy =
+    status?.state === "checking" || status?.state === "downloading";
+
+  useEffect(() => {
+    clippyApi.getUpdateStatus().then(setStatus);
+    clippyApi.offUpdateStatus();
+    clippyApi.onUpdateStatus(setStatus);
+
+    return () => clippyApi.offUpdateStatus();
+  }, []);
 
   return (
     <>
@@ -51,10 +62,15 @@ const Updates: React.FC = () => {
         }}
       />
       <div className="button-row is-even">
-        <button onClick={() => clippyApi.checkForUpdates()}>
+        <button disabled={isBusy} onClick={() => clippyApi.checkForUpdates()}>
           {t("update.check")}
         </button>
       </div>
+      {status && (
+        <p className="update-status" role="status">
+          {t(`update.${status.state}`, { version: status.version || "" })}
+        </p>
+      )}
     </>
   );
 };

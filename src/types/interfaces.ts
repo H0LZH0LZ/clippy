@@ -95,3 +95,18 @@ export interface UpdateNotice {
   kind: "ready" | "available";
   version?: string;
 }
+
+/**
+ * What the last look for a new version has found
+ */
+export interface UpdateStatus {
+  state:
+    | "checking"
+    | "latest"
+    | "downloading"
+    | "ready"
+    | "available"
+    | "failed";
+  // The version that is available, or the one in use if it is the latest
+  version?: string;
+}

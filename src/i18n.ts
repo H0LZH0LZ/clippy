@@ -130,14 +130,14 @@ const en = {
     "Reset the system prompt to the default? Your changes will be lost.",
 
   // Configuration
-  "update.title": "Updates",
+  "update.checking": "Looking for updates…",
   "update.latest": "You have the latest version ({version}).",
   "update.downloading":
     "A new version is being downloaded in the background. Clippy uses it from the next start on.",
   "update.ready": "A new version is ready. Clippy uses it after a restart.",
   "update.available": "Clippy {version} is available.",
   "update.failed": "Could not look for updates. Please try again later.",
-  "update.restart": "Restart now",
+  "update.restart": "Restart",
   "update.openPage": "Open download page",
   "update.later": "Later",
   "update.clickToRestart": "Click here to restart Clippy now.",
@@ -324,7 +324,7 @@ const de: Record<TranslationKey, string> = {
   "prompt.confirmReset":
     "System-Prompt auf den Standard zurücksetzen? Deine Anpassungen gehen verloren.",
 
-  "update.title": "Updates",
+  "update.checking": "Suche nach Updates …",
   "update.latest": "Du hast die neueste Version ({version}).",
   "update.downloading":
     "Eine neue Version wird im Hintergrund geladen. Clippy nutzt sie ab dem nächsten Start.",
@@ -333,7 +333,7 @@ const de: Record<TranslationKey, string> = {
   "update.available": "Clippy {version} ist verfügbar.",
   "update.failed":
     "Die Suche nach Updates hat nicht geklappt. Versuche es später noch einmal.",
-  "update.restart": "Jetzt neu starten",
+  "update.restart": "Neu starten",
   "update.openPage": "Download-Seite öffnen",
   "update.later": "Später",
   "update.clickToRestart": "Klicke hier, um Clippy jetzt neu zu starten.",

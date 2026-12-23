@@ -113,7 +113,7 @@ export function getMainAppMenu(): Menu {
       4,
       new MenuItem({
         label: t("menu.checkForUpdates"),
-        click: () => checkForUpdates(),
+        click: () => lookForUpdates(),
       }),
     );
     appMenu?.submenu?.insert(5, new MenuItem({ type: "separator" }));
@@ -164,8 +164,7 @@ export function getTrayMenu(): Menu {
         {
           label: t("menu.checkForUpdates"),
           click: () => {
-            sendClippyEvent("checkUpdates");
-            checkForUpdates();
+            lookForUpdates();
           },
         },
       ],
@@ -253,8 +252,7 @@ function getFileMenu(): MenuItemConstructorOptions[] {
       {
         label: t("menu.checkForUpdates"),
         click: () => {
-          sendClippyEvent("checkUpdates");
-          checkForUpdates();
+          lookForUpdates();
         },
       },
       { type: "separator" },
@@ -430,6 +428,15 @@ function quitWithGoodBye() {
   getChatWindow()?.hide();
   sendClippyEvent("goodBye");
   setTimeout(() => app.quit(), GOOD_BYE_TIME);
+}
+
+/**
+ * The "About" tab shows what comes out
+ */
+function lookForUpdates() {
+  openView("settings-about");
+  sendClippyEvent("checkUpdates");
+  checkForUpdates();
 }
 
 function openView(view: BubbleView) {

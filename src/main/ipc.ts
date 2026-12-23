@@ -14,7 +14,12 @@ import { exportChat } from "./chat-export";
 import { renameChat, updateChatName, updateChatNames } from "./chat-naming";
 import { ChatWithMessages, CloudPromptRequest } from "../types/interfaces";
 import { getMainAppMenu } from "./menu";
-import { applyUpdate, checkForUpdates, getUpdateNotice } from "./update";
+import {
+  applyUpdate,
+  checkForUpdates,
+  getUpdateNotice,
+  getUpdateStatus,
+} from "./update";
 import { getVersions } from "./helpers/getVersions";
 import { getClippyDebugInfo } from "./debug-clippy";
 import { getDebugManager } from "./debug";
@@ -43,6 +48,7 @@ export function setupIpcListeners() {
 
   // App
   ipcMain.handle(IpcMessages.APP_CHECK_FOR_UPDATES, () => checkForUpdates());
+  ipcMain.handle(IpcMessages.GET_UPDATE_STATUS, () => getUpdateStatus());
   ipcMain.handle(IpcMessages.GET_UPDATE_NOTICE, () => getUpdateNotice());
   ipcMain.handle(IpcMessages.APPLY_UPDATE, () => applyUpdate());
   ipcMain.handle(IpcMessages.APP_GET_VERSIONS, () => getVersions());
