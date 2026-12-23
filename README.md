@@ -52,6 +52,7 @@ Schritt für Schritt steht es auf der Projektseite:
 | Menü, Größe, Beenden | Rechtsklick auf das Symbol |
 | Neuer Chat | **+ Neuer Chat** oben links, der alte bleibt im Verlauf |
 | Alten Chat öffnen | Doppelklick im **Verlauf**. Dort lässt er sich auch umbenennen oder als Markdown-Datei exportieren |
+| Einzelne Frage löschen | Papierkorb unter der Antwort, zur Sicherheit zweimal klicken. Die Antwort verschwindet mit |
 | Bei Vollbild ausblenden | geschieht von selbst, abschaltbar unter **Einstellungen > Darstellung** (nur Windows) |
 | Anbieter von Hand wählen | Nachricht mit `/claude`, `/gemini`, `/chatgpt` oder `/code` beginnen |
 | Bei Google suchen | „google …“ oder `/google`; Fragen nach Wetter, Nachrichten oder Preisen öffnen die Suche von selbst |

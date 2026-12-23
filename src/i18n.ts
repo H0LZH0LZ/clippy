@@ -28,6 +28,9 @@ const en = {
 
   // Chat history
   "chat.copyAnswer": "Copy answer",
+  "chat.deleteMessage": "Delete question and answer",
+  "chat.deleteQuestion": "Delete?",
+  "chat.deleteConfirm": "Click again to delete",
   "chat.copyCode": "Copy code",
   "chat.copied": "Copied",
   "chats.heading": "Chats",
@@ -227,6 +230,9 @@ const de: Record<TranslationKey, string> = {
   "chat.voice": "Spracheingabe",
 
   "chat.copyAnswer": "Antwort kopieren",
+  "chat.deleteMessage": "Frage und Antwort löschen",
+  "chat.deleteQuestion": "Löschen?",
+  "chat.deleteConfirm": "Zum Löschen noch einmal klicken",
   "chat.copyCode": "Code kopieren",
   "chat.copied": "Kopiert",
   "chats.heading": "Chats",

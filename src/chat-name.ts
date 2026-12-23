@@ -116,6 +116,21 @@ export function withName(
 }
 
 /**
+ * Whether the first question was deleted. The name may still be about it, but
+ * one that the user has chosen stays.
+ */
+export function isNameOutdated(
+  stored: ChatRecord | undefined,
+  chat: ChatRecord,
+): boolean {
+  return (
+    !!stored?.preview &&
+    stored.nameSource !== "user" &&
+    stored.preview !== chat.preview
+  );
+}
+
+/**
  * Whether a model should name the chat or check the name it has
  */
 export function needsModelName(

@@ -52,6 +52,7 @@ The project page explains it step by step:
 | Menu, size, quit | right-click the icon |
 | New chat | **+ New Chat** at the top left, the old one stays in the history |
 | Open an old chat | double-click it in the **History**. It can also be renamed there or exported as a Markdown file |
+| Delete a single question | trash can below the answer, click twice to confirm. The answer goes with it |
 | Hide during full screen | happens by itself, can be switched off in **Settings > Appearance** (Windows only) |
 | Pick the provider by hand | start the message with `/claude`, `/gemini`, `/chatgpt` or `/code` |
 | Search Google | "google …" or `/google`; questions about the weather, news or prices open the search by themselves |

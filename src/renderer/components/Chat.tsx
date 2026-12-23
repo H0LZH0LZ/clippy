@@ -21,6 +21,7 @@ export function Chat({ style }: ChatProps) {
     status,
     messages,
     addMessage,
+    deleteMessage,
     activeProvider,
     getSystemPrompt,
   } = useChat();
@@ -168,10 +169,26 @@ export function Chat({ style }: ChatProps) {
     );
   }
 
+  const isBusy = status === "thinking" || status === "responding";
+  // The button is below the answer. A question without one has its own.
+  const canDelete = (message: Message, index: number) =>
+    message.sender === "clippy" ||
+    (messages[index + 1]?.sender !== "clippy" &&
+      !(isBusy && index === messages.length - 1));
+
   return (
     <div style={style} className="chat-container">
-      {messages.map((message) => (
-        <Message key={message.id} message={message} />
+      {messages.map((message, index) => (
+        <Message
+          key={message.id}
+          message={message}
+          isBusy={isBusy}
+          onDelete={
+            canDelete(message, index)
+              ? () => deleteMessage(message.id)
+              : undefined
+          }
+        />
       ))}
       {status === "responding" && (
         <Message

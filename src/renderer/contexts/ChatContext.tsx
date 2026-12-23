@@ -29,6 +29,8 @@ export type ChatContextType = {
   messages: Message[];
   addMessage: (message: Message) => Promise<void>;
   setMessages: (messages: Message[]) => void;
+  // Together with its question, or the conversation would not make sense
+  deleteMessage: (messageId: string) => Promise<void>;
   status: ClippyNamedStatus;
   setStatus: (status: ClippyNamedStatus) => void;
   // True once an API key is saved and a provider can answer
@@ -171,6 +173,40 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     [currentChatRecord.id, startNewChat],
   );
 
+  const deleteMessage = useCallback(
+    async (messageId: string) => {
+      const last = messages.findIndex(({ id }) => id === messageId);
+
+      if (last === -1) {
+        return;
+      }
+
+      const hasQuestion =
+        messages[last].sender === "clippy" &&
+        messages[last - 1]?.sender === "user";
+      const first = hasQuestion ? last - 1 : last;
+      const rest = messages.filter(
+        (_, index) => index < first || index > last,
+      );
+
+      // Nothing left to keep
+      if (rest.length === 0) {
+        await deleteChat(currentChatRecord.id);
+        return;
+      }
+
+      animator.react("deleteChat");
+
+      // The history shows the first question
+      if (first === 0) {
+        setCurrentChatRecord((record) => ({ ...record, preview: "" }));
+      }
+
+      setMessages(rest);
+    },
+    [currentChatRecord.id, deleteChat, messages],
+  );
+
   const deleteAllChats = useCallback(async () => {
     await clippyApi.deleteAllChats();
     animator.react("deleteChat");
@@ -242,6 +278,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     messages,
     addMessage,
     setMessages,
+    deleteMessage,
     status,
     setStatus,
     isModelLoaded,

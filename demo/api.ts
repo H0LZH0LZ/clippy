@@ -14,7 +14,7 @@ import {
 import { EMPTY_DEBUG_STATE } from "../src/debugState";
 import { Language, translate } from "../src/i18n";
 import { getWebSearchQuery, getWebSearchUrl } from "../src/web-search";
-import { withName } from "../src/chat-name";
+import { isNameOutdated, withName } from "../src/chat-name";
 import { formatChat, getExportFileName } from "../src/chat-export";
 import { getExampleAnswer } from "./answers";
 
@@ -293,7 +293,9 @@ const api: ClippyApi = {
       return undefined;
     }
 
-    const { name, nameSource } = chats.get(chat.id)?.chat || {};
+    const stored = chats.get(chat.id)?.chat;
+    const { name = undefined, nameSource = undefined } =
+      (!isNameOutdated(stored, chat) && stored) || {};
     const named = withName({ ...chat, name, nameSource }, messages);
 
     chats.set(chat.id, { chat: named, messages });

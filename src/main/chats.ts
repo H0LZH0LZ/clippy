@@ -2,7 +2,7 @@ import { app } from "electron";
 import fs from "fs";
 import path from "path";
 
-import { withName } from "../chat-name";
+import { isNameOutdated, withName } from "../chat-name";
 import {
   ChatRecord,
   ChatWithMessages,
@@ -49,13 +49,20 @@ export class ChatManager {
 
     const { messages } = chatWithMessages;
     const { id } = chatWithMessages.chat;
-    const { name, nameSource, nameCheckedAt } = this.chatRecords[id] || {};
+    const stored = this.chatRecords[id];
+    const { name, nameSource, nameCheckedAt }: Partial<ChatRecord> =
+      (!isNameOutdated(stored, chatWithMessages.chat) && stored) || {};
     // The name is only changed by setName(). What the renderer sends can be
     // older than that.
     const chat = withName(
       nameSource
         ? { ...chatWithMessages.chat, name, nameSource, nameCheckedAt }
-        : chatWithMessages.chat,
+        : {
+            ...chatWithMessages.chat,
+            name: undefined,
+            nameSource: undefined,
+            nameCheckedAt: undefined,
+          },
       messages,
     );
 

@@ -3,6 +3,7 @@ import { MessageRecord } from "../../types/interfaces";
 import { getAnswerSource } from "../../sharedState";
 import { useTranslation } from "../contexts/useTranslation";
 import { CopyButton } from "./CopyButton";
+import { DeleteButton } from "./DeleteButton";
 
 export interface Message extends MessageRecord {
   id: string;
@@ -12,7 +13,15 @@ export interface Message extends MessageRecord {
   sender: "user" | "clippy";
 }
 
-export function Message({ message }: { message: Message }) {
+export type MessageProps = {
+  message: Message;
+  // Missing if there is nothing to delete yet
+  onDelete?: () => void;
+  // While an answer is on its way
+  isBusy?: boolean;
+};
+
+export function Message({ message, onDelete, isBusy = false }: MessageProps) {
   const { t } = useTranslation();
   const source =
     message.sender === "clippy"
@@ -61,15 +70,20 @@ export function Message({ message }: { message: Message }) {
             {message.content}
           </Markdown>
         )}
-        {(source || canCopy) && (
+        {(source || canCopy || onDelete) && (
           <div className="message-footer">
             <div className="message-provider">{source}</div>
-            {canCopy && (
-              <CopyButton
-                label={t("chat.copyAnswer")}
-                getText={() => message.content || ""}
-              />
-            )}
+            <div className="message-actions">
+              {onDelete && (
+                <DeleteButton disabled={isBusy} onDelete={onDelete} />
+              )}
+              {canCopy && (
+                <CopyButton
+                  label={t("chat.copyAnswer")}
+                  getText={() => message.content || ""}
+                />
+              )}
+            </div>
           </div>
         )}
       </div>

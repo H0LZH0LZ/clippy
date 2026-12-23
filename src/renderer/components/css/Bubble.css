@@ -872,7 +872,7 @@
   opacity: 0.85;
 }
 
-/* Who answered, and the button to copy the answer */
+/* Who answered, and the buttons to delete and copy the answer */
 .speech-bubble .message-footer {
   display: flex;
   align-items: center;
@@ -901,6 +901,28 @@
 .is-glass .speech-bubble .copy-button:hover:not(:disabled) {
   color: var(--bubble-ink);
   background: var(--bubble-soft);
+}
+
+.speech-bubble .message-actions {
+  display: flex;
+  gap: 2px;
+}
+
+/* Waits for the second click */
+.speech-bubble .delete-button.is-asking,
+.speech-bubble .delete-button.is-asking:hover:not(:disabled),
+.is-glass .speech-bubble .delete-button.is-asking,
+.is-glass .speech-bubble .delete-button.is-asking:hover:not(:disabled) {
+  gap: 4px;
+  width: auto;
+  padding: 0 6px;
+  font-size: 0.85em;
+  color: #c42b1c;
+}
+
+.is-glass .speech-bubble .delete-button.is-asking,
+.is-glass .speech-bubble .delete-button.is-asking:hover:not(:disabled) {
+  color: #ff9b8f;
 }
 
 .speech-bubble .copy-button.is-copied {

@@ -44,7 +44,7 @@ async function operate() {
   for (const [index, text] of [[1, /Licht|light/], [5, /def /]]) {
     list.selectedIndex = index;
     list.dispatchEvent(new Event("change"));
-    check(`answers question ${index}`, await until(() => text.test(answer()) && all(".message-footer .copy-button").length >= all(".message.is-user").length), answer().slice(0, 60));
+    check(`answers question ${index}`, await until(() => text.test(answer()) && all(".message-footer .copy-button:not(.delete-button)").length >= all(".message.is-user").length), answer().slice(0, 60));
     await wait(500);
   }
 
