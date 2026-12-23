@@ -16,6 +16,8 @@ import { Checkbox } from "./Checkbox";
 import { useTranslation } from "../contexts/useTranslation";
 import { LANGUAGES, Language } from "../../i18n";
 
+const IS_WINDOWS = navigator.userAgent.includes("Windows");
+
 export const SettingsAppearance: React.FC = () => {
   const { settings } = useSharedState();
   const { t, language } = useTranslation();
@@ -204,6 +206,16 @@ export const SettingsAppearance: React.FC = () => {
             clippyApi.setState("settings.alwaysOpenChat", checked);
           }}
         />
+        {IS_WINDOWS && (
+          <Checkbox
+            id="hideOnFullscreen"
+            label={t("appearance.hideOnFullscreen")}
+            checked={!!settings.hideOnFullscreen}
+            onChange={(checked) => {
+              clippyApi.setState("settings.hideOnFullscreen", checked);
+            }}
+          />
+        )}
       </fieldset>
       <fieldset>
         <legend>{t("appearance.font")}</legend>

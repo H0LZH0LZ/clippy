@@ -565,6 +565,31 @@ export function getCursorOffset(): { x: number; y: number } | null {
   };
 }
 
+// The windows that were hidden because another program fills the screen
+let hiddenForFullscreen: BrowserWindow[] = [];
+
+export function hideForFullscreen() {
+  const windows = [getChatWindow(), getMainWindow()].filter(
+    (window): window is BrowserWindow =>
+      !!window && !window.isDestroyed() && window.isVisible(),
+  );
+
+  if (windows.length > 0) {
+    hiddenForFullscreen = windows;
+    windows.forEach((window) => window.hide());
+  }
+}
+
+export function showAfterFullscreen() {
+  const windows = hiddenForFullscreen;
+
+  hiddenForFullscreen = [];
+  windows
+    .filter((window) => !window.isDestroyed() && !window.isVisible())
+    // The focus stays where the user is working
+    .forEach((window) => window.showInactive());
+}
+
 /**
  * Put a window in front of the windows of other programs. Windows may refuse
  * to focus it while another program is active, but it can always be put on top
@@ -597,6 +622,8 @@ export function showMainWindow({ openChat }: { openChat: boolean }) {
     window.restore();
   }
 
+  // Asked for by the user, also while another program fills the screen
+  showAfterFullscreen();
   bringToFront(window);
   sendClippyEvent("attention");
 

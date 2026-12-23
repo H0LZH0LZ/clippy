@@ -61,6 +61,8 @@ export interface SettingsState {
   clippyAlwaysOnTop?: boolean;
   chatAlwaysOnTop?: boolean;
   alwaysOpenChat?: boolean;
+  // Hide while another program fills the screen, only on Windows
+  hideOnFullscreen?: boolean;
   // Language of the interface. Set from the system language on first start.
   language?: Language;
   bubbleColor?: BubbleColor;
@@ -165,6 +167,7 @@ export const DEFAULT_SETTINGS: SettingsState = {
   clippyAlwaysOnTop: true,
   chatAlwaysOnTop: true,
   alwaysOpenChat: true,
+  hideOnFullscreen: false,
   bubbleColor: "yellow",
   bubbleTransparencies: {},
   openAtLogin: true,

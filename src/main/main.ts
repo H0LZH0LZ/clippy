@@ -16,6 +16,7 @@ import { setupAutoUpdater } from "./update";
 import { getCloudManager } from "./cloud";
 import { setupAppMenu } from "./menu";
 import { setupTray } from "./tray";
+import { updateFullscreenWatcher } from "./fullscreen";
 import { applyOpenAtLogin, isAutostart } from "./autostart";
 import { getStateManager } from "./state";
 
@@ -55,6 +56,7 @@ async function onReady() {
   setupWindowListener();
   await createMainWindow();
   await setupTray();
+  updateFullscreenWatcher();
 
   // Keep the login item in line with the setting, also after an update
   applyOpenAtLogin(!!getStateManager().store.get("settings").openAtLogin);

@@ -23,6 +23,7 @@ import { app } from "electron";
 import { applyOpenAtLogin } from "./autostart";
 import { languageFromLocale } from "../i18n";
 import { getCloudManager } from "./cloud";
+import { updateFullscreenWatcher } from "./fullscreen";
 import { AUTO_MODEL } from "../models";
 import { getLogger } from "./logger";
 import { setupAppMenu } from "./menu";
@@ -173,6 +174,10 @@ export class StateManager {
 
     if (oldValue.openAtLogin !== newValue.openAtLogin) {
       applyOpenAtLogin(!!newValue.openAtLogin);
+    }
+
+    if (oldValue.hideOnFullscreen !== newValue.hideOnFullscreen) {
+      updateFullscreenWatcher();
     }
 
     if (!oldValue.lockBottomRight && newValue.lockBottomRight) {
