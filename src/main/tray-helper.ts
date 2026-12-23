@@ -107,7 +107,12 @@ export function hasTrayHelper(): boolean {
 }
 
 export function watchFullscreen(isWanted: boolean) {
-  helper?.stdin?.write(`watch ${isWanted ? 1 : 0}\n`);
+  if (!helper) {
+    return;
+  }
+
+  helper.stdin?.write(`watch ${isWanted ? 1 : 0}\n`);
+  getLogger().info(`Fullscreen: ${isWanted ? "watching" : "not watching"}`);
 }
 
 /**

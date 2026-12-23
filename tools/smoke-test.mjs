@@ -206,7 +206,7 @@ try {
   const text = log ? readFileSync(log, "utf8") : "";
   if (process.platform === "win32") {
     check("watches for full screen programs", text.includes("Fullscreen: watching"));
-    check("keeps watching", !text.includes("Fullscreen: watching ended"));
+    check("keeps the helper for the icon", !text.includes("Tray: the helper"));
   }
 
   check("creates the icon next to the clock", text.includes("Tray: icon created"), log);
