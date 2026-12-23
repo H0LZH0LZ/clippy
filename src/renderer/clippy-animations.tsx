@@ -15,7 +15,6 @@ import GestureDown from "./images/animations/GestureDown.png";
 import GestureLeft from "./images/animations/GestureLeft.png";
 import GestureRight from "./images/animations/GestureRight.png";
 import GestureUp from "./images/animations/GestureUp.png";
-import GetArtsy from "./images/animations/GetArtsy.png";
 import GetAttention from "./images/animations/GetAttention.png";
 import GetTechy from "./images/animations/GetTechy.png";
 import GetWizardy from "./images/animations/GetWizardy.png";
@@ -90,10 +89,6 @@ export const ANIMATIONS: Record<string, Animation> = {
   GestureUp: {
     src: GestureUp,
     length: 2800,
-  },
-  GetArtsy: {
-    src: GetArtsy,
-    length: 4900,
   },
   GetAttention: {
     src: GetAttention,

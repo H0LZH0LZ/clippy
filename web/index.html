@@ -367,7 +367,7 @@ $('sTheme').value=root.dataset.theme||'auto';   // ohne gespeicherte Wahl: autom
 $('sTheme').onchange=e=>{const m=e.target.value;if(m==='auto'){delete root.dataset.theme;root.style.colorScheme=''}else{root.dataset.theme=m;root.style.colorScheme=m}
  try{localStorage.setItem(KEY+'theme',m)}catch(x){}};
 // Clippy zum Anklicken
-const ANIM={Default:0,Wave:0,GetArtsy:0,Congratulate:0,Searching:0,Thinking:0,IdleHeadScratch:0,GetAttention:0,GestureUp:0,Writing:0};
+const ANIM={Default:0,Wave:0,Congratulate:0,Searching:0,Thinking:0,IdleHeadScratch:0,GetAttention:0,GestureUp:0,Writing:0};
 const names=Object.keys(ANIM).slice(1),still=matchMedia('(prefers-reduced-motion: reduce)').matches;let next=0,design='yellow',timer;
 const bubble=()=>document.querySelectorAll('.bubble').forEach(i=>i.src='img/chat-'+design+'-'+i.dataset.l+'.png');
 function play(n){clearTimeout(timer);$('fig').src='anim/'+n+'.png?'+Date.now();timer=setTimeout(()=>$('fig').src='anim/Default.png',7000)}

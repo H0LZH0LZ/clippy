@@ -38,7 +38,7 @@ const REACTIONS: Record<ClippyEvent, Reaction> = {
   update: { steps: ["Wave"], level: Level.Event },
   checkUpdates: { steps: ["CheckingSomething"], level: Level.Event },
   viewChats: { steps: ["Searching"], level: Level.Hint },
-  viewAppearance: { steps: ["GetArtsy"], level: Level.Hint },
+  viewAppearance: { steps: ["GestureUp"], level: Level.Hint },
   viewProvider: { steps: ["Processing"], level: Level.Hint },
   viewParameters: { steps: ["GetWizardy"], level: Level.Hint },
   viewAbout: { steps: [["Explain", "GetTechy"]], level: Level.Hint },
