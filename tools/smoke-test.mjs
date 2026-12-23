@@ -116,6 +116,20 @@ try {
   await main.run("clippy.setState('settings.openAtLogin', false)");
   const key = await main.run("clippy.setCloudApiKey('claude', 'not-a-real-key')");
   check("saves a key", key.ok && (key.persisted || process.platform === "linux"), JSON.stringify(key));
+
+  // Their libraries are loaded on demand. The key is wrong and there may be no
+  // connection, but the error must not come from Clippy itself.
+  await main.run("clippy.setCloudApiKey('gemini', 'not-a-real-key')");
+
+  for (const provider of ["claude", "gemini"]) {
+    const { error } = await main.run(`clippy.listCloudModels('${provider}')`);
+    check(
+      `loads the library of ${provider}`,
+      !!error && !/app is ready|cannot find|is not a |undefined/i.test(error),
+      error,
+    );
+  }
+
   check("draws the character", await until(() => main.run("document.querySelector('img')?.naturalWidth > 0")));
 
   const chatPage = await until(async () => (await getPages()).find((page) => !isMain(page)));
