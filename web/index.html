@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Clippy</title>
+<title>Clippy – Büroklammer-Assistent</title>
 <meta name="description" content="Clippy (Karl Klammer) für Windows, Mac und Linux: die Büroklammer aus Office 97 antwortet mit Claude, Gemini oder ChatGPT. Herunterladen, einrichten, bedienen.">
 <link rel="icon" href="img/icon.png">
 <!-- Sprache und Darstellung vor dem ersten Zeichnen setzen -->
@@ -390,6 +390,8 @@ $('sLang').onchange=e=>{root.lang=e.target.value;themeLabels();allLabel();try{lo
 $('sTheme').value=root.dataset.theme||'auto';   // ohne gespeicherte Wahl: automatisch (siehe Kopf)
 $('sTheme').onchange=e=>{const m=e.target.value;if(m==='auto'){delete root.dataset.theme;root.style.colorScheme=''}else{root.dataset.theme=m;root.style.colorScheme=m}
  try{localStorage.setItem(KEY+'theme',m)}catch(x){}};
+// Titel im Tab in der gewählten Sprache
+const titel=()=>document.title=root.lang==='en'?'Clippy – Paperclip Assistant':'Clippy – Büroklammer-Assistent';titel();new MutationObserver(titel).observe(root,{attributes:true,attributeFilter:['lang']});
 // Clippy zum Anklicken
 const ANIM={Default:0,Wave:0,Congratulate:0,Searching:0,Thinking:0,IdleHeadScratch:0,GetAttention:0,GestureUp:0,Writing:0};
 const names=Object.keys(ANIM).slice(1),still=matchMedia('(prefers-reduced-motion: reduce)').matches;let next=0,design='yellow',timer;
