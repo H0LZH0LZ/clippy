@@ -4,6 +4,7 @@ import { Message } from "./Message";
 import { ChatInput } from "./ChatInput";
 import { ANIMATION_KEYS, animator } from "../clippy-animation-helpers";
 import { splitAnimationKey } from "../answer-animation";
+import { createSmoothText } from "../smooth-text";
 import { useChat } from "../contexts/ChatContext";
 import { clippyApi } from "../clippyApi";
 import { SetupGuide } from "./SetupGuide";
@@ -51,6 +52,8 @@ export function Chat({ style }: ChatProps) {
     setStreamingMessageContent("");
     setStatus("thinking");
 
+    let stopSmoothText: (() => void) | undefined;
+
     try {
       const requestUUID = crypto.randomUUID();
       setLastRequestUUID(requestUUID);
@@ -58,6 +61,9 @@ export function Chat({ style }: ChatProps) {
       let fullContent = "";
       let filteredContent = "";
       let hasPlayedAnimation = false;
+      // The text appears at an even pace, however unevenly it arrives
+      const smoothText = createSmoothText(setStreamingMessageContent);
+      stopSmoothText = smoothText.cancel;
 
       const handleChunk = (chunk: string) => {
         if (fullContent === "") {
@@ -84,7 +90,7 @@ export function Chat({ style }: ChatProps) {
           }
         }
 
-        setStreamingMessageContent(filteredContent);
+        smoothText.set(filteredContent);
       };
 
       // Hosted models keep no session, so the whole conversation is sent
@@ -109,6 +115,14 @@ export function Chat({ style }: ChatProps) {
       // An aborted request may end before any text arrived
       if (!filteredContent) {
         return;
+      }
+
+      // Let the rest of the answer run out before it becomes a message.
+      // A stopped answer ends right away.
+      if (answeredBy.aborted) {
+        smoothText.cancel();
+      } else {
+        await smoothText.finish();
       }
 
       // Once streaming is complete, add the full message to the messages array
@@ -139,6 +153,7 @@ export function Chat({ style }: ChatProps) {
         createdAt: Date.now(),
       });
     } finally {
+      stopSmoothText?.();
       setStreamingMessageContent("");
       setStatus("idle");
     }

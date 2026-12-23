@@ -74,9 +74,7 @@ function runPowerShell(script: string): Promise<string | null> {
  * @returns True if it was open
  */
 export async function stopVoiceInput(): Promise<boolean> {
-  return (
-    process.platform === "win32" && !!(await runPowerShell(CLOSE_PANEL))
-  );
+  return process.platform === "win32" && !!(await runPowerShell(CLOSE_PANEL));
 }
 
 /**

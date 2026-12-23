@@ -124,7 +124,6 @@ export function getActiveSystemPrompt(settings: SettingsState): string {
   return systemPrompt;
 }
 
-
 export const PROVIDER_LABELS: Record<ChatProvider, string> = {
   claude: "Claude",
   gemini: "Gemini",
@@ -228,3 +227,6 @@ export function getClippyZoom(settings: SettingsState): number {
     ? Math.min(MAX_CLIPPY_ZOOM, Math.max(MIN_CLIPPY_ZOOM, clippyZoom))
     : 1;
 }
+
+// The speech bubble is never lower than this, in pixels
+export const CHAT_WINDOW_MIN_HEIGHT = 130;

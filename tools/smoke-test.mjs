@@ -130,6 +130,28 @@ try {
   );
 
   await wait(1500);
+
+  // The outline is drawn by the window code once it knows the height
+  const bubble = await chat.run(`(() => {
+    const stage = document.querySelector('.speech-bubble-stage');
+    const path = document.querySelector('.speech-bubble-shape path');
+    return JSON.stringify({
+      stage: Math.round(stage?.getBoundingClientRect().height || 0),
+      window: window.innerHeight,
+      outline: (path?.getAttribute('d') || '').length,
+      moving: !!stage?.classList.contains('is-resizing'),
+    });
+  })()`);
+  const bubbleSize = JSON.parse(bubble || "{}");
+  check(
+    "draws the bubble as tall as its window",
+    bubbleSize.outline > 20 &&
+      bubbleSize.stage > 100 &&
+      Math.abs(bubbleSize.stage - bubbleSize.window) <= 1 &&
+      !bubbleSize.moving,
+    bubble,
+  );
+
   await chat.screenshot("chat");
   captureScreen("screen-chat");
 

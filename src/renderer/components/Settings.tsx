@@ -8,11 +8,7 @@ import { SettingsParameters } from "./SettingsParameters";
 import { SettingsProvider } from "./SettingsProvider";
 import { useTranslation } from "../contexts/useTranslation";
 
-export type SettingsTab =
-  | "appearance"
-  | "provider"
-  | "parameters"
-  | "about";
+export type SettingsTab = "appearance" | "provider" | "parameters" | "about";
 
 export type SettingsProps = {
   onClose: () => void;

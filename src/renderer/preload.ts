@@ -161,6 +161,7 @@ const clippyApi: ClippyApi = {
         text: result.text,
         provider: result.provider,
         model: result.model,
+        aborted: !!result.aborted,
       };
     } finally {
       ipcRenderer.removeListener(IpcMessages.CLOUD_CHUNK, listener);

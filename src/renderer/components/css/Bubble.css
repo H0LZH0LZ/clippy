@@ -19,16 +19,35 @@
 
   position: absolute;
   inset: 0;
-  box-sizing: border-box;
-  /* Room for the tail below the bubble and a hairline around it */
-  padding: 4px 4px calc(var(--bubble-tail) + 4px) 4px;
   color: var(--bubble-ink);
 }
 
 /* Fill, outline and tail, drawn as one shape behind the content */
+/*
+ * The bubble stands on the bottom edge of its window. Its height is set by
+ * the window code and glides to new values, so the bubble can be lower than
+ * the window for a moment; the room above it is see-through.
+ */
+.speech-bubble-stage {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 100%;
+  box-sizing: border-box;
+  /* Room for the tail below the bubble and a hairline around it */
+  padding: 4px 4px calc(var(--bubble-tail) + 4px) 4px;
+}
+
+/* No scrollbar flashing up while the bubble is on its way to a new height */
+.speech-bubble-stage.is-resizing .speech-bubble-content.is-chat {
+  overflow-y: hidden;
+}
+
 .speech-bubble-shape {
   position: absolute;
-  inset: 0;
+  left: 0;
+  top: 0;
   pointer-events: none;
 }
 
@@ -1053,7 +1072,10 @@
 }
 
 .is-white .speech-bubble .speech-bubble-header button.is-active,
-.is-white .speech-bubble .speech-bubble-header button.is-active:hover:not(:disabled) {
+.is-white
+  .speech-bubble
+  .speech-bubble-header
+  button.is-active:hover:not(:disabled) {
   background: rgba(0, 0, 0, 0.1);
 }
 

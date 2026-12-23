@@ -78,9 +78,7 @@ export function setupContextMenu(browserWindow: BrowserWindow) {
         },
       ]);
     } else if (selection) {
-      groups.push([
-        { label: t("menu.copy"), click: () => webContents.copy() },
-      ]);
+      groups.push([{ label: t("menu.copy"), click: () => webContents.copy() }]);
     }
 
     if (linkURL) {

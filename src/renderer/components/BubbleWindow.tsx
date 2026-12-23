@@ -11,11 +11,27 @@ import { useChat } from "../contexts/ChatContext";
 import { Chats } from "./Chats";
 import { useSharedState } from "../contexts/SharedStateContext";
 import { useTranslation } from "../contexts/useTranslation";
-import { BubbleColor, getBubbleAppearance } from "../../sharedState";
+import {
+  BubbleColor,
+  CHAT_WINDOW_MIN_HEIGHT,
+  getBubbleAppearance,
+} from "../../sharedState";
 
 // Asked for by views that should use all the room there is. The main
 // process caps it at the largest size the bubble may have.
 const FULL_HEIGHT = 10000;
+
+// The bubble glides to a new height instead of jumping there
+const RESIZE_MS_MIN = 140;
+const RESIZE_MS_MAX = 280;
+// While an answer comes in, the window grows in steps of this many pixels.
+// The bubble inside moves smoothly; the window itself is resized rarely,
+// because every resize of a see-through window can flicker.
+const WINDOW_STEP = 72;
+// Wait this long before the window shrinks, so the bubble can glide first
+const SHRINK_DELAY_MS = RESIZE_MS_MAX + 40;
+
+const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 
 // Fill color of each bubble as R, G, B. The dark one is mixed below. The transparency setting supplies
 // the alpha, so every color fades by the same amount.
@@ -40,7 +56,10 @@ export function getBubbleFill(color: BubbleColor, transparency: number) {
   const opacity = 1 - transparency / 100;
 
   if (color !== "darkgray") {
-    return { fill: `rgba(${BUBBLE_RGB[color]}, ${opacity})`, bar: "transparent" };
+    return {
+      fill: `rgba(${BUBBLE_RGB[color]}, ${opacity})`,
+      bar: "transparent",
+    };
   }
 
   // 0 like the skin, 1 solid
@@ -175,13 +194,8 @@ const BUBBLE_PALETTES: Record<BubbleColor, Record<string, string>> = {
 export function Bubble() {
   const { currentView, setCurrentView } = useBubbleView();
   const { currentWindow } = useWindow();
-  const {
-    setIsChatWindowOpen,
-    startNewChat,
-    messages,
-    status,
-    isModelLoaded,
-  } = useChat();
+  const { setIsChatWindowOpen, startNewChat, messages, status, isModelLoaded } =
+    useChat();
   const { settings } = useSharedState();
   const { t } = useTranslation();
   const { color: bubbleColor, transparency } = getBubbleAppearance(settings);
@@ -195,7 +209,6 @@ export function Bubble() {
     "--bubble-border": `${border}px`,
   };
   const frameClass = `speech-bubble-frame is-${bubbleColor}${isGlass ? " is-glass" : ""}`;
-  const [frameSize, setFrameSize] = useState({ width: 0, height: 0 });
   // Distance of the tip of the tail from the right edge, see getBubbleTail()
   const [tail, setTail] = useState(77);
 
@@ -207,34 +220,10 @@ export function Bubble() {
     return () => clippyApi.offBubbleTail();
   }, []);
 
-  // The shape is drawn to the exact size of the window
-  useEffect(() => {
-    const frame = frameRef.current;
-
-    if (!frame) {
-      return;
-    }
-
-    const view = frame.ownerDocument.defaultView || currentWindow;
-    const update = () => {
-      setFrameSize((previous) =>
-        previous.width === frame.clientWidth &&
-        previous.height === frame.clientHeight
-          ? previous
-          : { width: frame.clientWidth, height: frame.clientHeight },
-      );
-    };
-
-    update();
-
-    const ObserverClass =
-      (view as Window & typeof globalThis).ResizeObserver || ResizeObserver;
-    const observer = new ObserverClass(update);
-    observer.observe(frame);
-
-    return () => observer.disconnect();
-  }, [currentWindow]);
   const frameRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const shapeRef = useRef<SVGSVGElement>(null);
+  const pathRef = useRef<SVGPathElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
   const hintRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -252,43 +241,255 @@ export function Bubble() {
     content = <Chats onClose={() => setCurrentView("chat")} />;
   }
 
-  // Keep the window as tall as the bubble needs to be
-  useEffect(() => {
-    if (!isChat) {
-      clippyApi.resizeChatWindow(FULL_HEIGHT);
+  const radius = CORNER_RADIUS[bubbleColor] + border / 2;
+  const isBusy = status !== "idle";
+
+  // Sizes change many times per second while an answer comes in. They are
+  // kept out of the React state and applied to the elements directly, so
+  // the chat is not rendered again for every frame of the movement.
+  const size = useRef({
+    // Of the window
+    width: 0,
+    frameHeight: 0,
+    // What the content of the chat would like to have
+    needed: 0,
+    // The height the bubble is drawn with right now and where it is going
+    shown: 0,
+    from: 0,
+    target: 0,
+    startedAt: 0,
+    duration: 0,
+    frame: 0,
+    // Last height asked for from the main process
+    requested: 0,
+    shrinkTimer: 0,
+  });
+  const look = useRef({ border, radius, tail, isChat, isBusy });
+  look.current = { border, radius, tail, isChat, isBusy };
+
+  const getView = useCallback(
+    () => frameRef.current?.ownerDocument.defaultView || currentWindow,
+    [currentWindow],
+  );
+
+  // Draw the bubble with the given height, standing on the bottom edge
+  const draw = useCallback((height: number) => {
+    const { width } = size.current;
+    const stage = stageRef.current;
+    const shape = shapeRef.current;
+    const path = pathRef.current;
+
+    if (!stage || !shape || !path || width <= 0 || height <= 0) {
       return;
     }
 
+    stage.style.height = `${height}px`;
+    shape.setAttribute("width", `${width}`);
+    shape.setAttribute("height", `${height}`);
+    shape.setAttribute("viewBox", `0 0 ${width} ${height}`);
+    path.setAttribute(
+      "d",
+      getBubblePath(
+        width,
+        height,
+        look.current.border,
+        look.current.radius,
+        look.current.tail,
+      ),
+    );
+  }, []);
+
+  // Move the bubble towards the height it should have
+  const glide = useCallback(() => {
+    const state = size.current;
+    const view = getView();
+    const wanted = look.current.isChat
+      ? Math.max(state.needed, CHAT_WINDOW_MIN_HEIGHT)
+      : state.frameHeight;
+    // The bubble cannot be taller than its window
+    const target = Math.round(Math.min(wanted, state.frameHeight));
+
+    if (target <= 0 || state.width <= 0) {
+      return;
+    }
+
+    // The chat has not been measured yet: wait instead of guessing a height
+    if (look.current.isChat && state.needed <= 0) {
+      return;
+    }
+
+    const stage = stageRef.current;
+
+    // First appearance: no movement, just be there
+    if (state.shown <= 0) {
+      state.shown = target;
+      state.target = target;
+      draw(target);
+      return;
+    }
+
+    if (target === state.target) {
+      return;
+    }
+
+    state.from = state.shown;
+    state.target = target;
+    state.startedAt = 0;
+    state.duration = Math.min(
+      RESIZE_MS_MAX,
+      RESIZE_MS_MIN + Math.abs(target - state.from) * 0.8,
+    );
+
+    const step = (now: number) => {
+      if (!state.startedAt) {
+        state.startedAt = now;
+      }
+
+      const progress = Math.min(1, (now - state.startedAt) / state.duration);
+
+      state.shown =
+        state.from + (state.target - state.from) * easeOut(progress);
+      draw(state.shown);
+
+      if (progress < 1) {
+        state.frame = view.requestAnimationFrame(step);
+      } else {
+        state.frame = 0;
+        state.shown = state.target;
+        draw(state.shown);
+        stage?.classList.remove("is-resizing");
+      }
+    };
+
+    if (!state.frame) {
+      stage?.classList.add("is-resizing");
+      state.frame = view.requestAnimationFrame(step);
+    }
+  }, [draw, getView]);
+
+  // Ask the main process for a window that fits the bubble
+  const fitWindow = useCallback(() => {
+    const state = size.current;
+    const view = getView();
+    const request = (height: number) => {
+      view.clearTimeout(state.shrinkTimer);
+      state.shrinkTimer = 0;
+
+      if (height !== state.requested) {
+        state.requested = height;
+        clippyApi.resizeChatWindow(height);
+      }
+    };
+
+    if (!look.current.isChat) {
+      request(FULL_HEIGHT);
+      return;
+    }
+
+    if (state.needed <= 0) {
+      return;
+    }
+
+    const exact = Math.ceil(state.needed);
+
+    if (look.current.isBusy) {
+      // Only ever grow while the answer is written, and in large steps
+      const stepped = Math.ceil(exact / WINDOW_STEP) * WINDOW_STEP;
+
+      if (stepped > state.requested || state.requested === FULL_HEIGHT) {
+        request(stepped);
+      }
+
+      return;
+    }
+
+    if (exact > state.requested) {
+      request(exact);
+    } else if (exact < state.requested && !state.shrinkTimer) {
+      // Let the bubble glide down first, then take the room away
+      state.shrinkTimer = view.setTimeout(() => {
+        state.shrinkTimer = 0;
+        request(Math.ceil(state.needed));
+      }, SHRINK_DELAY_MS);
+    }
+  }, [getView]);
+
+  // Follow the size of the window
+  useEffect(() => {
+    const frame = frameRef.current;
+
+    if (!frame) {
+      return;
+    }
+
+    const view = getView();
+    const state = size.current;
+    const update = () => {
+      const widthChanged = state.width !== frame.clientWidth;
+
+      state.width = frame.clientWidth;
+      state.frameHeight = frame.clientHeight;
+      glide();
+
+      if (widthChanged && state.shown > 0) {
+        draw(state.shown);
+      }
+    };
+
+    update();
+
+    const ObserverClass =
+      (view as Window & typeof globalThis).ResizeObserver || ResizeObserver;
+    const observer = new ObserverClass(update);
+    observer.observe(frame);
+
+    return () => {
+      observer.disconnect();
+      view.cancelAnimationFrame(state.frame);
+      view.clearTimeout(state.shrinkTimer);
+      state.frame = 0;
+      state.shrinkTimer = 0;
+    };
+  }, [getView, glide, draw]);
+
+  // Follow the height of the chat
+  useEffect(() => {
     const frame = frameRef.current;
     const header = headerRef.current;
     const scroller = contentRef.current;
     const inner = innerRef.current;
 
-    if (!frame || !header || !scroller || !inner) {
+    if (!isChat || !frame || !header || !scroller || !inner) {
+      fitWindow();
+      glide();
       return;
     }
 
-    const view = frame.ownerDocument.defaultView || currentWindow;
+    const view = getView();
 
     const measure = () => {
       const frameStyle = view.getComputedStyle(frame);
+      const stageStyle = stageRef.current
+        ? view.getComputedStyle(stageRef.current)
+        : frameStyle;
       const scrollerStyle = view.getComputedStyle(scroller);
       const chrome =
-        parseFloat(frameStyle.paddingTop) +
-        parseFloat(frameStyle.paddingBottom) +
+        parseFloat(stageStyle.paddingTop) +
+        parseFloat(stageStyle.paddingBottom) +
         parseFloat(scrollerStyle.paddingTop) +
         parseFloat(scrollerStyle.paddingBottom) +
         // Bubble border, top and bottom
         border * 2;
 
-      clippyApi.resizeChatWindow(
-        Math.ceil(
-          header.offsetHeight +
-            (hintRef.current?.offsetHeight || 0) +
-            inner.scrollHeight +
-            chrome,
-        ),
+      size.current.needed = Math.ceil(
+        header.offsetHeight +
+          (hintRef.current?.offsetHeight || 0) +
+          inner.scrollHeight +
+          chrome,
       );
+
+      fitWindow();
+      glide();
     };
 
     measure();
@@ -303,7 +504,19 @@ export function Bubble() {
     }
 
     return () => observer.disconnect();
-  }, [isChat, currentWindow, border]);
+  }, [isChat, getView, border, fitWindow, glide]);
+
+  // When the answer is complete, the window is trimmed to the exact height
+  useEffect(() => {
+    fitWindow();
+  }, [isBusy, fitWindow]);
+
+  // A new color or tail position changes the outline, not the height
+  useEffect(() => {
+    if (size.current.shown > 0) {
+      draw(size.current.shown);
+    }
+  }, [border, radius, tail, draw]);
 
   // The same buttons in every view, only the highlighted one changes
   const views: Array<{ view: BubbleView; label: string; isActive: boolean }> = [
@@ -334,76 +547,61 @@ export function Bubble() {
       ref={frameRef}
       style={palette as React.CSSProperties}
     >
-      {frameSize.width > 0 && frameSize.height > 0 && (
-        <svg
-          className="speech-bubble-shape"
-          width={frameSize.width}
-          height={frameSize.height}
-          viewBox={`0 0 ${frameSize.width} ${frameSize.height}`}
-          aria-hidden="true"
-        >
-          <path
-            d={getBubblePath(
-              frameSize.width,
-              frameSize.height,
-              border,
-              // To the middle of the outline
-              CORNER_RADIUS[bubbleColor] + border / 2,
-              tail,
-            )}
-          />
+      <div className="speech-bubble-stage" ref={stageRef}>
+        <svg className="speech-bubble-shape" ref={shapeRef} aria-hidden="true">
+          <path ref={pathRef} />
         </svg>
-      )}
-      <div className="bubble-container speech-bubble">
-        <div className="speech-bubble-top" ref={headerRef}>
-          <div className="speech-bubble-header app-drag">
-            <div className="speech-bubble-new">
-              {isModelLoaded && (
+        <div className="bubble-container speech-bubble">
+          <div className="speech-bubble-top" ref={headerRef}>
+            <div className="speech-bubble-header app-drag">
+              <div className="speech-bubble-new">
+                {isModelLoaded && (
+                  <button
+                    className="new-chat-button app-no-drag"
+                    title={t("bubble.newChatHint")}
+                    // An answer that is still coming in belongs to the old chat
+                    disabled={
+                      status !== "idle" || (isChat && messages.length === 0)
+                    }
+                    onClick={handleNewChatClick}
+                  >
+                    +<span> {t("menu.newChat")}</span>
+                  </button>
+                )}
+              </div>
+              <div className="speech-bubble-actions app-no-drag">
+                {views.map(({ view, label, isActive }) => (
+                  <button
+                    key={view}
+                    className={isActive ? "is-active" : undefined}
+                    aria-current={isActive ? "page" : undefined}
+                    // Clicking the current view again goes back to the chat
+                    onClick={() => setCurrentView(isActive ? "chat" : view)}
+                  >
+                    {label}
+                  </button>
+                ))}
                 <button
-                  className="new-chat-button app-no-drag"
-                  title={t("bubble.newChatHint")}
-                  // An answer that is still coming in belongs to the old chat
-                  disabled={
-                    status !== "idle" || (isChat && messages.length === 0)
-                  }
-                  onClick={handleNewChatClick}
+                  className="close-button"
+                  aria-label={t("bubble.close")}
+                  title={t("bubble.close")}
+                  onClick={() => setIsChatWindowOpen(false)}
                 >
-                  +<span> {t("menu.newChat")}</span>
+                  ✕
                 </button>
-              )}
-            </div>
-            <div className="speech-bubble-actions app-no-drag">
-              {views.map(({ view, label, isActive }) => (
-                <button
-                  key={view}
-                  className={isActive ? "is-active" : undefined}
-                  aria-current={isActive ? "page" : undefined}
-                  // Clicking the current view again goes back to the chat
-                  onClick={() => setCurrentView(isActive ? "chat" : view)}
-                >
-                  {label}
-                </button>
-              ))}
-              <button
-                className="close-button"
-                aria-label={t("bubble.close")}
-                title={t("bubble.close")}
-                onClick={() => setIsChatWindowOpen(false)}
-              >
-                ✕
-              </button>
+              </div>
             </div>
           </div>
-        </div>
-        <div className="update-hint-area" ref={hintRef}>
-          <UpdateHint />
-        </div>
-        <div
-          className={`speech-bubble-content${isChat ? " is-chat" : ""}${isSettings ? " is-settings" : ""}`}
-          ref={contentRef}
-        >
-          <div className="speech-bubble-inner" ref={innerRef}>
-            {content}
+          <div className="update-hint-area" ref={hintRef}>
+            <UpdateHint />
+          </div>
+          <div
+            className={`speech-bubble-content${isChat ? " is-chat" : ""}${isSettings ? " is-settings" : ""}`}
+            ref={contentRef}
+          >
+            <div className="speech-bubble-inner" ref={innerRef}>
+              {content}
+            </div>
           </div>
         </div>
       </div>

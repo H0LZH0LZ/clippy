@@ -166,9 +166,8 @@ const GUIDES: Record<Language, Record<ChatProvider, ProviderGuide>> = {
           der OpenAI-Plattform, melde dich an und lade Guthaben auf.
         </>,
         <>
-          Öffne{" "}
-          <ExternalLink href={OPENAI_KEYS}>API-Schlüssel</ExternalLink> und
-          erstelle einen neuen geheimen Schlüssel.
+          Öffne <ExternalLink href={OPENAI_KEYS}>API-Schlüssel</ExternalLink>{" "}
+          und erstelle einen neuen geheimen Schlüssel.
         </>,
         <>
           Kopiere den Schlüssel sofort (er wird nur einmal angezeigt) und füge

@@ -4,7 +4,11 @@ import { getLogger } from "./logger";
 
 import path from "path";
 import { getStateManager } from "./state";
-import { CLIPPY_ZOOM_LEVELS, getClippyZoom } from "../sharedState";
+import {
+  CHAT_WINDOW_MIN_HEIGHT,
+  CLIPPY_ZOOM_LEVELS,
+  getClippyZoom,
+} from "../sharedState";
 import { getDebugManager } from "./debug";
 import { popupAppMenu } from "./menu";
 import { hasTray } from "./tray";
@@ -634,7 +638,6 @@ export function showChatWindow(): BrowserWindow | undefined {
 }
 
 // The speech bubble grows with its content between these heights
-export const CHAT_WINDOW_MIN_HEIGHT = 130;
 export const CHAT_WINDOW_MAX_HEIGHT = 540;
 
 /**

@@ -74,6 +74,8 @@ export type ClippyApi = {
     text?: string;
     provider?: "claude" | "gemini" | "openai";
     model?: string;
+    // The user stopped the answer
+    aborted?: boolean;
   }>;
   cloudAbort: (requestUUID: string) => Promise<void>;
   setCloudApiKey: (

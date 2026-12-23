@@ -35,7 +35,14 @@ export function VoiceButton() {
       onClick={handleClick}
     >
       <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
-        <rect x="5.5" y="1" width="5" height="8.5" rx="2.5" fill="currentColor" />
+        <rect
+          x="5.5"
+          y="1"
+          width="5"
+          height="8.5"
+          rx="2.5"
+          fill="currentColor"
+        />
         <path
           d="M3 7.5a5 5 0 0 0 10 0M8 12.5V15M5.5 15h5"
           fill="none"

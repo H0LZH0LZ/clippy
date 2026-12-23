@@ -332,7 +332,6 @@ const de: Record<TranslationKey, string> = {
   "config.open": "Konfiguration öffnen",
   "config.openDebug": "Debug-Datei öffnen",
 
-
   "menu.file": "Datei",
   "menu.showClippy": "Clippy anzeigen",
   "menu.size": "Größe:",

@@ -79,7 +79,9 @@ export async function streamOpenAi(params: OpenAiParams): Promise<void> {
   }
 
   if (!isFinished) {
-    throw createError("The connection was closed before the answer was complete.");
+    throw createError(
+      "The connection was closed before the answer was complete.",
+    );
   }
 }
 

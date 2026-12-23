@@ -154,12 +154,13 @@ const SECTIONS: Record<Language, (versions: Partial<Versions>) => Section[]> = {
       content: (
         <>
           <p>
-            Clippy now answers with Claude, Gemini or ChatGPT and picks the right
-            model by itself if you like. It looks up current topics on Google in
-            the browser, and you can also speak your questions. The speech bubble
-            comes in three designs with adjustable transparency, and the size and
-            animations of Clippy can be changed. The menu is next to the clock,
-            and the interface is available in English and German.
+            Clippy now answers with Claude, Gemini or ChatGPT and picks the
+            right model by itself if you like. It looks up current topics on
+            Google in the browser, and you can also speak your questions. The
+            speech bubble comes in three designs with adjustable transparency,
+            and the size and animations of Clippy can be changed. The menu is
+            next to the clock, and the interface is available in English and
+            German.
           </p>
           <p>Modifications: © 2026 Christian Holz</p>
           <p>Source code: {FORK}</p>
