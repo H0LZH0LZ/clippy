@@ -40,8 +40,6 @@ const clippyApi: ClippyApi = {
   startVoiceInput: () => ipcRenderer.invoke(IpcMessages.START_VOICE_INPUT),
   stopVoiceInput: () => ipcRenderer.invoke(IpcMessages.STOP_VOICE_INPUT),
   isStartedByUser: () => ipcRenderer.invoke(IpcMessages.IS_STARTED_BY_USER),
-  isGpuDisabled: () => ipcRenderer.invoke(IpcMessages.IS_GPU_DISABLED),
-  restartApp: () => ipcRenderer.invoke(IpcMessages.RESTART_APP),
   getCursorOffset: () => ipcRenderer.invoke(IpcMessages.GET_CURSOR_OFFSET),
   onClippyEvent: (callback: (event: ClippyEvent) => void) => {
     ipcRenderer.on(IpcMessages.CLIPPY_EVENT, (_event, event: ClippyEvent) =>

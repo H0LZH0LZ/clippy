@@ -28,9 +28,6 @@ export type ClippyApi = {
   // True if voice typing was open
   stopVoiceInput: () => Promise<boolean>;
   isStartedByUser: () => Promise<boolean>;
-  // Since the start, the setting may have changed
-  isGpuDisabled: () => Promise<boolean>;
-  restartApp: () => Promise<void>;
   getCursorOffset: () => Promise<{ x: number; y: number } | null>;
   onClippyEvent: (callback: (event: ClippyEvent) => void) => void;
   offClippyEvent: () => void;

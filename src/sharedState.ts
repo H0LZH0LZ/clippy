@@ -66,8 +66,6 @@ export interface SettingsState {
   alwaysOpenChat?: boolean;
   // Hide while another program fills the screen, only on Windows
   hideOnFullscreen?: boolean;
-  // Draw without graphics acceleration to save memory. Needs a restart.
-  disableGpu?: boolean;
   // Language of the interface. Set from the system language on first start.
   language?: Language;
   bubbleColor?: BubbleColor;
@@ -173,7 +171,6 @@ export const DEFAULT_SETTINGS: SettingsState = {
   chatAlwaysOnTop: true,
   alwaysOpenChat: true,
   hideOnFullscreen: true,
-  disableGpu: false,
   bubbleColor: "yellow",
   bubbleTransparencies: {},
   openAtLogin: true,

@@ -27,7 +27,6 @@ import { getCloudManager } from "./cloud";
 import { ChatProvider } from "../sharedState";
 import { startVoiceInput, stopVoiceInput } from "./voice";
 import { isAutostart } from "./autostart";
-import { isGpuDisabled, restartApp } from "./gpu";
 
 export function setupIpcListeners() {
   // Window
@@ -48,8 +47,6 @@ export function setupIpcListeners() {
   ipcMain.handle(IpcMessages.GET_CURSOR_OFFSET, () => getCursorOffset());
 
   // App
-  ipcMain.handle(IpcMessages.IS_GPU_DISABLED, () => isGpuDisabled());
-  ipcMain.handle(IpcMessages.RESTART_APP, () => restartApp());
   ipcMain.handle(IpcMessages.APP_CHECK_FOR_UPDATES, () => checkForUpdates());
   ipcMain.handle(IpcMessages.GET_UPDATE_STATUS, () => getUpdateStatus());
   ipcMain.handle(IpcMessages.GET_UPDATE_NOTICE, () => getUpdateNotice());

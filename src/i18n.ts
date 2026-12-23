@@ -65,10 +65,6 @@ const en = {
   "appearance.chatOnTop": "Speech bubble always on top",
   "appearance.alwaysOpenChat": "Open the speech bubble at startup",
   "appearance.hideOnFullscreen": "Hide while a program is full screen",
-  "appearance.memory": "Memory",
-  "appearance.disableGpu": "Turn off graphics acceleration",
-  "appearance.disableGpuHint":
-    "Clippy then needs about a third less memory. Applies after a restart.",
   "appearance.bubble": "Speech Bubble",
   "appearance.bubbleColor": "Color:",
   "color.yellow": "Yellow",
@@ -267,10 +263,6 @@ const de: Record<TranslationKey, string> = {
   "appearance.chatOnTop": "Sprechblase immer im Vordergrund",
   "appearance.alwaysOpenChat": "Sprechblase beim Start öffnen",
   "appearance.hideOnFullscreen": "Bei Programmen im Vollbild ausblenden",
-  "appearance.memory": "Arbeitsspeicher",
-  "appearance.disableGpu": "Grafikbeschleunigung abschalten",
-  "appearance.disableGpuHint":
-    "Clippy braucht dann etwa ein Drittel weniger Arbeitsspeicher. Gilt nach einem Neustart.",
   "appearance.bubble": "Sprechblase",
   "appearance.bubbleColor": "Farbe:",
   "color.yellow": "Gelb",

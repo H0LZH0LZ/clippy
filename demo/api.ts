@@ -226,8 +226,6 @@ const api: ClippyApi = {
   startVoiceInput: async () => false,
   stopVoiceInput: async () => false,
   isStartedByUser: async () => true,
-  isGpuDisabled: async () => false,
-  restartApp: async () => undefined,
   getCursorOffset: async () => cursor,
   onClippyEvent: nothing,
   offClippyEvent: nothing,

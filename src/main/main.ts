@@ -19,7 +19,6 @@ import { setupTray } from "./tray";
 import { updateFullscreenWatcher } from "./fullscreen";
 import { applyOpenAtLogin, isAutostart } from "./autostart";
 import { getStateManager } from "./state";
-import { applyGpuSetting } from "./gpu";
 
 // Without a taskbar button, starting Clippy again is the way to bring it to
 // the front. It must not open a second character.
@@ -39,7 +38,9 @@ if (process.platform === "linux") {
   app.commandLine.appendSwitch("ozone-platform", "x11");
 }
 
-applyGpuSetting();
+// The small windows are drawn just as well without graphics acceleration, and
+// Clippy needs about a third less memory
+app.disableHardwareAcceleration();
 
 async function onReady() {
   // Squirrel starts the app during an update only to adjust the shortcuts. It

@@ -1,5 +1,3 @@
-import { useEffect, useState } from "react";
-
 import {
   ANIMATION_PAUSES,
   BUBBLE_COLORS,
@@ -33,14 +31,6 @@ export const SettingsAppearance: React.FC = () => {
         ? `${pause} s`
         : `${pause / 60} min`;
   const zoom = Math.round(getClippyZoom(settings) * 100);
-
-  const [isGpuDisabled, setIsGpuDisabled] = useState<boolean | undefined>();
-  const needsRestart =
-    isGpuDisabled !== undefined && isGpuDisabled !== !!settings.disableGpu;
-
-  useEffect(() => {
-    clippyApi.isGpuDisabled().then(setIsGpuDisabled);
-  }, []);
 
   const onChangeFontSize = (event: React.ChangeEvent<HTMLInputElement>) => {
     const newSize = parseInt(event.target.value, 10);
@@ -273,25 +263,6 @@ export const SettingsAppearance: React.FC = () => {
             clippyApi.setState("settings.alwaysOpenChat", checked);
           }}
         />
-      </fieldset>
-      <fieldset>
-        <legend>{t("appearance.memory")}</legend>
-        <Checkbox
-          id="disableGpu"
-          label={t("appearance.disableGpu")}
-          checked={!!settings.disableGpu}
-          onChange={(checked) => {
-            clippyApi.setState("settings.disableGpu", checked);
-          }}
-        />
-        <p>{t("appearance.disableGpuHint")}</p>
-        {needsRestart && (
-          <div className="button-row">
-            <button onClick={() => clippyApi.restartApp()}>
-              {t("update.restart")}
-            </button>
-          </div>
-        )}
       </fieldset>
       <div className="button-row is-even">
         <button onClick={onReset}>{t("appearance.reset")}</button>
