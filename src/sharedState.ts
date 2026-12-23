@@ -64,6 +64,8 @@ export interface SettingsState {
   clippyAlwaysOnTop?: boolean;
   chatAlwaysOnTop?: boolean;
   alwaysOpenChat?: boolean;
+  // Read every new answer aloud
+  readAloud?: boolean;
   // Hide while another program fills the screen, only on Windows
   hideOnFullscreen?: boolean;
   // Language of the interface. Set from the system language on first start.
@@ -170,6 +172,7 @@ export const DEFAULT_SETTINGS: SettingsState = {
   clippyAlwaysOnTop: true,
   chatAlwaysOnTop: true,
   alwaysOpenChat: true,
+  readAloud: false,
   hideOnFullscreen: true,
   bubbleColor: "yellow",
   bubbleTransparencies: {},

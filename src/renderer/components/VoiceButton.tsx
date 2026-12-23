@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 
 import { animator } from "../clippy-animation-helpers";
+import { stopSpeaking } from "../speech";
 import { toggleVoiceInput } from "../voice-timeout";
 import { useChat } from "../contexts/ChatContext";
 import { useTranslation } from "../contexts/useTranslation";
@@ -17,6 +18,9 @@ export function VoiceButton() {
   const { t } = useTranslation();
 
   const handleClick = useCallback(async () => {
+    // The microphone would hear it
+    stopSpeaking();
+
     if (await toggleVoiceInput()) {
       animator.react("listening");
     }

@@ -12,6 +12,7 @@ import {
   getClippyZoom,
 } from "../../sharedState";
 import { clippyApi } from "../clippyApi";
+import { stopSpeaking } from "../speech";
 import { useSharedState } from "../contexts/SharedStateContext";
 import { Checkbox } from "./Checkbox";
 import { useTranslation } from "../contexts/useTranslation";
@@ -47,6 +48,7 @@ export const SettingsAppearance: React.FC = () => {
       clippyAlwaysOnTop: DEFAULT_SETTINGS.clippyAlwaysOnTop,
       chatAlwaysOnTop: DEFAULT_SETTINGS.chatAlwaysOnTop,
       alwaysOpenChat: DEFAULT_SETTINGS.alwaysOpenChat,
+      readAloud: DEFAULT_SETTINGS.readAloud,
       bubbleColor: DEFAULT_SETTINGS.bubbleColor,
       bubbleTransparencies: DEFAULT_SETTINGS.bubbleTransparencies,
       animationPause: DEFAULT_SETTINGS.animationPause,
@@ -207,6 +209,21 @@ export const SettingsAppearance: React.FC = () => {
           />
           <span className="slider-value">{zoom} %</span>
         </div>
+      </fieldset>
+      <fieldset>
+        <legend>{t("appearance.speech")}</legend>
+        <Checkbox
+          id="readAloud"
+          label={t("appearance.readAloud")}
+          checked={!!settings.readAloud}
+          onChange={(checked) => {
+            clippyApi.setState("settings.readAloud", checked);
+
+            if (!checked) {
+              stopSpeaking();
+            }
+          }}
+        />
       </fieldset>
       <fieldset>
         <legend>{t("appearance.startup")}</legend>

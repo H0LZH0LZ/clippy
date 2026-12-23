@@ -872,7 +872,7 @@
   opacity: 0.85;
 }
 
-/* Who answered, and the buttons to delete and copy the answer */
+/* Who answered, and the buttons to hear, copy and delete it */
 .speech-bubble .message-footer {
   display: flex;
   align-items: center;
@@ -925,6 +925,7 @@
   color: #ff9b8f;
 }
 
+.speech-bubble .copy-button.is-speaking,
 .speech-bubble .copy-button.is-copied {
   color: var(--bubble-ink);
 }

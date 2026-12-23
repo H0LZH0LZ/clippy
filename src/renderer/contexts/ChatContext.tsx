@@ -11,6 +11,7 @@ import { clippyApi } from "../clippyApi";
 import { SharedStateContext } from "./SharedStateContext";
 import { getPreview } from "../../chat-name";
 import { ChatRecord, MessageRecord } from "../../types/interfaces";
+import { stopSpeaking } from "../speech";
 import { ANSWER_KEYS_BRACKETS, animator } from "../clippy-animation-helpers";
 import {
   ChatProvider,
@@ -68,6 +69,15 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   const activeProvider = getActiveProvider(settings);
   const isModelLoaded = !!activeProvider;
   const [isChatWindowOpen, setIsChatWindowOpen] = useState(false);
+
+  // Nothing to hear once the answer or the whole bubble is gone
+  useEffect(() => {
+    if (!isChatWindowOpen) {
+      stopSpeaking();
+    }
+  }, [isChatWindowOpen]);
+
+  useEffect(() => stopSpeaking, [currentChatRecord.id]);
 
   const getSystemPrompt = useCallback(() => {
     return getActiveSystemPrompt(settings).replace(
@@ -180,6 +190,8 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       if (last === -1) {
         return;
       }
+
+      stopSpeaking(messageId);
 
       const hasQuestion =
         messages[last].sender === "clippy" &&

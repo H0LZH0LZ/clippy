@@ -8,7 +8,9 @@ import { createSmoothText } from "../smooth-text";
 import { useChat } from "../contexts/ChatContext";
 import { clippyApi } from "../clippyApi";
 import { SetupGuide } from "./SetupGuide";
+import { useSharedState } from "../contexts/SharedStateContext";
 import { useTranslation } from "../contexts/useTranslation";
+import { speak, stopSpeaking } from "../speech";
 import { CloudChatMessage } from "../../types/interfaces";
 
 export type ChatProps = {
@@ -25,7 +27,8 @@ export function Chat({ style }: ChatProps) {
     activeProvider,
     getSystemPrompt,
   } = useChat();
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
+  const { settings } = useSharedState();
   const [streamingMessageContent, setStreamingMessageContent] =
     useState<string>("");
   const [lastRequestUUID, setLastRequestUUID] = useState<string>(
@@ -41,6 +44,8 @@ export function Chat({ style }: ChatProps) {
     if (status !== "idle") {
       return;
     }
+
+    stopSpeaking();
 
     const userMessage: Message = {
       id: crypto.randomUUID(),
@@ -138,6 +143,10 @@ export function Chat({ style }: ChatProps) {
       };
 
       addMessage(assistantMessage);
+
+      if (settings.readAloud && !answeredBy.aborted) {
+        speak(assistantMessage.id, filteredContent, language);
+      }
     } catch (error) {
       console.error(error);
       animator.react("error");

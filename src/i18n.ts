@@ -28,6 +28,8 @@ const en = {
 
   // Chat history
   "chat.copyAnswer": "Copy answer",
+  "chat.speak": "Read aloud",
+  "chat.stopSpeaking": "Stop reading",
   "chat.deleteMessage": "Delete question and answer",
   "chat.deleteQuestion": "Delete?",
   "chat.deleteConfirm": "Click again to delete",
@@ -60,6 +62,8 @@ const en = {
   "appearance.animationsHint": "Pause between two animations",
   "appearance.never": "never",
   "appearance.clippySize": "Size:",
+  "appearance.speech": "Speech Output",
+  "appearance.readAloud": "Read answers aloud automatically",
   "appearance.startup": "Startup and Position",
   "appearance.openAtLogin": "Start Clippy automatically at sign-in",
   "appearance.lockBottomRight": "Lock Clippy to the bottom right",
@@ -230,6 +234,8 @@ const de: Record<TranslationKey, string> = {
   "chat.voice": "Spracheingabe",
 
   "chat.copyAnswer": "Antwort kopieren",
+  "chat.speak": "Vorlesen",
+  "chat.stopSpeaking": "Vorlesen beenden",
   "chat.deleteMessage": "Frage und Antwort löschen",
   "chat.deleteQuestion": "Löschen?",
   "chat.deleteConfirm": "Zum Löschen noch einmal klicken",
@@ -261,6 +267,8 @@ const de: Record<TranslationKey, string> = {
   "appearance.animationsHint": "Pause zwischen zwei Animationen",
   "appearance.never": "nie",
   "appearance.clippySize": "Größe:",
+  "appearance.speech": "Sprachausgabe",
+  "appearance.readAloud": "Antworten automatisch vorlesen",
   "appearance.startup": "Start und Position",
   "appearance.openAtLogin": "Clippy automatisch starten bei Anmeldung",
   "appearance.lockBottomRight": "Clippy unten rechts fixieren",

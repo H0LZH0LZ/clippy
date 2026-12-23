@@ -4,6 +4,7 @@ import { Animation } from "../clippy-animations";
 import { EMPTY_ANIMATION, animator } from "../clippy-animation-helpers";
 import type { ClippyEvent } from "../../clippy-events";
 import { clippyApi } from "../clippyApi";
+import { stopSpeaking } from "../speech";
 import { stopVoiceInput } from "../voice-timeout";
 import { BubbleView, useBubbleView } from "../contexts/BubbleViewContext";
 import { useChat } from "../contexts/ChatContext";
@@ -68,7 +69,13 @@ export function Clippy() {
     animator.start(setAnimation);
 
     clippyApi.offClippyEvent();
-    clippyApi.onClippyEvent((event) => animator.react(event));
+    clippyApi.onClippyEvent((event) => {
+      if (event === "goodBye") {
+        stopSpeaking();
+      }
+
+      animator.react(event);
+    });
 
     return () => {
       clippyApi.offClippyEvent();

@@ -4,6 +4,7 @@ import { getAnswerSource } from "../../sharedState";
 import { useTranslation } from "../contexts/useTranslation";
 import { CopyButton } from "./CopyButton";
 import { DeleteButton } from "./DeleteButton";
+import { SpeakButton } from "./SpeakButton";
 
 export interface Message extends MessageRecord {
   id: string;
@@ -74,14 +75,20 @@ export function Message({ message, onDelete, isBusy = false }: MessageProps) {
           <div className="message-footer">
             <div className="message-provider">{source}</div>
             <div className="message-actions">
+              {canCopy && (
+                <>
+                  <SpeakButton
+                    messageId={message.id}
+                    text={message.content || ""}
+                  />
+                  <CopyButton
+                    label={t("chat.copyAnswer")}
+                    getText={() => message.content || ""}
+                  />
+                </>
+              )}
               {onDelete && (
                 <DeleteButton disabled={isBusy} onDelete={onDelete} />
-              )}
-              {canCopy && (
-                <CopyButton
-                  label={t("chat.copyAnswer")}
-                  getText={() => message.content || ""}
-                />
               )}
             </div>
           </div>
