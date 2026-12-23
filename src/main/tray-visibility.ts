@@ -5,9 +5,10 @@ import { getLogger } from "./logger";
 
 // Where Windows 11 remembers which icons always show next to the clock
 const SETTINGS_KEY = "HKCU\\Control Panel\\NotifyIconSettings";
-// Windows adds a new icon to the list a moment after it has appeared
-const ATTEMPTS = 5;
-const ATTEMPT_DELAY = 2000;
+// Windows adds a new icon to the list a moment after it has appeared. Until it
+// is pinned it is missing next to the clock, so this should not take long.
+const ATTEMPTS = 60;
+const ATTEMPT_DELAY = 250;
 
 export type IconEntry = {
   key: string;
@@ -30,9 +31,7 @@ export async function keepTrayIconVisible() {
   for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
     await new Promise((resolve) => setTimeout(resolve, ATTEMPT_DELAY));
 
-    const entries = parseEntries(
-      await runReg(["query", SETTINGS_KEY, "/s"]).catch(() => ""),
-    );
+    const entries = await getEntries();
     const own = findEntry(entries, process.execPath);
 
     if (!own) {
@@ -91,22 +90,49 @@ export function shouldPromote(
 }
 
 /**
- * Read the output of "reg query"
+ * Only asks for the two values that are needed. The list also holds a picture
+ * of each icon, and "reg" takes more than ten seconds to print them all.
+ */
+async function getEntries(): Promise<IconEntry[]> {
+  const outputs = await Promise.all(
+    ["ExecutablePath", "IsPromoted"].map((name) =>
+      runReg(["query", SETTINGS_KEY, "/s", "/v", name]).catch(() => ""),
+    ),
+  );
+
+  return parseEntries(outputs.join("\r\n"));
+}
+
+/**
+ * Read the output of "reg query". The values of a key may be spread over
+ * several blocks.
  */
 export function parseEntries(output: string): IconEntry[] {
-  return output
-    .split(/\r?\n(?=HKEY_)/)
-    .map((block) => {
-      const promoted = /^\s+IsPromoted\s+REG_DWORD\s+0x(\w+)/m.exec(block)?.[1];
+  const entries = new Map<string, IconEntry>();
 
-      return {
-        key: /^HKEY_[^\r\n]+/m.exec(block)?.[0] || "",
-        executable:
-          /^\s+ExecutablePath\s+REG_SZ\s+([^\r\n]+)/m.exec(block)?.[1] || "",
-        isPromoted: promoted ? parseInt(promoted, 16) !== 0 : undefined,
-      };
-    })
-    .filter(({ key, executable }) => key && executable);
+  for (const block of output.split(/\r?\n(?=HKEY_)/)) {
+    const key = /^HKEY_[^\r\n]+/m.exec(block)?.[0];
+
+    if (!key) {
+      continue;
+    }
+
+    const entry = entries.get(key) || { key, executable: "" };
+    const executable = /^\s+ExecutablePath\s+REG_SZ\s+([^\r\n]+)/m.exec(block);
+    const promoted = /^\s+IsPromoted\s+REG_DWORD\s+0x(\w+)/m.exec(block);
+
+    if (executable) {
+      entry.executable = executable[1];
+    }
+
+    if (promoted) {
+      entry.isPromoted = parseInt(promoted[1], 16) !== 0;
+    }
+
+    entries.set(key, entry);
+  }
+
+  return [...entries.values()].filter(({ executable }) => executable);
 }
 
 function findEntry(entries: IconEntry[], executable: string) {
