@@ -13,7 +13,7 @@ import { getDebugManager } from "./debug";
 import { popupAppMenu } from "./menu";
 import { hasTray } from "./tray";
 import { IpcMessages } from "../ipc-messages";
-import type { ClippyEvent } from "../clippy-events";
+import { ClippyEvent, GOOD_BYE_TIME } from "../clippy-events";
 
 let mainWindow: BrowserWindow | undefined;
 let chatWindow: BrowserWindow | undefined;
@@ -567,7 +567,11 @@ export function getCursorOffset(): { x: number; y: number } | null {
 
 // The windows that were hidden because another program fills the screen
 let hiddenForFullscreen: BrowserWindow[] = [];
+let goodByeTimer: ReturnType<typeof setTimeout> | undefined;
 
+/**
+ * The bubble makes room at once, the character says goodbye first
+ */
 export function hideForFullscreen() {
   const windows = [getChatWindow(), getMainWindow()].filter(
     (window): window is BrowserWindow =>
@@ -576,14 +580,30 @@ export function hideForFullscreen() {
 
   if (windows.length > 0) {
     hiddenForFullscreen = windows;
-    windows.forEach((window) => window.hide());
+    getChatWindow()?.hide();
+    sendClippyEvent("goodBye");
+    clearTimeout(goodByeTimer);
+    goodByeTimer = setTimeout(() => {
+      const window = getMainWindow();
+
+      if (window && !window.isDestroyed()) {
+        window.hide();
+      }
+    }, GOOD_BYE_TIME);
   }
 }
 
 export function showAfterFullscreen() {
   const windows = hiddenForFullscreen;
 
+  if (windows.length === 0) {
+    return;
+  }
+
   hiddenForFullscreen = [];
+  // It may still be saying goodbye
+  clearTimeout(goodByeTimer);
+  sendClippyEvent("appear");
   windows
     .filter((window) => !window.isDestroyed() && !window.isVisible())
     // The focus stays where the user is working

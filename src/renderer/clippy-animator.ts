@@ -158,6 +158,11 @@ export class ClippyAnimator {
   public react(event: ClippyEvent) {
     const { steps, level } = REACTIONS[event];
 
+    // Back again, for example after another program was full screen
+    if (event === "appear") {
+      this.level = Level.Idle;
+    }
+
     // Small gestures, for example when changing tabs, are left out
     if (level === Level.Hint && this.frequency === "rare") {
       return;

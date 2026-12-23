@@ -419,7 +419,13 @@ let isSayingGoodBye = false;
 function quitWithGoodBye() {
   const window = getMainWindow();
 
-  if (isSayingGoodBye || !window || window.isDestroyed()) {
+  if (
+    isSayingGoodBye ||
+    !window ||
+    window.isDestroyed() ||
+    // Hidden, nobody would see it
+    !window.isVisible()
+  ) {
     app.quit();
     return;
   }
