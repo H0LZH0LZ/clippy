@@ -1,6 +1,6 @@
 import Markdown from "react-markdown";
 import { MessageRecord } from "../../types/interfaces";
-import { ChatProvider, PROVIDER_LABELS } from "../../sharedState";
+import { getAnswerSource } from "../../sharedState";
 import { useTranslation } from "../contexts/useTranslation";
 import { CopyButton } from "./CopyButton";
 
@@ -14,10 +14,9 @@ export interface Message extends MessageRecord {
 
 export function Message({ message }: { message: Message }) {
   const { t } = useTranslation();
-  // Answers name the provider and model that wrote them
-  const providerLabel =
-    message.sender === "clippy" && message.provider
-      ? PROVIDER_LABELS[message.provider as ChatProvider]
+  const source =
+    message.sender === "clippy"
+      ? getAnswerSource(message.provider, message.model)
       : undefined;
   // Not while the answer is still being written
   const canCopy =
@@ -62,15 +61,9 @@ export function Message({ message }: { message: Message }) {
             {message.content}
           </Markdown>
         )}
-        {(providerLabel || canCopy) && (
+        {(source || canCopy) && (
           <div className="message-footer">
-            <div className="message-provider">
-              {providerLabel &&
-              message.model &&
-              message.model !== providerLabel
-                ? `${providerLabel} · ${message.model}`
-                : providerLabel}
-            </div>
+            <div className="message-provider">{source}</div>
             {canCopy && (
               <CopyButton
                 label={t("chat.copyAnswer")}

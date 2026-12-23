@@ -1,5 +1,5 @@
 import { Language, translate } from "./i18n";
-import { ChatProvider, PROVIDER_LABELS } from "./sharedState";
+import { getAnswerSource } from "./sharedState";
 import type { ChatWithMessages, MessageRecord } from "./types/interfaces";
 
 const MAX_FILE_NAME_LENGTH = 60;
@@ -47,8 +47,7 @@ function getAuthor(message: MessageRecord, language: Language): string {
     return translate(language, "chats.exportUser");
   }
 
-  const provider = PROVIDER_LABELS[message.provider as ChatProvider];
-  const details = [provider, message.model].filter(Boolean).join(", ");
+  const source = getAnswerSource(message.provider, message.model);
 
-  return details ? `Clippy (${details})` : "Clippy";
+  return source ? `Clippy (${source})` : "Clippy";
 }

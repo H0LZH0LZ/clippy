@@ -130,6 +130,29 @@ export const PROVIDER_LABELS: Record<ChatProvider, string> = {
   openai: "ChatGPT",
 };
 
+const PROVIDER_COMPANIES: Record<ChatProvider, string> = {
+  claude: "Anthropic",
+  gemini: "Google",
+  openai: "OpenAI",
+};
+
+/**
+ * Who wrote an answer: the company and its model. The names of the models
+ * already contain the one of the product, as in "Google · Gemini 3.5 Flash".
+ */
+export function getAnswerSource(
+  provider: string | undefined,
+  model: string | undefined,
+): string | undefined {
+  const known = PROVIDERS.find((entry) => entry === provider);
+
+  if (!known) {
+    return undefined;
+  }
+
+  return `${PROVIDER_COMPANIES[known]} · ${model || PROVIDER_LABELS[known]}`;
+}
+
 export const DEFAULT_SETTINGS: SettingsState = {
   providerMode: "manual",
   claudeModel: AUTO_MODEL,
