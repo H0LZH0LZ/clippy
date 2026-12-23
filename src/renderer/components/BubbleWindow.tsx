@@ -487,9 +487,10 @@ export function Bubble() {
         border * 2;
 
       size.current.needed = Math.ceil(
-        header.offsetHeight +
-          (hintRef.current?.offsetHeight || 0) +
-          inner.scrollHeight +
+        // With fractions, or a rounded height leaves room for a scrollbar
+        header.getBoundingClientRect().height +
+          (hintRef.current?.getBoundingClientRect().height || 0) +
+          Math.max(inner.getBoundingClientRect().height, inner.scrollHeight) +
           chrome,
       );
 
@@ -503,6 +504,8 @@ export function Bubble() {
       (view as Window & typeof globalThis).ResizeObserver || ResizeObserver;
     const observer = new ObserverClass(measure);
     observer.observe(inner);
+    // The menu is higher in the dark bubble
+    observer.observe(header);
 
     if (hintRef.current) {
       observer.observe(hintRef.current);
