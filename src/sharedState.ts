@@ -167,7 +167,7 @@ export const DEFAULT_SETTINGS: SettingsState = {
   clippyAlwaysOnTop: true,
   chatAlwaysOnTop: true,
   alwaysOpenChat: true,
-  hideOnFullscreen: false,
+  hideOnFullscreen: true,
   bubbleColor: "yellow",
   bubbleTransparencies: {},
   openAtLogin: true,

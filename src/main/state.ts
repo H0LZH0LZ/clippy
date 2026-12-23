@@ -100,6 +100,10 @@ export class StateManager {
       settings.openAtLogin = DEFAULT_SETTINGS.openAtLogin;
     }
 
+    if (settings.hideOnFullscreen === undefined) {
+      settings.hideOnFullscreen = DEFAULT_SETTINGS.hideOnFullscreen;
+    }
+
     if (settings.lockBottomRight === undefined) {
       settings.lockBottomRight = DEFAULT_SETTINGS.lockBottomRight;
     }

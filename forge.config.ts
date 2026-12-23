@@ -1,4 +1,5 @@
 import { Walker, DepType, type Module } from "flora-colossus";
+import { execFileSync } from "node:child_process";
 import * as fs from "node:fs";
 import path from "path";
 import dotenv from "dotenv";
@@ -52,11 +53,15 @@ const windowsSign: any = {
   hashes: ["sha256"],
 };
 
+// Tells the app when another program is full screen, see src/main/fullscreen.ts
+const FULLSCREEN_HELPER = path.join(__dirname, "out", "helper", "fullscreen.exe");
+
 setup();
 
 const config: ForgeConfig = {
   hooks: {
     prePackage: async () => {
+      buildFullscreenHelper();
       nativeModuleDependenciesToPackage = Array.from(
         await getExternalNestedDependencies(EXTERNAL_DEPENDENCIES),
       );
@@ -89,6 +94,7 @@ const config: ForgeConfig = {
   },
   packagerConfig: {
     asar: true,
+    extraResource: process.platform === "win32" ? [FULLSCREEN_HELPER] : [],
     ignore: (file) => {
       const filePath = file.toLowerCase().replace(/\\/g, "/");
       const result = {
@@ -374,6 +380,33 @@ async function getExternalNestedDependencies(
   }
 
   return foundModules;
+}
+
+/**
+ * Compile the helper with the compiler every Windows has
+ */
+function buildFullscreenHelper() {
+  if (process.platform !== "win32") {
+    return;
+  }
+
+  fs.mkdirSync(path.dirname(FULLSCREEN_HELPER), { recursive: true });
+  execFileSync(
+    path.join(
+      process.env.SystemRoot || "C:\\Windows",
+      "Microsoft.NET/Framework64/v4.0.30319/csc.exe",
+    ),
+    [
+      "/nologo",
+      "/optimize",
+      // No console window
+      "/target:winexe",
+      "/platform:x64",
+      `/out:${FULLSCREEN_HELPER}`,
+      path.join(__dirname, "src", "native", "fullscreen.cs"),
+    ],
+    { stdio: "inherit" },
+  );
 }
 
 /**

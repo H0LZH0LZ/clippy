@@ -204,6 +204,11 @@ try {
     path.join(homedir(), ".config", "Clippy", "logs", "main.log"),
   ].find(existsSync);
   const text = log ? readFileSync(log, "utf8") : "";
+  if (process.platform === "win32") {
+    check("watches for full screen programs", text.includes("Fullscreen: watching"));
+    check("keeps watching", !text.includes("Fullscreen: watching ended"));
+  }
+
   check("creates the icon next to the clock", text.includes("Tray: icon created"), log);
   const errors = text.split("\n").filter((line) => line.includes("[error]"));
   check("logs no errors", errors.length === 0, errors.join("\n"));
