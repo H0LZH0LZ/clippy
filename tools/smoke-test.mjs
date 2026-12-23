@@ -131,8 +131,11 @@ try {
 
   await wait(1500);
 
-  // The outline is drawn by the window code once it knows the height
-  const bubble = await chat.run(`(() => {
+  // The outline is drawn by the window code once it knows the height. The
+  // bubble may still be moving there, which takes a while on slow computers.
+  let bubbleSize = {};
+  const isFitting = await until(async () => {
+    bubbleSize = JSON.parse((await chat.run(`(() => {
     const stage = document.querySelector('.speech-bubble-stage');
     const path = document.querySelector('.speech-bubble-shape path');
     return JSON.stringify({
@@ -141,16 +144,15 @@ try {
       outline: (path?.getAttribute('d') || '').length,
       moving: !!stage?.classList.contains('is-resizing'),
     });
-  })()`);
-  const bubbleSize = JSON.parse(bubble || "{}");
-  check(
-    "draws the bubble as tall as its window",
-    bubbleSize.outline > 20 &&
+  })()`)) || "{}");
+
+    return (bubbleSize.outline > 20 &&
       bubbleSize.stage > 100 &&
       Math.abs(bubbleSize.stage - bubbleSize.window) <= 1 &&
-      !bubbleSize.moving,
-    bubble,
-  );
+      !bubbleSize.moving
+    );
+  });
+  check("draws the bubble as tall as its window", !!isFitting, JSON.stringify(bubbleSize));
 
   await chat.screenshot("chat");
   captureScreen("screen-chat");
