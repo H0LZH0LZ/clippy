@@ -26,7 +26,8 @@ let menuAnchor: BaseWindow | undefined;
 /**
  * Show an icon in the notification area next to the clock, in the menu bar on
  * macOS. A click brings Clippy to the front and opens the chat, or hides it if
- * it already is in front. A right-click opens the menu. On Linux both open the menu, it knows no other clicks.
+ * it already is in front. A right-click opens the menu. On Linux both open the
+ * menu, it knows no other clicks.
  */
 export async function setupTray() {
   if (tray || hasTrayHelper()) {

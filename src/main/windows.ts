@@ -597,7 +597,8 @@ let isHiddenByUser = false;
 let goodByeTimer: ReturnType<typeof setTimeout> | undefined;
 
 /**
- * The bubble makes room at once, the character says goodbye first
+ * The bubble makes room at once. The character says goodbye first, unless the
+ * user wants it to be gone.
  */
 function hideWindows(isByUser: boolean) {
   // Already hidden or still saying goodbye
@@ -614,8 +615,14 @@ function hideWindows(isByUser: boolean) {
     hiddenWindows = windows;
     isHiddenByUser = isByUser;
     getChatWindow()?.hide();
-    sendClippyEvent("goodBye");
     clearTimeout(goodByeTimer);
+
+    if (isByUser) {
+      getMainWindow()?.hide();
+      return;
+    }
+
+    sendClippyEvent("goodBye");
     goodByeTimer = setTimeout(() => {
       const window = getMainWindow();
 
@@ -648,11 +655,15 @@ export function showHiddenWindows(): boolean {
     return false;
   }
 
+  // Hidden by the user it did not say goodbye, so it is still in the picture
+  if (!isHiddenByUser) {
+    sendClippyEvent("appear");
+  }
+
   hiddenWindows = [];
   isHiddenByUser = false;
   // It may still be saying goodbye
   clearTimeout(goodByeTimer);
-  sendClippyEvent("appear");
   windows
     .filter((window) => !window.isDestroyed() && !window.isVisible())
     // The focus stays where the user is working
@@ -663,7 +674,7 @@ export function showHiddenWindows(): boolean {
 
 /**
  * A click on the icon next to the clock: hide Clippy if it is in front, else
- * bring it there. A click while it says goodbye brings it back.
+ * bring it there. While it says goodbye to a full screen, it comes back.
  */
 export function toggleMainWindow(isInFront: boolean) {
   if (isInFront && hiddenWindows.length === 0) {
