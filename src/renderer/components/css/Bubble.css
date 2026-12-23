@@ -969,6 +969,11 @@
   min-width: 0;
 }
 
+/* Empty chat: as much room above the message field as below it */
+.speech-bubble .chat-input-row:first-child {
+  padding-top: 8px;
+}
+
 /* Grows with the text up to six lines, then it scrolls */
 .speech-bubble .chat-field .chat-input {
   --row-padding: calc((var(--row-height) - var(--row-line)) / 2 - 1px);

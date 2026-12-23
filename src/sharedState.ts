@@ -279,5 +279,6 @@ export function getClippyZoom(settings: SettingsState): number {
     : 1;
 }
 
-// The speech bubble is never lower than this, in pixels
-export const CHAT_WINDOW_MIN_HEIGHT = 130;
+// The speech bubble is never lower than this, in pixels. An empty chat needs
+// a little more, so its height follows from its content.
+export const CHAT_WINDOW_MIN_HEIGHT = 90;
