@@ -22,9 +22,9 @@ export const PROVIDERS: ChatProvider[] = ["claude", "gemini", "openai"];
 // manual: always the selected provider. auto: picked per message.
 export type ProviderMode = "manual" | "auto";
 // Seconds between two animations the character plays by itself, from the left to
-// the right end of the slider. 0 is never.
+// the right end of the slider. 0 is never, the longest pause of all.
 export const ANIMATION_PAUSES = [
-  0, 900, 600, 300, 180, 120, 60, 40, 20, 10, 6,
+  6, 10, 20, 40, 60, 120, 180, 300, 600, 900, 0,
 ];
 // What earlier versions offered instead
 const OLD_ANIMATION_FREQUENCIES: Record<string, number> = {
