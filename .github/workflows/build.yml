@@ -1,6 +1,7 @@
 name: Build installers
 
-# Builds unsigned installers for Windows, macOS and Linux for this fork. The
+# Builds unsigned installers for Windows and Linux for this fork, macos.yml does
+# the same for macOS once a night. The
 # apps are started and operated by a test before they are published, the
 # screenshots of it are attached to the run.
 # Runs when main changes, when a version tag is pushed, or when started by
@@ -20,6 +21,7 @@ on:
       - "web/**"
       - "**.md"
       - .github/workflows/pages.yml
+      - .github/workflows/macos.yml
       - tools/build-site.sh
       - "demo/**"
       - vite.demo.config.ts
@@ -110,58 +112,6 @@ jobs:
         with:
           draft: true
           files: out/make/**/*setup*.exe
-
-  macos:
-    name: macOS ${{ matrix.arch }}
-    runs-on: macos-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        arch: [arm64, x64]
-    env:
-      FILE: Clippy-macOS-${{ matrix.arch == 'arm64' && 'Apple-Silicon' || 'Intel' }}.zip
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22.x
-          cache: npm
-      - run: npm ci
-      - name: Set the version
-        # Each build needs a higher one, or installed apps would not update
-        shell: bash
-        run: npm version "$(node -p "require('./package.json').version.split('.').slice(0, 2).join('.')").$GITHUB_RUN_NUMBER" --no-git-tag-version
-      - name: Package
-        run: npm run package -- --arch=${{ matrix.arch }}
-      - name: Sign without a certificate and zip
-        # Without any valid signature macOS calls a downloaded app damaged and
-        # offers no way to open it
-        run: |
-          app="$(find out -maxdepth 2 -name 'Clippy.app' | head -n 1)"
-          codesign --force --deep --sign - "$app"
-          codesign --verify --deep --strict --verbose=2 "$app"
-          ditto -c -k --keepParent "$app" "$FILE"
-      - name: Test
-        run: |
-          mkdir test && ditto -x -k "$FILE" test
-          bash tools/report.sh "Smoke test macOS" node tools/smoke-test.mjs test/Clippy.app/Contents/MacOS/Clippy screenshots
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: Screenshots-macOS-${{ matrix.arch }}
-          path: screenshots
-          if-no-files-found: ignore
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Clippy-macOS-${{ matrix.arch }}
-          path: ${{ env.FILE }}
-      - name: Publish
-        if: github.ref == 'refs/heads/main'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        # The label tells installed apps which version the file has
-        run: |
-          gh release upload windows-latest "$FILE#macOS $(node -p "require('./package.json').version")" --clobber
 
   linux:
     name: Linux x64
