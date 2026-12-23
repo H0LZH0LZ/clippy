@@ -1,6 +1,11 @@
+import { getChatName } from "./chat-name";
 import { Language, translate } from "./i18n";
 import { getAnswerSource } from "./sharedState";
-import type { ChatWithMessages, MessageRecord } from "./types/interfaces";
+import type {
+  ChatRecord,
+  ChatWithMessages,
+  MessageRecord,
+} from "./types/interfaces";
 
 const MAX_FILE_NAME_LENGTH = 60;
 
@@ -19,7 +24,7 @@ export function formatChat(
     .filter(({ content }) => content)
     .map((message) => `## ${getAuthor(message, language)}\n\n${message.content}`);
 
-  return [`# ${getName(chat.preview)}`, `Clippy, ${date}`, ...parts, ""]
+  return [`# ${getChatName(chat)}`, `Clippy, ${date}`, ...parts, ""]
     .join("\n\n")
     .replace(/\n+$/, "\n");
 }
@@ -27,8 +32,8 @@ export function formatChat(
 /**
  * The name of the chat without characters that Windows forbids in file names
  */
-export function getExportFileName(preview: string): string {
-  const name = getName(preview)
+export function getExportFileName(chat: ChatRecord): string {
+  const name = getChatName(chat)
     // eslint-disable-next-line no-control-regex
     .replace(/[<>:"/\\|?*\u0000-\u001f]/g, " ")
     .replace(/\s+/g, " ")
@@ -36,10 +41,6 @@ export function getExportFileName(preview: string): string {
     .replace(/^[\s.]+|[\s.]+$/g, "");
 
   return `${name || "Clippy"}.md`;
-}
-
-function getName(preview: string): string {
-  return preview.replace(/\s+/g, " ").trim() || "Clippy";
 }
 
 function getAuthor(message: MessageRecord, language: Language): string {

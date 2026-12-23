@@ -26,7 +26,7 @@ export async function exportChat(chatId: string): Promise<boolean> {
   const { canceled, filePath } = await dialog.showSaveDialog(window, {
     defaultPath: path.join(
       app.getPath("documents"),
-      getExportFileName(chat.chat.preview),
+      getExportFileName(chat.chat),
     ),
     filters: [{ name: "Markdown", extensions: ["md"] }],
   });

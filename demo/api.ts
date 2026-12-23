@@ -1,6 +1,10 @@
 import type { BubbleView } from "../src/renderer/contexts/BubbleViewContext";
 import type { ClippyApi } from "../src/renderer/clippyApi";
-import type { ChatWithMessages, Versions } from "../src/types/interfaces";
+import type {
+  ChatRecord,
+  ChatWithMessages,
+  Versions,
+} from "../src/types/interfaces";
 import {
   CHAT_WINDOW_MIN_HEIGHT,
   DEFAULT_SETTINGS,
@@ -10,6 +14,7 @@ import {
 import { EMPTY_DEBUG_STATE } from "../src/debugState";
 import { Language, translate } from "../src/i18n";
 import { getWebSearchQuery, getWebSearchUrl } from "../src/web-search";
+import { withName } from "../src/chat-name";
 import { formatChat, getExportFileName } from "../src/chat-export";
 import { getExampleAnswer } from "./answers";
 
@@ -56,6 +61,7 @@ let isShown = false;
 let mayFocus = false;
 let cursor: { x: number; y: number } | null = null;
 
+let onChatRecordChanged: ((chat: ChatRecord) => void) | undefined;
 let onStateChanged: ((state: SharedState) => void) | undefined;
 let onBubbleTail: ((tail: number) => void) | undefined;
 let onToggleBubble: (() => void) | undefined;
@@ -279,11 +285,29 @@ const api: ClippyApi = {
   getChatRecords: async () =>
     Object.fromEntries([...chats].map(([id, { chat }]) => [id, chat])),
   getChatWithMessages: async (id) => chats.get(id) || null,
-  writeChatWithMessages: async (chat) => {
-    if (chat.messages.length > 0) {
-      chats.set(chat.chat.id, chat);
+  writeChatWithMessages: async ({ chat, messages }) => {
+    if (messages.length === 0) {
+      return undefined;
+    }
+
+    const { name, nameSource } = chats.get(chat.id)?.chat || {};
+    const named = withName({ ...chat, name, nameSource }, messages);
+
+    chats.set(chat.id, { chat: named, messages });
+
+    return named;
+  },
+  renameChat: async (id, name) => {
+    const chat = chats.get(id);
+
+    if (chat) {
+      chat.chat = { ...chat.chat, name, nameSource: "user" };
+      onChatRecordChanged?.(chat.chat);
     }
   },
+  updateChatNames: resolved,
+  onChatRecordChanged: (callback) => (onChatRecordChanged = callback),
+  offChatRecordChanged: () => (onChatRecordChanged = undefined),
   exportChat: async (id) => {
     const chat = chats.get(id);
 
@@ -296,7 +320,7 @@ const api: ClippyApi = {
     link.href = URL.createObjectURL(
       new Blob([formatChat(chat, getLanguage())], { type: "text/markdown" }),
     );
-    link.download = getExportFileName(chat.chat.preview);
+    link.download = getExportFileName(chat.chat);
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 

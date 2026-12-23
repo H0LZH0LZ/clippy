@@ -7,6 +7,7 @@ import type { SharedState } from "../sharedState";
 
 import type { ClippyApi } from "./clippyApi";
 import {
+  ChatRecord,
   ChatWithMessages,
   CloudPromptRequest,
   CloudPromptResult,
@@ -106,6 +107,18 @@ const clippyApi: ClippyApi = {
       IpcMessages.CHAT_WRITE_CHAT_WITH_MESSAGES,
       chatWithMessages,
     ),
+  renameChat: (chatId: string, name: string) =>
+    ipcRenderer.invoke(IpcMessages.CHAT_RENAME_CHAT, chatId, name),
+  updateChatNames: () => ipcRenderer.invoke(IpcMessages.CHAT_UPDATE_NAMES),
+  onChatRecordChanged: (callback: (chat: ChatRecord) => void) => {
+    ipcRenderer.on(
+      IpcMessages.CHAT_RECORD_CHANGED,
+      (_event, chat: ChatRecord) => callback(chat),
+    );
+  },
+  offChatRecordChanged: () => {
+    ipcRenderer.removeAllListeners(IpcMessages.CHAT_RECORD_CHANGED);
+  },
   exportChat: (chatId: string) =>
     ipcRenderer.invoke(IpcMessages.CHAT_EXPORT_CHAT, chatId),
   deleteChat: (chatId: string) =>

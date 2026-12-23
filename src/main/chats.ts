@@ -2,6 +2,7 @@ import { app } from "electron";
 import fs from "fs";
 import path from "path";
 
+import { withName } from "../chat-name";
 import {
   ChatRecord,
   ChatWithMessages,
@@ -16,6 +17,7 @@ export class ChatManager {
   );
   private chatRecords: Record<string, ChatRecord> = this.getChatsFromDisk();
   private messageRecords: Record<string, MessageRecord[]> = {};
+  private namesAdded: Promise<void> | undefined;
 
   public async getChatWithMessages(
     chatId: string,
@@ -32,7 +34,7 @@ export class ChatManager {
 
   public async writeChatWithMessages(
     chatWithMessages: ChatWithMessages,
-  ): Promise<void> {
+  ): Promise<ChatRecord | undefined> {
     if (!chatWithMessages?.chat?.id) {
       console.error(
         "writeChatWithMessages: malformed request",
@@ -45,14 +47,82 @@ export class ChatManager {
       return;
     }
 
-    this.chatRecords[chatWithMessages.chat.id] = chatWithMessages.chat;
-    this.messageRecords[chatWithMessages.chat.id] = chatWithMessages.messages;
+    const { messages } = chatWithMessages;
+    const { id } = chatWithMessages.chat;
+    const { name, nameSource, nameCheckedAt } = this.chatRecords[id] || {};
+    // The name is only changed by setName(). What the renderer sends can be
+    // older than that.
+    const chat = withName(
+      nameSource
+        ? { ...chatWithMessages.chat, name, nameSource, nameCheckedAt }
+        : chatWithMessages.chat,
+      messages,
+    );
+
+    await this.store({ chat, messages });
+
+    return chat;
+  }
+
+  /**
+   * Change the name of a chat
+   */
+  public async setName(
+    chatId: string,
+    name: Pick<ChatRecord, "name" | "nameSource" | "nameCheckedAt">,
+  ): Promise<ChatRecord | undefined> {
+    const chatWithMessages = await this.getChatWithMessages(chatId);
+
+    // It may have been deleted in the meantime
+    if (!chatWithMessages || !this.chatRecords[chatId]) {
+      return undefined;
+    }
+
+    const chat = { ...this.chatRecords[chatId], ...name };
+
+    await this.store({ chat, messages: chatWithMessages.messages });
+
+    return chat;
+  }
+
+  private async store(chatWithMessages: ChatWithMessages): Promise<void> {
+    const { chat, messages } = chatWithMessages;
+
+    this.chatRecords[chat.id] = chat;
+    this.messageRecords[chat.id] = messages;
 
     await this.writeChatToDisk(chatWithMessages);
     await this.writeChatsIndexToDisk();
   }
 
-  public getChats(): Record<string, ChatRecord> {
+  /**
+   * Chats of earlier versions have no name yet
+   */
+  private async addMissingNames(): Promise<void> {
+    let isChanged = false;
+
+    for (const chat of Object.values(this.chatRecords)) {
+      if (chat.nameSource) {
+        continue;
+      }
+
+      const messages = (await this.getChatWithMessages(chat.id))?.messages;
+
+      if (messages?.length && this.chatRecords[chat.id] === chat) {
+        this.chatRecords[chat.id] = withName(chat, messages);
+        isChanged = true;
+      }
+    }
+
+    if (isChanged) {
+      await this.writeChatsIndexToDisk();
+    }
+  }
+
+  public async getChats(): Promise<Record<string, ChatRecord>> {
+    this.namesAdded = this.namesAdded || this.addMissingNames();
+    await this.namesAdded;
+
     return this.chatRecords;
   }
 
@@ -139,7 +209,10 @@ export class ChatManager {
       // Update in-memory records
       this.messageRecords[chatId] = chatWithMessages.messages;
 
-      return chatWithMessages;
+      return {
+        ...chatWithMessages,
+        chat: this.chatRecords[chatId] || chatWithMessages.chat,
+      };
     } catch (error) {
       console.error(`Error reading chat file ${chatPath}:`, error);
       return null;

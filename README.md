@@ -88,6 +88,7 @@ Jeden Montag baut GitHub automatisch die neueste Fassung von Electron 45 ein, we
 - **Schlüssel** liegen verschlüsselt auf dem Computer (Electron `safeStorage`). Fehlt der Schlüsselbund des Systems,
   merkt sich Clippy sie nur bis zum Beenden.
 - **Nachrichten** gehen direkt an den gewählten Anbieter, **Chats** werden nur auf dem Computer gespeichert.
+- **Kurze Namen für Chats** vergibt der Anbieter, der im Chat geantwortet hat. Dafür bekommt er einen Ausschnitt daraus.
 - **Google-Suchen** öffnen sich im Browser. Die **Spracheingabe** erledigt Windows über den Onlinedienst von Microsoft.
 
 ## Selbst bauen

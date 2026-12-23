@@ -41,6 +41,9 @@ import { Language, translate, withAnswerLanguage } from "../i18n";
 const MAX_OUTPUT_TOKENS = 4096;
 // Code is longer, and the thinking of the stronger model counts as well
 const MAX_CODE_OUTPUT_TOKENS = 32000;
+// Short tasks like naming a chat
+const BACKGROUND_OUTPUT_TOKENS = 2000;
+const BACKGROUND_TIMEOUT = 30 * 1000;
 const MODEL_CACHE_MS = 10 * 60 * 1000;
 const MAX_LISTED_MODELS = 200;
 // Gemini lists many models that cannot hold a text chat
@@ -383,6 +386,58 @@ export class CloudManager {
         link: `[${query.replace(/[[\]\\]/g, " ")}](${url.replace(/[()]/g, (c) => (c === "(" ? "%28" : "%29"))})`,
       }),
     };
+  }
+
+  /**
+   * Ask the recommended, cheap model of a provider something in the background
+   */
+  public async complete(
+    provider: ChatProvider,
+    systemPrompt: string,
+    content: string,
+  ): Promise<string> {
+    const recommended = getRecommendedModels(
+      provider,
+      this.modelCache[provider]?.models.map((model) => model.id),
+    );
+    const models =
+      provider === "gemini"
+        ? recommended.filter(isModelAvailable)
+        : recommended;
+    const stream = {
+      claude: streamClaude,
+      gemini: streamGemini,
+      openai: streamOpenAi,
+    }[provider];
+    let lastError: unknown = new Error("No model available");
+
+    for (const model of models) {
+      let text = "";
+
+      try {
+        await stream({
+          apiKey: this.getApiKey(provider)!,
+          model,
+          // Includes what the model thinks before it answers
+          maxTokens: BACKGROUND_OUTPUT_TOKENS,
+          systemPrompt,
+          messages: [{ role: "user", content }],
+          signal: AbortSignal.timeout(BACKGROUND_TIMEOUT),
+          onText: (chunk) => (text += chunk),
+        });
+
+        return text;
+      } catch (error) {
+        lastError = error;
+
+        // Only another model can help if this one does not exist
+        if ((error as { status?: number })?.status !== 404) {
+          break;
+        }
+      }
+    }
+
+    throw new Error(describeError(lastError));
   }
 
   /**

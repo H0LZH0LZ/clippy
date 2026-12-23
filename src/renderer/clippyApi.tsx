@@ -60,7 +60,15 @@ export type ClippyApi = {
   // Chats
   getChatRecords: () => Promise<Record<string, ChatRecord>>;
   getChatWithMessages: (chatId: string) => Promise<ChatWithMessages | null>;
-  writeChatWithMessages: (chatWithMessages: ChatWithMessages) => Promise<void>;
+  // Returns the record with its name
+  writeChatWithMessages: (
+    chatWithMessages: ChatWithMessages,
+  ) => Promise<ChatRecord | undefined>;
+  renameChat: (chatId: string, name: string) => Promise<void>;
+  // Let a model name the chats that need it
+  updateChatNames: () => Promise<void>;
+  onChatRecordChanged: (callback: (chat: ChatRecord) => void) => void;
+  offChatRecordChanged: () => void;
   // True if the user has chosen a file
   exportChat: (chatId: string) => Promise<boolean>;
   deleteChat: (chatId: string) => Promise<void>;

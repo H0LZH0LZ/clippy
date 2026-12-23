@@ -3,7 +3,8 @@ import { Column, TableView } from "./TableView";
 import { formatDistanceStrict } from "date-fns";
 import { clippyApi } from "../clippyApi";
 import { animator } from "../clippy-animation-helpers";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { getChatName } from "../../chat-name";
 import { de as deLocale } from "date-fns/locale";
 import { useTranslation } from "../contexts/useTranslation";
 
@@ -82,6 +83,10 @@ export const Chats: React.FC<SettingsProps> = ({ onClose }) => {
   const [renamedChatId, setRenamedChatId] = useState<string | null>(null);
   const wasRenaming = useRef(false);
 
+  useEffect(() => {
+    clippyApi.updateChatNames();
+  }, []);
+
   const chatsWithPreview = Object.values(chatRecords).map((chat) => ({
     id: chat.id,
     lastUpdated: formatDistanceStrict(chat.updatedAt, new Date(), {
@@ -89,6 +94,7 @@ export const Chats: React.FC<SettingsProps> = ({ onClose }) => {
       locale: language === "de" ? deLocale : undefined,
     }),
     lastUpdatedDate: new Date(chat.updatedAt).toLocaleString(language),
+    name: getChatName(chat),
     preview: chat.preview,
   }));
 
@@ -121,7 +127,7 @@ export const Chats: React.FC<SettingsProps> = ({ onClose }) => {
 
     setRenamedChatId(null);
 
-    if (newName && newName !== chatRecords[chatId]?.preview) {
+    if (newName && newName !== chatRecords[chatId]?.name) {
       await renameChat(chatId, newName);
     }
   };
@@ -172,18 +178,18 @@ export const Chats: React.FC<SettingsProps> = ({ onClose }) => {
 
   const columns: Column[] = [
     {
-      key: "preview",
+      key: "name",
       header: t("chats.name"),
-      render: ({ id, preview }) =>
+      render: ({ id, name, preview }) =>
         id === renamedChatId ? (
           <NameField
-            name={String(preview)}
+            name={String(name)}
             label={t("chats.name")}
-            onDone={(name) => handleRename(String(id), name)}
+            onDone={(newName) => handleRename(String(id), newName)}
           />
         ) : (
-          // Long names are cut off
-          <span title={`${preview}\n\n${t("chats.openHint")}`}>{preview}</span>
+          // The first question in full
+          <span title={`${preview}\n\n${t("chats.openHint")}`}>{name}</span>
         ),
     },
     {

@@ -9,6 +9,7 @@ import {
 import { Message } from "../components/Message";
 import { clippyApi } from "../clippyApi";
 import { SharedStateContext } from "./SharedStateContext";
+import { getPreview } from "../../chat-name";
 import { ChatRecord, MessageRecord } from "../../types/interfaces";
 import { ANSWER_KEYS_BRACKETS, animator } from "../clippy-animation-helpers";
 import {
@@ -122,33 +123,35 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     setMessages([]);
   }, [currentChatRecord, messages]);
 
-  const renameChat = useCallback(
-    async (chatId: string, name: string) => {
-      const chatWithMessages = await clippyApi.getChatWithMessages(chatId);
+  // The main process looks after the names, only those are taken over
+  const applyName = useCallback((chat: ChatRecord) => {
+    const { id, name, nameSource, nameCheckedAt } = chat;
+    const change = (record: ChatRecord) => ({
+      ...record,
+      name,
+      nameSource,
+      nameCheckedAt,
+    });
 
-      if (!chatWithMessages) {
-        return;
-      }
+    setChatRecords((records) =>
+      records[id] ? { ...records, [id]: change(records[id]) } : records,
+    );
+    setCurrentChatRecord((record) =>
+      record.id === id ? change(record) : record,
+    );
+  }, []);
 
-      // The name replaces the beginning of the first message
-      const rename = (record: ChatRecord) => ({ ...record, preview: name });
+  useEffect(() => {
+    clippyApi.offChatRecordChanged();
+    clippyApi.onChatRecordChanged(applyName);
 
-      await clippyApi.writeChatWithMessages({
-        ...chatWithMessages,
-        chat: rename(chatRecords[chatId] || chatWithMessages.chat),
-      });
-      setChatRecords((records) =>
-        records[chatId]
-          ? { ...records, [chatId]: rename(records[chatId]) }
-          : records,
-      );
-      setCurrentChatRecord((record) =>
-        record.id === chatId ? rename(record) : record,
-      );
-      animator.react("saved");
-    },
-    [chatRecords],
-  );
+    return () => clippyApi.offChatRecordChanged();
+  }, [applyName]);
+
+  const renameChat = useCallback(async (chatId: string, name: string) => {
+    await clippyApi.renameChat(chatId, name);
+    animator.react("saved");
+  }, []);
 
   const deleteChat = useCallback(
     async (chatId: string) => {
@@ -182,7 +185,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     const updatedChatRecord = {
       ...currentChatRecord,
       updatedAt: Date.now(),
-      preview: currentChatRecord.preview || getPreviewFromMessages(messages),
+      preview: currentChatRecord.preview || getPreview(messages.map(messageRecordFromMessage)),
     };
 
     const chatWithMessages = {
@@ -200,9 +203,12 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       }));
     }
 
-    clippyApi.writeChatWithMessages(chatWithMessages).catch((error) => {
-      console.error(error);
-    });
+    clippyApi
+      .writeChatWithMessages(chatWithMessages)
+      .then((chat) => chat && applyName(chat))
+      .catch((error) => {
+        console.error(error);
+      });
   }, [messages]);
 
   // At app startup, initially load the chat records from the main process
@@ -267,17 +273,4 @@ function messageRecordFromMessage(message: Message): MessageRecord {
     provider: message.provider,
     model: message.model,
   };
-}
-
-function getPreviewFromMessages(messages: Message[]): string {
-  if (messages.length === 0) {
-    return "";
-  }
-
-  if (messages[0].sender === "clippy") {
-    return "Welcome to Clippy!";
-  }
-
-  // Remove newlines and limit to 100 characters
-  return messages[0].content.replace(/\n/g, " ").substring(0, 100);
 }

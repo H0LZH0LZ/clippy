@@ -11,6 +11,7 @@ import { IpcMessages } from "../ipc-messages";
 import { getStateManager } from "./state";
 import { getChatManager } from "./chats";
 import { exportChat } from "./chat-export";
+import { renameChat, updateChatName, updateChatNames } from "./chat-naming";
 import { ChatWithMessages, CloudPromptRequest } from "../types/interfaces";
 import { getMainAppMenu } from "./menu";
 import { applyUpdate, checkForUpdates, getUpdateNotice } from "./update";
@@ -86,9 +87,22 @@ export function setupIpcListeners() {
   );
   ipcMain.handle(
     IpcMessages.CHAT_WRITE_CHAT_WITH_MESSAGES,
-    (_, chatWithMessages: ChatWithMessages) =>
-      getChatManager().writeChatWithMessages(chatWithMessages),
+    async (_, chatWithMessages: ChatWithMessages) => {
+      const chat =
+        await getChatManager().writeChatWithMessages(chatWithMessages);
+
+      if (chat) {
+        updateChatName(chat.id);
+      }
+
+      return chat;
+    },
   );
+  ipcMain.handle(
+    IpcMessages.CHAT_RENAME_CHAT,
+    (_, chatId: string, name: string) => renameChat(chatId, name),
+  );
+  ipcMain.handle(IpcMessages.CHAT_UPDATE_NAMES, () => updateChatNames());
   ipcMain.handle(IpcMessages.CHAT_EXPORT_CHAT, (_, chatId: string) =>
     exportChat(chatId),
   );

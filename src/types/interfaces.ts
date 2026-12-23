@@ -13,7 +13,13 @@ export interface ChatRecord {
   id: string;
   createdAt: number;
   updatedAt: number;
+  // The first question
   preview: string;
+  name?: string;
+  // Only a name by the user is never replaced
+  nameSource?: "rule" | "model" | "user";
+  // How many messages there were when a model last looked at the name
+  nameCheckedAt?: number;
 }
 
 export interface ChatWithMessages {

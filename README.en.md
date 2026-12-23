@@ -86,6 +86,7 @@ Every Monday GitHub builds in the newest release of Electron 45 automatically, i
 - **Keys** are stored encrypted on the computer (Electron `safeStorage`). Without a system keychain Clippy only keeps
   them until it quits.
 - **Messages** go directly to the chosen provider, **chats** are stored on the computer only.
+- **Short names for chats** come from the provider that answered in the chat. It gets an excerpt of it for that.
 - **Google searches** open in the browser. **Voice input** is done by Windows through Microsoft's online service.
 
 ## Building it yourself
