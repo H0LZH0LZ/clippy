@@ -18,15 +18,15 @@ import {
   stopTrayHelper,
 } from "./tray-helper";
 import { keepTrayIconVisible } from "./tray-visibility";
-import { showMainWindow } from "./windows";
+import { getMainWindow, toggleMainWindow } from "./windows";
 
 let tray: Tray | undefined;
 let menuAnchor: BaseWindow | undefined;
 
 /**
  * Show an icon in the notification area next to the clock, in the menu bar on
- * macOS. A click brings Clippy to the front and opens the chat, a right-click
- * opens the menu. On Linux both open the menu, it knows no other clicks.
+ * macOS. A click brings Clippy to the front and opens the chat, or hides it if
+ * it already is in front. A right-click opens the menu. On Linux both open the menu, it knows no other clicks.
  */
 export async function setupTray() {
   if (tray || hasTrayHelper()) {
@@ -35,7 +35,7 @@ export async function setupTray() {
 
   // On Windows the helper shows it, so it keeps its place after updates
   const helper = await startTrayHelper({
-    onClick: () => showMainWindow({ openChat: true }),
+    onClick: toggleMainWindow,
     onMenu: popupTrayMenu,
     onFullscreen: onFullscreenChange,
     onLost: () => {
@@ -65,7 +65,7 @@ async function setupOwnTray() {
     if (process.platform === "linux") {
       refreshTray();
     } else {
-      tray.on("click", () => showMainWindow({ openChat: true }));
+      tray.on("click", () => toggleMainWindow(isProbablyInFront()));
       // Built for each click, because it shows the current settings
       tray.on("right-click", () => tray?.popUpContextMenu(getTrayMenu()));
     }
@@ -82,6 +82,15 @@ async function setupOwnTray() {
     tray = undefined;
     getLogger().error("Tray: could not create the icon", error);
   }
+}
+
+/**
+ * Without the helper nobody knows what covers Clippy
+ */
+function isProbablyInFront(): boolean {
+  return (
+    !!getMainWindow()?.isAlwaysOnTop() || !!BaseWindow.getFocusedWindow()
+  );
 }
 
 /**

@@ -590,21 +590,29 @@ export function getCursorOffset(): { x: number; y: number } | null {
   };
 }
 
-// The windows that were hidden because another program fills the screen
-let hiddenForFullscreen: BrowserWindow[] = [];
+// The windows that were hidden and are shown again together
+let hiddenWindows: BrowserWindow[] = [];
+// By the user, so the end of a full screen does not bring them back
+let isHiddenByUser = false;
 let goodByeTimer: ReturnType<typeof setTimeout> | undefined;
 
 /**
  * The bubble makes room at once, the character says goodbye first
  */
-export function hideForFullscreen() {
+function hideWindows(isByUser: boolean) {
+  // Already hidden or still saying goodbye
+  if (hiddenWindows.length > 0) {
+    return;
+  }
+
   const windows = [getChatWindow(), getMainWindow()].filter(
     (window): window is BrowserWindow =>
       !!window && !window.isDestroyed() && window.isVisible(),
   );
 
   if (windows.length > 0) {
-    hiddenForFullscreen = windows;
+    hiddenWindows = windows;
+    isHiddenByUser = isByUser;
     getChatWindow()?.hide();
     sendClippyEvent("goodBye");
     clearTimeout(goodByeTimer);
@@ -618,14 +626,30 @@ export function hideForFullscreen() {
   }
 }
 
+export function hideForFullscreen() {
+  hideWindows(false);
+}
+
 export function showAfterFullscreen() {
-  const windows = hiddenForFullscreen;
+  if (!isHiddenByUser) {
+    showHiddenWindows();
+  }
+}
+
+/**
+ * Show again what was hidden, for whatever reason
+ *
+ * @returns Whether something was hidden
+ */
+export function showHiddenWindows(): boolean {
+  const windows = hiddenWindows;
 
   if (windows.length === 0) {
-    return;
+    return false;
   }
 
-  hiddenForFullscreen = [];
+  hiddenWindows = [];
+  isHiddenByUser = false;
   // It may still be saying goodbye
   clearTimeout(goodByeTimer);
   sendClippyEvent("appear");
@@ -633,6 +657,20 @@ export function showAfterFullscreen() {
     .filter((window) => !window.isDestroyed() && !window.isVisible())
     // The focus stays where the user is working
     .forEach((window) => window.showInactive());
+
+  return true;
+}
+
+/**
+ * A click on the icon next to the clock: hide Clippy if it is in front, else
+ * bring it there. A click while it says goodbye brings it back.
+ */
+export function toggleMainWindow(isInFront: boolean) {
+  if (isInFront && hiddenWindows.length === 0) {
+    hideWindows(true);
+  } else {
+    showMainWindow({ openChat: true });
+  }
 }
 
 /**
@@ -668,7 +706,7 @@ export function showMainWindow({ openChat }: { openChat: boolean }) {
   }
 
   // Asked for by the user, also while another program fills the screen
-  showAfterFullscreen();
+  showHiddenWindows();
   bringToFront(window);
   sendClippyEvent("attention");
 

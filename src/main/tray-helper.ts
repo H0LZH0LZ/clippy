@@ -15,7 +15,7 @@ const COPY_ATTEMPT_DELAY = 200;
 const START_TIMEOUT = 10 * 1000;
 
 type Listener = {
-  onClick: () => void;
+  onClick: (isInFront: boolean) => void;
   onMenu: () => void;
   onFullscreen: (isFullscreen: boolean) => void;
   // It has ended although Clippy still needs it
@@ -63,8 +63,8 @@ export async function startTrayHelper(
           clearTimeout(timeout);
           helper = child;
           resolve(file);
-        } else if (line === "click") {
-          listener.onClick();
+        } else if (line === "click 1" || line === "click 0") {
+          listener.onClick(line === "click 1");
         } else if (line === "menu") {
           listener.onMenu();
         } else if (line === "full 1" || line === "full 0") {

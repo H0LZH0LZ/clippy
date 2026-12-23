@@ -18,6 +18,7 @@ import {
   getMainWindow,
   resetClippyZoom,
   sendClippyEvent,
+  showHiddenWindows,
   showMainWindow,
   stepClippyZoom,
 } from "./windows";
@@ -221,7 +222,10 @@ function getWindowOptions(): MenuItemConstructorOptions[] {
     {
       label: t("menu.toggleChat"),
       click: () => {
-        getMainWindow()?.webContents.send(IpcMessages.TOGGLE_BUBBLE);
+        // Together with Clippy the bubble may come back as well
+        if (!showHiddenWindows()) {
+          getMainWindow()?.webContents.send(IpcMessages.TOGGLE_BUBBLE);
+        }
       },
     },
   ];
@@ -446,5 +450,6 @@ function lookForUpdates() {
 }
 
 function openView(view: BubbleView) {
+  showHiddenWindows();
   getMainWindow()?.webContents.send(IpcMessages.SET_BUBBLE_VIEW, view);
 }

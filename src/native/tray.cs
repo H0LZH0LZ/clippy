@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.InteropServices;
@@ -21,12 +22,13 @@ using System.Threading;
 ///
 ///   ClippyTray.exe (window of Clippy) (process of Clippy)
 ///
-/// Writes "ready", "click", "menu", "full 1" and "full 0", reads "watch 1" and
-/// "watch 0". Ends together with Clippy. Compiled by forge.config.ts with the
+/// Writes "ready", "click 1", "click 0", "menu", "full 1" and "full 0", reads
+/// "watch 1" and "watch 0". A click comes with whether Clippy is in front. Ends together with Clippy. Compiled by forge.config.ts with the
 /// compiler that is part of Windows, so only the language version of that one
 /// can be used here.
 /// </summary>
 static class ClippyTray {
+  delegate bool WindowVisitor(IntPtr window, IntPtr parameter);
   delegate IntPtr WindowProcedure(IntPtr window, uint message, IntPtr wParam, IntPtr lParam);
 
   [StructLayout(LayoutKind.Sequential)] struct RECT { public int Left, Top, Right, Bottom; }
@@ -49,6 +51,8 @@ static class ClippyTray {
   [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
   [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr window, out RECT rect);
   [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr window);
+  [DllImport("user32.dll")] static extern bool EnumWindows(WindowVisitor visitor, IntPtr parameter);
+  [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr window, int attribute, out int value, int size);
   [DllImport("user32.dll")] static extern bool IsIconic(IntPtr window);
   [DllImport("user32.dll")] static extern bool IsZoomed(IntPtr window);
   [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr window, int index);
@@ -71,7 +75,7 @@ static class ClippyTray {
   [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern IntPtr GetModuleHandle(string name);
   [DllImport("shell32.dll", CharSet = CharSet.Unicode)] static extern bool Shell_NotifyIcon(uint action, ref ICONDATA data);
 
-  const uint WM_CLOSE = 0x10, WM_TIMER = 0x113, WM_LBUTTONUP = 0x202, WM_RBUTTONUP = 0x205;
+  const uint WM_CLOSE = 0x10, WM_TIMER = 0x113, WM_LBUTTONUP = 0x202, WM_LBUTTONDBLCLK = 0x203, WM_RBUTTONUP = 0x205;
   const uint WM_ICON = 0x8001, WM_WATCH = 0x8002;
   const uint NIM_ADD = 0, NIM_DELETE = 2;
 
@@ -79,7 +83,7 @@ static class ClippyTray {
   static int app;
   static Process parent;
   static ICONDATA icon;
-  static bool hasIcon, isWatching;
+  static bool hasIcon, isWatching, isDoubleClick;
   static IntPtr covering = IntPtr.Zero;
   static uint taskbarCreated;
   // Must not be collected while Windows calls it
@@ -108,6 +112,41 @@ static class ClippyTray {
     return rect.Left <= info.Screen.Left + 1 && rect.Top <= info.Screen.Top + 1 && rect.Right >= info.Screen.Right - 1 && rect.Bottom >= info.Screen.Bottom - 1;
   }
 
+  /// <summary>
+  /// Whether Clippy can be seen and no other program covers it or its bubble.
+  /// The focus does not tell: a click on the icon has already taken it away.
+  /// </summary>
+  static bool IsInFront() {
+    if (!IsWindowVisible(clippy)) return false;
+    var above = new List<RECT>();
+    bool isCovered = false;
+    // From the topmost window down
+    EnumWindows((window, parameter) => {
+      RECT rect;
+      int cloaked;
+      if (!IsWindowVisible(window) || IsIconic(window) || !GetWindowRect(window, out rect)) return true;
+      int style = GetWindowLong(window, -20);
+      // Those that always stay on top are above others, whatever a click does
+      if ((style & 0x8) != 0) return true;
+      uint process;
+      GetWindowThreadProcessId(window, out process);
+      if (process == app) {
+        foreach (RECT other in above) {
+          // Windows reach a few invisible pixels further than they look
+          if (Math.Min(rect.Right, other.Right) - Math.Max(rect.Left, other.Left) > 16 &&
+              Math.Min(rect.Bottom, other.Bottom) - Math.Max(rect.Top, other.Top) > 16) isCovered = true;
+        }
+        return !isCovered;
+      }
+      // Clicks go through it, or it is on another desktop
+      if ((style & 0x20) != 0) return true;
+      if (DwmGetWindowAttribute(window, 14, out cloaked, 4) == 0 && cloaked != 0) return true;
+      above.Add(rect);
+      return true;
+    }, IntPtr.Zero);
+    return !isCovered;
+  }
+
   static void LookForFullscreen() {
     IntPtr monitor = MonitorFromWindow(clippy, 2);
     IntPtr active = GetForegroundWindow();
@@ -131,10 +170,13 @@ static class ClippyTray {
   static IntPtr OnMessage(IntPtr window, uint message, IntPtr wParam, IntPtr lParam) {
     if (message == WM_ICON) {
       uint mouse = (uint)lParam.ToInt64() & 0xFFFF;
-      if (mouse == WM_LBUTTONUP || mouse == WM_RBUTTONUP) {
+      // The second click of two would undo the first one
+      if (mouse == WM_LBUTTONDBLCLK) isDoubleClick = true;
+      else if (mouse == WM_LBUTTONUP && isDoubleClick) isDoubleClick = false;
+      else if (mouse == WM_LBUTTONUP || mouse == WM_RBUTTONUP) {
         // Only the program that was clicked may let another one come to the front
         AllowSetForegroundWindow(app);
-        Tell(mouse == WM_LBUTTONUP ? "click" : "menu");
+        Tell(mouse == WM_RBUTTONUP ? "menu" : IsInFront() ? "click 1" : "click 0");
       }
       return IntPtr.Zero;
     }

@@ -47,7 +47,7 @@ Schritt für Schritt steht es auf der Projektseite:
 | Aktion | So geht es |
 |---|---|
 | Chat öffnen und schließen | auf Clippys Kopf klicken |
-| Clippy nach vorne holen | Klick auf das Symbol neben der Uhr (Mac: Menüleiste) |
+| Clippy nach vorne holen oder ausblenden | Klick auf das Symbol neben der Uhr (Mac: Menüleiste) |
 | Menü, Größe, Beenden | Rechtsklick auf das Symbol |
 | Neuer Chat | **+ Neuer Chat** oben links, der alte bleibt im Verlauf |
 | Alten Chat öffnen | Doppelklick im **Verlauf**. Dort lässt er sich auch umbenennen oder als Markdown-Datei exportieren |
