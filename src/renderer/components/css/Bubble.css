@@ -751,6 +751,11 @@
   padding-top: 6px;
 }
 
+/* Two quick taps open a chat instead of zooming in */
+.speech-bubble .chats-container table {
+  touch-action: manipulation;
+}
+
 /* Four buttons: longer texts get more room */
 .speech-bubble .chats-container .button-row.is-even > button {
   flex: 1 1 auto;

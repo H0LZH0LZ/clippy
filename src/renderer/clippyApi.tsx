@@ -61,6 +61,8 @@ export type ClippyApi = {
   getChatRecords: () => Promise<Record<string, ChatRecord>>;
   getChatWithMessages: (chatId: string) => Promise<ChatWithMessages | null>;
   writeChatWithMessages: (chatWithMessages: ChatWithMessages) => Promise<void>;
+  // True if the user has chosen a file
+  exportChat: (chatId: string) => Promise<boolean>;
   deleteChat: (chatId: string) => Promise<void>;
   deleteAllChats: () => Promise<void>;
   onNewChat: (callback: () => void) => void;

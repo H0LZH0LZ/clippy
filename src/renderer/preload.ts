@@ -106,6 +106,8 @@ const clippyApi: ClippyApi = {
       IpcMessages.CHAT_WRITE_CHAT_WITH_MESSAGES,
       chatWithMessages,
     ),
+  exportChat: (chatId: string) =>
+    ipcRenderer.invoke(IpcMessages.CHAT_EXPORT_CHAT, chatId),
   deleteChat: (chatId: string) =>
     ipcRenderer.invoke(IpcMessages.CHAT_DELETE_CHAT, chatId),
   deleteAllChats: () => ipcRenderer.invoke(IpcMessages.CHAT_DELETE_ALL_CHATS),

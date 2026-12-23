@@ -2,6 +2,7 @@ import { useChat } from "../contexts/ChatContext";
 import { Column, TableView } from "./TableView";
 import { formatDistanceStrict } from "date-fns";
 import { clippyApi } from "../clippyApi";
+import { animator } from "../clippy-animation-helpers";
 import { useRef, useState } from "react";
 import { de as deLocale } from "date-fns/locale";
 import { useTranslation } from "../contexts/useTranslation";
@@ -45,6 +46,7 @@ const NameField: React.FC<{
       onChange={(event) => setValue(event.target.value)}
       onBlur={() => finish(value)}
       onClick={(event) => event.stopPropagation()}
+      onDoubleClick={(event) => event.stopPropagation()}
       onKeyDown={(event) => {
         // The table uses the arrow keys to choose a row
         event.stopPropagation();
@@ -94,16 +96,24 @@ export const Chats: React.FC<SettingsProps> = ({ onClose }) => {
     setSelectedChatIndex(index);
   };
 
-  const handleRestoreChat = async () => {
-    if (
-      selectedChatIndex === null ||
-      selectedChatIndex >= chatsWithPreview.length
-    ) {
-      return;
-    }
+  const openChat = (index: number) => {
+    const chat = chatsWithPreview[index];
 
-    selectChat(chatsWithPreview[selectedChatIndex].id);
-    onClose();
+    if (chat) {
+      selectChat(chat.id);
+      onClose();
+    }
+  };
+
+  const handleExportChat = async () => {
+    const chat =
+      selectedChatIndex === null
+        ? undefined
+        : chatsWithPreview[selectedChatIndex];
+
+    if (chat && (await clippyApi.exportChat(chat.id))) {
+      animator.react("saved");
+    }
   };
 
   const handleRename = async (chatId: string, name?: string) => {
@@ -173,7 +183,7 @@ export const Chats: React.FC<SettingsProps> = ({ onClose }) => {
           />
         ) : (
           // Long names are cut off
-          <span title={String(preview)}>{preview}</span>
+          <span title={`${preview}\n\n${t("chats.openHint")}`}>{preview}</span>
         ),
     },
     {
@@ -190,12 +200,6 @@ export const Chats: React.FC<SettingsProps> = ({ onClose }) => {
     <div className="chats-container">
       <div className="button-row is-even">
         <button
-          onClick={handleRestoreChat}
-          disabled={selectedChatIndex === null}
-        >
-          {t("chats.restore")}
-        </button>
-        <button
           // By the time of the click, the field has already saved and closed
           onMouseDown={() => (wasRenaming.current = renamedChatId !== null)}
           onClick={() => {
@@ -208,6 +212,12 @@ export const Chats: React.FC<SettingsProps> = ({ onClose }) => {
           disabled={selectedChatIndex === null}
         >
           {t("chats.rename")}
+        </button>
+        <button
+          onClick={handleExportChat}
+          disabled={selectedChatIndex === null}
+        >
+          {t("chats.export")}
         </button>
         <button
           onClick={handleDeleteSelected}
@@ -224,6 +234,7 @@ export const Chats: React.FC<SettingsProps> = ({ onClose }) => {
         columns={columns}
         data={chatsWithPreview}
         onRowSelect={handleSelectChat}
+        onRowOpen={openChat}
         initialSelectedIndex={selectedChatIndex ?? undefined}
       />
     </div>

@@ -25,6 +25,8 @@ interface TableViewProps {
   data: Row[];
   style?: React.CSSProperties;
   onRowSelect?: (index: number) => void;
+  // Double click, or Enter on the selected row
+  onRowOpen?: (index: number) => void;
   initialSelectedIndex?: number;
 }
 
@@ -32,6 +34,7 @@ export const TableView: React.FC<TableViewProps> = ({
   columns,
   data,
   onRowSelect,
+  onRowOpen,
   style,
   initialSelectedIndex,
 }) => {
@@ -117,6 +120,17 @@ export const TableView: React.FC<TableViewProps> = ({
         } else if (selectedRowIndex > 0) {
           // Move to previous row
           handleRowSelect(selectedRowIndex - 1);
+        }
+        break;
+      case "Enter":
+        // Not when it presses one of the buttons around the table
+        if (
+          selectedRowIndex !== null &&
+          sortedData[selectedRowIndex] &&
+          !(e.target as Element).closest?.("button")
+        ) {
+          e.preventDefault();
+          onRowOpen?.(indexMap.get(sortedData[selectedRowIndex]));
         }
         break;
       case "Escape":
@@ -262,6 +276,7 @@ export const TableView: React.FC<TableViewProps> = ({
               key={rowIndex}
               className={selectedRowIndex === rowIndex ? "highlighted" : ""}
               onClick={() => handleRowSelect(rowIndex)}
+              onDoubleClick={() => onRowOpen?.(indexMap.get(row))}
             >
               {columns.map((column) => (
                 <td

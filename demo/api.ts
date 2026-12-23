@@ -10,6 +10,7 @@ import {
 import { EMPTY_DEBUG_STATE } from "../src/debugState";
 import { Language, translate } from "../src/i18n";
 import { getWebSearchQuery, getWebSearchUrl } from "../src/web-search";
+import { formatChat, getExportFileName } from "../src/chat-export";
 import { getExampleAnswer } from "./answers";
 
 // Set in vite.demo.config.ts
@@ -282,6 +283,24 @@ const api: ClippyApi = {
     if (chat.messages.length > 0) {
       chats.set(chat.chat.id, chat);
     }
+  },
+  exportChat: async (id) => {
+    const chat = chats.get(id);
+
+    if (!chat) {
+      return false;
+    }
+
+    const link = document.createElement("a");
+
+    link.href = URL.createObjectURL(
+      new Blob([formatChat(chat, getLanguage())], { type: "text/markdown" }),
+    );
+    link.download = getExportFileName(chat.chat.preview);
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+
+    return true;
   },
   deleteChat: async (id) => void chats.delete(id),
   deleteAllChats: async () => chats.clear(),

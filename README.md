@@ -47,6 +47,7 @@ von Abos wie Claude Pro oder ChatGPT Plus.
 | Clippy nach vorne holen | Klick auf das Symbol neben der Uhr (Mac: Menüleiste) |
 | Menü, Größe, Beenden | Rechtsklick auf das Symbol |
 | Neuer Chat | **+ Neuer Chat** oben links, der alte bleibt im Verlauf |
+| Alten Chat öffnen | Doppelklick im **Verlauf**. Dort lässt er sich auch umbenennen oder als Markdown-Datei exportieren |
 | Anbieter von Hand wählen | Nachricht mit `/claude`, `/gemini`, `/chatgpt` oder `/code` beginnen |
 | Bei Google suchen | „google …“ oder `/google`; Fragen nach Wetter, Nachrichten oder Preisen öffnen die Suche von selbst |
 | Sprechen statt tippen | Mikrofon im Eingabefeld (nur Windows 11), noch ein Klick beendet es |

@@ -43,6 +43,7 @@ export const IpcMessages = {
   CHAT_WRITE_CHAT_WITH_MESSAGES: "clippy_chat_write_chat_with_messages",
   CHAT_DELETE_CHAT: "clippy_chat_delete_chat",
   CHAT_DELETE_ALL_CHATS: "clippy_chat_delete_all_chats",
+  CHAT_EXPORT_CHAT: "clippy_chat_export_chat",
   CHAT_NEW_CHAT: "clippy_chat_new_chat",
 
   // Cloud providers

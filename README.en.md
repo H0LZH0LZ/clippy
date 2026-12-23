@@ -46,6 +46,7 @@ subscriptions such as Claude Pro or ChatGPT Plus.
 | Bring Clippy to the front | click the icon next to the clock (Mac: menu bar) |
 | Menu, size, quit | right-click the icon |
 | New chat | **+ New Chat** at the top left, the old one stays in the history |
+| Open an old chat | double-click it in the **History**. It can also be renamed there or exported as a Markdown file |
 | Pick the provider by hand | start the message with `/claude`, `/gemini`, `/chatgpt` or `/code` |
 | Search Google | "google …" or `/google`; questions about the weather, news or prices open the search by themselves |
 | Speak instead of typing | microphone in the message field (Windows 11 only), another click ends it |

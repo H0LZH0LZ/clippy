@@ -10,6 +10,7 @@ import {
 import { IpcMessages } from "../ipc-messages";
 import { getStateManager } from "./state";
 import { getChatManager } from "./chats";
+import { exportChat } from "./chat-export";
 import { ChatWithMessages, CloudPromptRequest } from "../types/interfaces";
 import { getMainAppMenu } from "./menu";
 import { applyUpdate, checkForUpdates, getUpdateNotice } from "./update";
@@ -87,6 +88,9 @@ export function setupIpcListeners() {
     IpcMessages.CHAT_WRITE_CHAT_WITH_MESSAGES,
     (_, chatWithMessages: ChatWithMessages) =>
       getChatManager().writeChatWithMessages(chatWithMessages),
+  );
+  ipcMain.handle(IpcMessages.CHAT_EXPORT_CHAT, (_, chatId: string) =>
+    exportChat(chatId),
   );
   ipcMain.handle(IpcMessages.CHAT_DELETE_CHAT, (_, chatId: string) =>
     getChatManager().deleteChat(chatId),
