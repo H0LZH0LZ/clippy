@@ -46,6 +46,10 @@ const FLAGS = {
 
 const EXTERNAL_DEPENDENCIES = ["electron-log"];
 
+// The languages of the interface. Chromium brings texts in more than 50 and
+// falls back to "en-US".
+const LOCALES = ["en-US.pak", "de.pak"];
+
 const windowsSign: any = {
   signToolPath: FLAGS.SIGNTOOL_PATH,
   signWithParams: `/v /dlib ${FLAGS.AZURE_CODE_SIGNING_DLIB} /dmdf ${FLAGS.AZURE_METADATA_JSON_PATH}`,
@@ -66,7 +70,14 @@ const config: ForgeConfig = {
         await getExternalNestedDependencies(EXTERNAL_DEPENDENCIES),
       );
     },
-    packageAfterPrune: async (_forgeConfig, buildPath) => {
+    packageAfterPrune: async (
+      _forgeConfig,
+      buildPath,
+      _electronVersion,
+      platform,
+    ) => {
+      removeUnusedLocales(buildPath, platform);
+
       const getItems = getItemsFromFolder(buildPath) ?? [];
 
       for (const item of getItems) {
@@ -380,6 +391,30 @@ async function getExternalNestedDependencies(
   }
 
   return foundModules;
+}
+
+/**
+ * Leave out the texts of Chromium in languages Clippy does not have. On macOS
+ * they are folders that belong to the signed framework, so they stay.
+ *
+ * @param buildPath The folder "resources/app" of the package
+ */
+function removeUnusedLocales(buildPath: string, platform: string) {
+  if (platform === "darwin") {
+    return;
+  }
+
+  const folder = path.resolve(buildPath, "..", "..", "locales");
+  const files = fs.readdirSync(folder);
+
+  if (!LOCALES.every((locale) => files.includes(locale))) {
+    throw new Error(`Missing languages in ${folder}`);
+  }
+
+  files
+    .filter((file) => !LOCALES.includes(file))
+    .forEach((file) => fs.rmSync(path.join(folder, file)));
+  console.log(`Removed ${files.length - LOCALES.length} unused languages`);
 }
 
 /**
