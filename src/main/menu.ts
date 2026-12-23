@@ -16,7 +16,9 @@ import type { BubbleView } from "../renderer/contexts/BubbleViewContext";
 import {
   getChatWindow,
   getMainWindow,
+  minimizeClippy,
   resetClippyZoom,
+  returnToFront,
   sendClippyEvent,
   showHiddenWindows,
   showMainWindow,
@@ -139,6 +141,7 @@ export function getTrayMenu(): Menu {
       label: t("menu.showClippy"),
       click: () => showMainWindow({ openChat: true }),
     },
+    { label: t("menu.minimizeClippy"), click: () => minimizeClippy() },
     { type: "separator" },
     {
       label: t("menu.newChat"),
@@ -222,8 +225,11 @@ function getWindowOptions(): MenuItemConstructorOptions[] {
     {
       label: t("menu.toggleChat"),
       click: () => {
-        // Together with Clippy the bubble may come back as well
-        if (!showHiddenWindows()) {
+        // An open bubble may just have been covered
+        const wasAway = showHiddenWindows();
+        const wasBehind = returnToFront();
+
+        if (!(wasAway || wasBehind) || !getChatWindow()?.isVisible()) {
           getMainWindow()?.webContents.send(IpcMessages.TOGGLE_BUBBLE);
         }
       },
@@ -451,5 +457,6 @@ function lookForUpdates() {
 
 function openView(view: BubbleView) {
   showHiddenWindows();
+  returnToFront();
   getMainWindow()?.webContents.send(IpcMessages.SET_BUBBLE_VIEW, view);
 }

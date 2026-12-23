@@ -15,7 +15,8 @@ const COPY_ATTEMPT_DELAY = 200;
 const START_TIMEOUT = 10 * 1000;
 
 type Listener = {
-  onClick: (isInFront: boolean) => void;
+  // Whether Clippy is in front of other windows that would cover it
+  onClick: (canGoBehind: boolean) => void;
   onMenu: () => void;
   onFullscreen: (isFullscreen: boolean) => void;
   // It has ended although Clippy still needs it
@@ -104,6 +105,13 @@ export function stopTrayHelper() {
 
 export function hasTrayHelper(): boolean {
   return !!helper;
+}
+
+/**
+ * Move Clippy and its bubble behind the windows of all other programs
+ */
+export function sendBehindOthers() {
+  helper?.stdin?.write("back\n");
 }
 
 export function watchFullscreen(isWanted: boolean) {

@@ -14,20 +14,22 @@ import { getLogger } from "./logger";
 import { getTrayMenu } from "./menu";
 import {
   hasTrayHelper,
+  sendBehindOthers,
   startTrayHelper,
   stopTrayHelper,
 } from "./tray-helper";
 import { keepTrayIconVisible } from "./tray-visibility";
-import { getMainWindow, toggleMainWindow } from "./windows";
+import { allowOthersInFront, isAway, showMainWindow } from "./windows";
 
 let tray: Tray | undefined;
 let menuAnchor: BaseWindow | undefined;
 
 /**
  * Show an icon in the notification area next to the clock, in the menu bar on
- * macOS. A click brings Clippy to the front and opens the chat, or hides it if
- * it already is in front. A right-click opens the menu. On Linux both open the
- * menu, it knows no other clicks.
+ * macOS. A click brings Clippy to the front and opens the chat. If it already
+ * is in front of other windows, it goes behind them (only on Windows). A
+ * right-click opens the menu. On Linux both open the menu, it knows no other
+ * clicks.
  */
 export async function setupTray() {
   if (tray || hasTrayHelper()) {
@@ -36,7 +38,7 @@ export async function setupTray() {
 
   // On Windows the helper shows it, so it keeps its place after updates
   const helper = await startTrayHelper({
-    onClick: toggleMainWindow,
+    onClick: onHelperClick,
     onMenu: popupTrayMenu,
     onFullscreen: onFullscreenChange,
     onLost: () => {
@@ -66,7 +68,7 @@ async function setupOwnTray() {
     if (process.platform === "linux") {
       refreshTray();
     } else {
-      tray.on("click", () => toggleMainWindow(isProbablyInFront()));
+      tray.on("click", () => showMainWindow({ openChat: true }));
       // Built for each click, because it shows the current settings
       tray.on("right-click", () => tray?.popUpContextMenu(getTrayMenu()));
     }
@@ -86,12 +88,15 @@ async function setupOwnTray() {
 }
 
 /**
- * Without the helper nobody knows what covers Clippy
+ * Clippy is not hidden: where no window is, it can still be seen
  */
-function isProbablyInFront(): boolean {
-  return (
-    !!getMainWindow()?.isAlwaysOnTop() || !!BaseWindow.getFocusedWindow()
-  );
+function onHelperClick(canGoBehind: boolean) {
+  if (canGoBehind && !isAway()) {
+    allowOthersInFront();
+    sendBehindOthers();
+  } else {
+    showMainWindow({ openChat: true });
+  }
 }
 
 /**

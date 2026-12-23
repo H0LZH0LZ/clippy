@@ -375,6 +375,22 @@ export function setupWindowListener() {
       // The main window is announced before createMainWindow() has stored it
       const isMainWindow = !mainWindow || mainWindow.isDestroyed();
 
+      // Clicked where no other window covers it. It also gets the focus when
+      // the menu closes, but that is no reason to come to the front.
+      browserWindow.on("focus", () => {
+        const { x, y, width, height } = browserWindow.getBounds();
+        const cursor = screen.getCursorScreenPoint();
+
+        if (
+          cursor.x >= x &&
+          cursor.x < x + width &&
+          cursor.y >= y &&
+          cursor.y < y + height
+        ) {
+          returnToFront();
+        }
+      });
+
       getLogger().info(`Creating window (${isMainWindow ? "main" : "child"})`);
 
       setupWindowOpenHandler(browserWindow);
@@ -593,36 +609,20 @@ export function getCursorOffset(): { x: number; y: number } | null {
 // The windows that were hidden and are shown again together
 let hiddenWindows: BrowserWindow[] = [];
 // By the user, so the end of a full screen does not bring them back
-let isHiddenByUser = false;
+let isMinimized = false;
 let goodByeTimer: ReturnType<typeof setTimeout> | undefined;
 
 /**
- * The bubble makes room at once. The character says goodbye first, unless the
- * user wants it to be gone.
+ * The bubble makes room at once, the character says goodbye first
  */
-function hideWindows(isByUser: boolean) {
-  // Already hidden or still saying goodbye
-  if (hiddenWindows.length > 0) {
-    return;
-  }
-
-  const windows = [getChatWindow(), getMainWindow()].filter(
-    (window): window is BrowserWindow =>
-      !!window && !window.isDestroyed() && window.isVisible(),
-  );
+function hideWithGoodBye() {
+  const windows = getOpenWindows().filter((window) => window.isVisible());
 
   if (windows.length > 0) {
     hiddenWindows = windows;
-    isHiddenByUser = isByUser;
     getChatWindow()?.hide();
-    clearTimeout(goodByeTimer);
-
-    if (isByUser) {
-      getMainWindow()?.hide();
-      return;
-    }
-
     sendClippyEvent("goodBye");
+    clearTimeout(goodByeTimer);
     goodByeTimer = setTimeout(() => {
       const window = getMainWindow();
 
@@ -634,13 +634,27 @@ function hideWindows(isByUser: boolean) {
 }
 
 export function hideForFullscreen() {
-  hideWindows(false);
+  if (!isMinimized) {
+    hideWithGoodBye();
+  }
 }
 
 export function showAfterFullscreen() {
-  if (!isHiddenByUser) {
+  if (!isMinimized) {
     showHiddenWindows();
   }
+}
+
+/**
+ * Hide Clippy until it is asked for again
+ */
+export function minimizeClippy() {
+  // Already gone or on its way because of a full screen
+  if (hiddenWindows.length === 0) {
+    hideWithGoodBye();
+  }
+
+  isMinimized = true;
 }
 
 /**
@@ -651,19 +665,16 @@ export function showAfterFullscreen() {
 export function showHiddenWindows(): boolean {
   const windows = hiddenWindows;
 
+  isMinimized = false;
+
   if (windows.length === 0) {
     return false;
   }
 
-  // Hidden by the user it did not say goodbye, so it is still in the picture
-  if (!isHiddenByUser) {
-    sendClippyEvent("appear");
-  }
-
   hiddenWindows = [];
-  isHiddenByUser = false;
   // It may still be saying goodbye
   clearTimeout(goodByeTimer);
+  sendClippyEvent("appear");
   windows
     .filter((window) => !window.isDestroyed() && !window.isVisible())
     // The focus stays where the user is working
@@ -673,15 +684,56 @@ export function showHiddenWindows(): boolean {
 }
 
 /**
- * A click on the icon next to the clock: hide Clippy if it is in front, else
- * bring it there. While it says goodbye to a full screen, it comes back.
+ * Hidden or just saying goodbye
  */
-export function toggleMainWindow(isInFront: boolean) {
-  if (isInFront && hiddenWindows.length === 0) {
-    hideWindows(true);
-  } else {
-    showMainWindow({ openChat: true });
+export function isAway(): boolean {
+  return hiddenWindows.length > 0;
+}
+
+function getOpenWindows(): BrowserWindow[] {
+  return [getChatWindow(), getMainWindow()].filter(
+    (window): window is BrowserWindow => !!window && !window.isDestroyed(),
+  );
+}
+
+// Behind the windows of other programs, although it may belong on top of them
+let isBehind = false;
+
+export function isBehindOthers(): boolean {
+  return isBehind;
+}
+
+/**
+ * Let other windows cover Clippy. Electron cannot move a window behind others,
+ * that is up to the helper.
+ */
+export function allowOthersInFront() {
+  isBehind = true;
+  getOpenWindows().forEach((window) => window.setAlwaysOnTop(false));
+}
+
+/**
+ * Back in front of the others, and staying there if the settings say so
+ *
+ * @returns Whether it was behind them
+ */
+export function returnToFront(): boolean {
+  if (!isBehind) {
+    return false;
   }
+
+  const { clippyAlwaysOnTop, chatAlwaysOnTop } =
+    getStateManager().store.get("settings");
+
+  isBehind = false;
+  getOpenWindows().forEach((window) => {
+    window.setAlwaysOnTop(
+      !!(window === getMainWindow() ? clippyAlwaysOnTop : chatAlwaysOnTop),
+    );
+    window.moveTop();
+  });
+
+  return true;
 }
 
 /**
@@ -718,6 +770,7 @@ export function showMainWindow({ openChat }: { openChat: boolean }) {
 
   // Asked for by the user, also while another program fills the screen
   showHiddenWindows();
+  returnToFront();
   bringToFront(window);
   sendClippyEvent("attention");
 

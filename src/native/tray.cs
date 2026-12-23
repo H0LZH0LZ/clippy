@@ -23,7 +23,8 @@ using System.Threading;
 ///   ClippyTray.exe (window of Clippy) (process of Clippy)
 ///
 /// Writes "ready", "click 1", "click 0", "menu", "full 1" and "full 0", reads
-/// "watch 1" and "watch 0". A click comes with whether Clippy is in front. Ends together with Clippy. Compiled by forge.config.ts with the
+/// "watch 1", "watch 0" and "back", which moves Clippy behind all others. A
+/// click comes with whether there is a window Clippy could go behind. Ends together with Clippy. Compiled by forge.config.ts with the
 /// compiler that is part of Windows, so only the language version of that one
 /// can be used here.
 /// </summary>
@@ -52,6 +53,7 @@ static class ClippyTray {
   [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr window, out RECT rect);
   [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr window);
   [DllImport("user32.dll")] static extern bool EnumWindows(WindowVisitor visitor, IntPtr parameter);
+  [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr window, IntPtr after, int x, int y, int width, int height, uint flags);
   [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr window, int attribute, out int value, int size);
   [DllImport("user32.dll")] static extern bool IsIconic(IntPtr window);
   [DllImport("user32.dll")] static extern bool IsZoomed(IntPtr window);
@@ -76,7 +78,7 @@ static class ClippyTray {
   [DllImport("shell32.dll", CharSet = CharSet.Unicode)] static extern bool Shell_NotifyIcon(uint action, ref ICONDATA data);
 
   const uint WM_CLOSE = 0x10, WM_TIMER = 0x113, WM_LBUTTONUP = 0x202, WM_LBUTTONDBLCLK = 0x203, WM_RBUTTONUP = 0x205;
-  const uint WM_ICON = 0x8001, WM_WATCH = 0x8002;
+  const uint WM_ICON = 0x8001, WM_WATCH = 0x8002, WM_BACK = 0x8003;
   const uint NIM_ADD = 0, NIM_DELETE = 2;
 
   static IntPtr clippy;
@@ -113,38 +115,64 @@ static class ClippyTray {
   }
 
   /// <summary>
-  /// Whether Clippy can be seen and no other program covers it or its bubble.
-  /// The focus does not tell: a click on the icon has already taken it away.
+  /// Whether Clippy is in front of the window of another program and would be
+  /// covered by it, were it behind. The focus does not tell: a click on the
+  /// icon has already taken it away.
   /// </summary>
-  static bool IsInFront() {
+  static bool CanGoBehind() {
     if (!IsWindowVisible(clippy)) return false;
-    var above = new List<RECT>();
-    bool isCovered = false;
+    var own = new List<RECT>();
+    var others = new List<RECT>();
+    bool isCovered = false, hasOthersBelow = false;
     // From the topmost window down
     EnumWindows((window, parameter) => {
       RECT rect;
       int cloaked;
+      uint process;
       if (!IsWindowVisible(window) || IsIconic(window) || !GetWindowRect(window, out rect)) return true;
       int style = GetWindowLong(window, -20);
-      // Those that always stay on top are above others, whatever a click does
-      if ((style & 0x8) != 0) return true;
-      uint process;
       GetWindowThreadProcessId(window, out process);
       if (process == app) {
-        foreach (RECT other in above) {
-          // Windows reach a few invisible pixels further than they look
-          if (Math.Min(rect.Right, other.Right) - Math.Max(rect.Left, other.Left) > 16 &&
-              Math.Min(rect.Bottom, other.Bottom) - Math.Max(rect.Top, other.Top) > 16) isCovered = true;
-        }
-        return !isCovered;
+        own.Add(rect);
+        if (others.Exists(other => IsOverlapping(rect, other))) isCovered = true;
+        return true;
       }
-      // Clicks go through it, or it is on another desktop
-      if ((style & 0x20) != 0) return true;
+      // Always on top, clicks go through it, or a small tool like a gadget
+      if ((style & (0x8 | 0x20 | 0x80)) != 0) return true;
+      // The desktop itself
+      var name = new StringBuilder(256);
+      GetClassName(window, name, name.Capacity);
+      if (name.ToString() == "Progman" || name.ToString() == "WorkerW") return true;
+      // On another virtual desktop
       if (DwmGetWindowAttribute(window, 14, out cloaked, 4) == 0 && cloaked != 0) return true;
-      above.Add(rect);
+      others.Add(rect);
+      if (own.Exists(mine => IsOverlapping(mine, rect))) hasOthersBelow = true;
       return true;
     }, IntPtr.Zero);
-    return !isCovered;
+    return hasOthersBelow && !isCovered;
+  }
+
+  /// <summary>
+  /// Windows reach a few invisible pixels further than they look
+  /// </summary>
+  static bool IsOverlapping(RECT a, RECT b) {
+    return Math.Min(a.Right, b.Right) - Math.Max(a.Left, b.Left) > 16 &&
+      Math.Min(a.Bottom, b.Bottom) - Math.Max(a.Top, b.Top) > 16;
+  }
+
+  /// <summary>
+  /// Move Clippy and its bubble to the bottom, they keep their order
+  /// </summary>
+  static void SendBehind() {
+    var own = new List<IntPtr>();
+    EnumWindows((window, parameter) => {
+      uint process;
+      GetWindowThreadProcessId(window, out process);
+      if (process == app && IsWindowVisible(window)) own.Add(window);
+      return true;
+    }, IntPtr.Zero);
+    // Neither size nor place nor focus change
+    foreach (IntPtr window in own) SetWindowPos(window, new IntPtr(1), 0, 0, 0, 0, 0x1 | 0x2 | 0x10);
   }
 
   static void LookForFullscreen() {
@@ -176,13 +204,17 @@ static class ClippyTray {
       else if (mouse == WM_LBUTTONUP || mouse == WM_RBUTTONUP) {
         // Only the program that was clicked may let another one come to the front
         AllowSetForegroundWindow(app);
-        Tell(mouse == WM_RBUTTONUP ? "menu" : IsInFront() ? "click 1" : "click 0");
+        Tell(mouse == WM_RBUTTONUP ? "menu" : CanGoBehind() ? "click 1" : "click 0");
       }
       return IntPtr.Zero;
     }
     if (message == WM_WATCH) {
       isWatching = wParam != IntPtr.Zero;
       covering = IntPtr.Zero;
+      return IntPtr.Zero;
+    }
+    if (message == WM_BACK) {
+      SendBehind();
       return IntPtr.Zero;
     }
     if (message == WM_TIMER) {
@@ -232,6 +264,7 @@ static class ClippyTray {
       string line;
       while ((line = Console.In.ReadLine()) != null) {
         if (line == "watch 1") PostMessage(window, WM_WATCH, new IntPtr(1), IntPtr.Zero);
+        if (line == "back") PostMessage(window, WM_BACK, IntPtr.Zero, IntPtr.Zero);
         if (line == "watch 0") PostMessage(window, WM_WATCH, IntPtr.Zero, IntPtr.Zero);
       }
       // Clippy has closed the connection

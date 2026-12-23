@@ -156,6 +156,7 @@ const en = {
   // Menu
   "menu.file": "File",
   "menu.showClippy": "Show Clippy",
+  "menu.minimizeClippy": "Minimize Clippy",
   "menu.size": "Size:",
   "menu.view": "View",
   "menu.edit": "Edit",
@@ -348,6 +349,7 @@ const de: Record<TranslationKey, string> = {
 
   "menu.file": "Datei",
   "menu.showClippy": "Clippy anzeigen",
+  "menu.minimizeClippy": "Clippy minimieren",
   "menu.size": "Größe:",
   "menu.view": "Ansicht",
   "menu.edit": "Bearbeiten",

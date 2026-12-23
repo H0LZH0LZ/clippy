@@ -1,6 +1,10 @@
 import { getStateManager } from "./state";
-import { watchFullscreen } from "./tray-helper";
-import { hideForFullscreen, showAfterFullscreen } from "./windows";
+import { sendBehindOthers, watchFullscreen } from "./tray-helper";
+import {
+  hideForFullscreen,
+  isBehindOthers,
+  showAfterFullscreen,
+} from "./windows";
 
 let isWatching = false;
 
@@ -23,5 +27,9 @@ export function onFullscreenChange(isFullscreen: boolean) {
     hideForFullscreen();
   } else {
     showAfterFullscreen();
+
+    if (isBehindOthers()) {
+      sendBehindOthers();
+    }
   }
 }

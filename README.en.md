@@ -47,7 +47,8 @@ The project page explains it step by step:
 | Action | How |
 |---|---|
 | Open and close the chat | click Clippy's head |
-| Bring Clippy to the front or hide it | click the icon next to the clock (Mac: menu bar) |
+| Bring Clippy to the front, on Windows also back behind other windows | click the icon next to the clock (Mac: menu bar) |
+| Minimize Clippy | right-click the icon, then **Minimize Clippy**. A click on the icon brings it back |
 | Menu, size, quit | right-click the icon |
 | New chat | **+ New Chat** at the top left, the old one stays in the history |
 | Open an old chat | double-click it in the **History**. It can also be renamed there or exported as a Markdown file |
