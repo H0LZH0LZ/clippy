@@ -72,9 +72,9 @@ next start on. Clippy gives you a hint when it is ready. On macOS and Linux it t
 Every Monday GitHub builds in the newest release of Electron 45 automatically, if Clippy passes its test with it
 ([workflow](.github/workflows/electron-update.yml)).
 
-| Settings: Appearance | Settings: Models | Settings: About |
-|---|---|---|
-| <img src="web/img/darstellung-en.png" alt="Settings: Appearance" width="260"> | <img src="web/img/modelle-en.png" alt="Settings: Models" width="260"> | <img src="web/img/info-en.png" alt="Settings: About" width="260"> |
+| Settings: Appearance | Settings: Models | Settings: Prompt | Settings: About |
+|---|---|---|---|
+| <img src="web/img/darstellung-en.png" alt="Settings: Appearance" width="200"> | <img src="web/img/modelle-en.png" alt="Settings: Models" width="200"> | <img src="web/img/prompt-en.png" alt="Settings: Prompt" width="200"> | <img src="web/img/info-en.png" alt="Settings: About" width="200"> |
 
 ## Compared with the original
 | | Original | This edition |

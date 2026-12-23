@@ -73,9 +73,9 @@ Start. Clippy gibt einen Hinweis, sobald es so weit ist. Auf Mac und Linux weist
 Jeden Montag baut GitHub automatisch die neueste Fassung von Electron 45 ein, wenn Clippy damit den Test besteht
 ([Ablauf](.github/workflows/electron-update.yml)).
 
-| Einstellungen: Darstellung | Einstellungen: Modelle | Einstellungen: Info |
-|---|---|---|
-| <img src="web/img/darstellung-de.png" alt="Einstellungen: Darstellung" width="260"> | <img src="web/img/modelle-de.png" alt="Einstellungen: Modelle" width="260"> | <img src="web/img/info-de.png" alt="Einstellungen: Info" width="260"> |
+| Einstellungen: Darstellung | Einstellungen: Modelle | Einstellungen: Prompt | Einstellungen: Info |
+|---|---|---|---|
+| <img src="web/img/darstellung-de.png" alt="Einstellungen: Darstellung" width="200"> | <img src="web/img/modelle-de.png" alt="Einstellungen: Modelle" width="200"> | <img src="web/img/prompt-de.png" alt="Einstellungen: Prompt" width="200"> | <img src="web/img/info-de.png" alt="Einstellungen: Info" width="200"> |
 
 ## Vergleich mit dem Original
 | | Original | Diese Fassung |
