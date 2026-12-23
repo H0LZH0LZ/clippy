@@ -5,9 +5,10 @@ name: Build for macOS
 # tries three times. As soon as both files are up to date, the other attempts
 # have nothing to do.
 #
-# One Mac builds both files, one after the other. Each app is started and
-# operated by a test before it is published. Can also be started by hand from
-# the Actions tab.
+# Each app is started and operated by a test before it is published, on a Mac of
+# its own kind: those with Apple silicon are the scarce ones, and the Intel
+# version does not have to wait for them. Can also be started by hand from the
+# Actions tab.
 
 on:
   schedule:
@@ -41,20 +42,24 @@ jobs:
         run: |
           release="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/windows-latest")"
           version="$(jq -r .name <<< "$release" | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')"
-          archs=""
+          archs="[]"
           for entry in arm64:Apple-Silicon x64:Intel; do
             label="$(jq -r --arg name "Clippy-macOS-${entry#*:}.zip" '.assets[] | select(.name == $name) | .label' <<< "$release")"
-            [ "$label" = "macOS $version" ] || archs="$archs ${entry%%:*}"
+            [ "$label" = "macOS $version" ] || archs="$(jq -c --arg arch "${entry%%:*}" '. + [$arch]' <<< "$archs")"
           done
-          echo "::notice title=macOS::Latest version: $version, to build:${archs:- nothing}"
+          echo "::notice title=macOS::Latest version: $version, to build: $archs"
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "archs=$archs" >> "$GITHUB_OUTPUT"
 
   macos:
-    name: macOS
+    name: macOS ${{ matrix.arch }}
     needs: look
-    if: needs.look.outputs.archs != ''
-    runs-on: macos-latest
+    if: needs.look.outputs.archs != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: ${{ fromJSON(needs.look.outputs.archs) }}
+    runs-on: ${{ matrix.arch == 'x64' && 'macos-15-intel' || 'macos-latest' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -70,43 +75,28 @@ jobs:
       - name: Build, test and publish
         env:
           GH_TOKEN: ${{ github.token }}
-          ARCHS: ${{ needs.look.outputs.archs }}
+          ARCH: ${{ matrix.arch }}
           VERSION: ${{ needs.look.outputs.version }}
+          FILE: Clippy-macOS-${{ matrix.arch == 'arm64' && 'Apple-Silicon' || 'Intel' }}.zip
         run: |
-          build() {
-            set -e
-            arch="$1"
-            file="Clippy-macOS-$([ "$arch" = arm64 ] && echo Apple-Silicon || echo Intel).zip"
+          npm run package -- --arch="$ARCH"
+          app="$(find out -maxdepth 2 -name 'Clippy.app' | head -n 1)"
 
-            npm run package -- --arch="$arch"
-            app="$(find out -maxdepth 2 -path "*$arch*" -name 'Clippy.app' | head -n 1)"
+          # Without any valid signature macOS calls a downloaded app damaged and
+          # offers no way to open it
+          codesign --force --deep --sign - "$app"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          ditto -c -k --keepParent "$app" "$FILE"
 
-            # Without any valid signature macOS calls a downloaded app damaged
-            # and offers no way to open it
-            codesign --force --deep --sign - "$app"
-            codesign --verify --deep --strict --verbose=2 "$app"
-            ditto -c -k --keepParent "$app" "$file"
+          mkdir test
+          ditto -x -k "$FILE" test
+          bash tools/report.sh "Smoke test macOS" node tools/smoke-test.mjs test/Clippy.app/Contents/MacOS/Clippy screenshots
 
-            mkdir "test-$arch"
-            ditto -x -k "$file" "test-$arch"
-            bash tools/report.sh "Smoke test macOS $arch" node tools/smoke-test.mjs "test-$arch/Clippy.app/Contents/MacOS/Clippy" "screenshots/$arch"
-
-            # The label tells installed apps which version the file has
-            gh release upload windows-latest "$file#macOS $VERSION" --clobber
-          }
-
-          # A problem with one of them does not stop the other
-          failed=0
-          for arch in $ARCHS; do
-            set +e
-            (build "$arch")
-            [ $? = 0 ] || failed=1
-            set -e
-          done
-          exit $failed
+          # The label tells installed apps which version the file has
+          gh release upload windows-latest "$FILE#macOS $VERSION" --clobber
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Screenshots-macOS
+          name: Screenshots-macOS-${{ matrix.arch }}
           path: screenshots
           if-no-files-found: ignore
