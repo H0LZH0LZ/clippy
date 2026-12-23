@@ -347,13 +347,13 @@ function getHelpMenu(): MenuItemConstructorOptions[] {
     {
       label: t("menu.website"),
       click: () => {
-        shell.openExternal("https://felixrieseberg.github.io/clippy/");
+        shell.openExternal("https://h0lzh0lz.github.io/clippy/");
       },
     },
     {
       label: t("menu.reportIssue"),
       click: () => {
-        shell.openExternal("https://github.com/felixrieseberg/clippy/issues");
+        shell.openExternal("https://github.com/H0LZH0LZ/clippy/issues");
       },
     },
     {

@@ -20,6 +20,8 @@ const Link: React.FC<{ href: string; children: React.ReactNode }> = ({
 );
 
 // Written out, so it can also be typed
+const PAGE_URL = "https://h0lzh0lz.github.io/clippy/";
+const PAGE = <Link href={PAGE_URL}>{PAGE_URL}</Link>;
 const FORK_URL = "https://github.com/H0LZH0LZ/clippy";
 const FORK = <Link href={FORK_URL}>{FORK_URL}</Link>;
 const ORIGINAL = (
@@ -105,6 +107,7 @@ const SECTIONS: Record<Language, (versions: Partial<Versions>) => Section[]> = {
             Uhr, und die Oberfläche gibt es auf Deutsch und Englisch.
           </p>
           <p>Änderungen: © 2026 Christian Holz</p>
+          <p>Projektseite: {PAGE}</p>
           <p>Quelltext: {FORK}</p>
         </>
       ),
@@ -163,6 +166,7 @@ const SECTIONS: Record<Language, (versions: Partial<Versions>) => Section[]> = {
             German.
           </p>
           <p>Modifications: © 2026 Christian Holz</p>
+          <p>Project page: {PAGE}</p>
           <p>Source code: {FORK}</p>
         </>
       ),

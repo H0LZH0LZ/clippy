@@ -10,7 +10,7 @@
 <script>
 // Eigene Speicher-Namen: alle Seiten auf h0lzh0lz.github.io teilen sich einen localStorage
 var KEY='clippy.';
-try{let m=localStorage.getItem(KEY+'theme');if(m!=='light'&&m!=='dark'&&m!=='auto')m='dark';   // Standard: dunkel
+try{let m=localStorage.getItem(KEY+'theme');if(m!=='light'&&m!=='dark'&&m!=='auto')m='auto';   // Standard: wie das System
  if(m!=='auto'){document.documentElement.dataset.theme=m;document.documentElement.style.colorScheme=m}
  if(localStorage.getItem(KEY+'navoff')==='1')document.documentElement.classList.add('navoff');
  const l=localStorage.getItem(KEY+'lang');document.documentElement.lang=l==='de'||l==='en'?l:((navigator.language||'de').slice(0,2)==='de'?'de':'en')}catch(e){}
@@ -347,7 +347,7 @@ const THEME={de:['Automatisch','Hell','Dunkel'],en:['Automatic','Light','Dark']}
 function themeLabels(){[...$('sTheme').options].forEach((o,i)=>o.textContent=THEME[root.lang==='en'?'en':'de'][i])}
 $('sLang').value=root.lang;themeLabels();
 $('sLang').onchange=e=>{root.lang=e.target.value;themeLabels();allLabel();try{localStorage.setItem(KEY+'lang',root.lang)}catch(x){}};
-$('sTheme').value=root.dataset.theme||'auto';   // ohne gespeicherte Wahl: dunkel (siehe Kopf)
+$('sTheme').value=root.dataset.theme||'auto';   // ohne gespeicherte Wahl: automatisch (siehe Kopf)
 $('sTheme').onchange=e=>{const m=e.target.value;if(m==='auto'){delete root.dataset.theme;root.style.colorScheme=''}else{root.dataset.theme=m;root.style.colorScheme=m}
  try{localStorage.setItem(KEY+'theme',m)}catch(x){}};
 // Clippy zum Anklicken

@@ -17,9 +17,10 @@
     "name": "Felix Rieseberg",
     "email": "fr@makenotion.com"
   },
+  "homepage": "https://h0lzh0lz.github.io/clippy/",
   "repository": {
     "type": "git",
-    "url": "https://github.com/felixrieseberg/clippy"
+    "url": "https://github.com/H0LZH0LZ/clippy"
   },
   "license": "MIT",
   "devDependencies": {
