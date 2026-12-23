@@ -209,14 +209,6 @@ export const SettingsAppearance: React.FC = () => {
             clippyApi.setState("settings.chatAlwaysOnTop", checked);
           }}
         />
-        <Checkbox
-          id="alwaysOpenChat"
-          label={t("appearance.alwaysOpenChat")}
-          checked={settings.alwaysOpenChat}
-          onChange={(checked) => {
-            clippyApi.setState("settings.alwaysOpenChat", checked);
-          }}
-        />
         {IS_WINDOWS && (
           <Checkbox
             id="hideOnFullscreen"
@@ -227,6 +219,14 @@ export const SettingsAppearance: React.FC = () => {
             }}
           />
         )}
+        <Checkbox
+          id="alwaysOpenChat"
+          label={t("appearance.alwaysOpenChat")}
+          checked={settings.alwaysOpenChat}
+          onChange={(checked) => {
+            clippyApi.setState("settings.alwaysOpenChat", checked);
+          }}
+        />
       </fieldset>
       <fieldset>
         <legend>{t("appearance.font")}</legend>
