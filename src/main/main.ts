@@ -42,6 +42,13 @@ if (process.platform === "linux") {
 // Clippy needs about a third less memory
 app.disableHardwareAcceleration();
 
+// Two helper processes less. There is little left for them to do: nothing is
+// drawn by the graphics card, and the providers are asked by the main process.
+if (process.platform === "win32") {
+  app.commandLine.appendSwitch("in-process-gpu");
+  app.commandLine.appendSwitch("enable-features", "NetworkServiceInProcess2");
+}
+
 async function onReady() {
   // Squirrel starts the app during an update only to adjust the shortcuts. It
   // must not show a second character meanwhile.

@@ -1,7 +1,5 @@
 import { safeStorage, shell, WebContents } from "electron";
 import Store from "electron-store";
-import Anthropic from "@anthropic-ai/sdk";
-import { GoogleGenAI } from "@google/genai";
 
 import { IpcMessages } from "../ipc-messages";
 import {
@@ -510,7 +508,10 @@ export class CloudManager {
   }
 }
 
+// The libraries of the providers are large, so they are only loaded when they
+// are needed
 async function streamClaude(params: StreamParams) {
+  const { default: Anthropic } = await import("@anthropic-ai/sdk");
   const client = new Anthropic({ apiKey: params.apiKey });
   const stream = client.messages.stream(
     {
@@ -534,6 +535,7 @@ async function streamClaude(params: StreamParams) {
 }
 
 async function streamGemini(params: StreamParams) {
+  const { GoogleGenAI } = await import("@google/genai");
   const client = new GoogleGenAI({ apiKey: params.apiKey });
   const stream = await client.models.generateContentStream({
     model: params.model,
@@ -558,6 +560,7 @@ async function streamGemini(params: StreamParams) {
 }
 
 async function listClaudeModels(apiKey: string): Promise<CloudModel[]> {
+  const { default: Anthropic } = await import("@anthropic-ai/sdk");
   const client = new Anthropic({ apiKey });
   const found: Array<CloudModel & { createdAt: string }> = [];
 
@@ -580,6 +583,7 @@ async function listClaudeModels(apiKey: string): Promise<CloudModel[]> {
 }
 
 async function listGeminiModels(apiKey: string): Promise<CloudModel[]> {
+  const { GoogleGenAI } = await import("@google/genai");
   const client = new GoogleGenAI({ apiKey });
   const pager = await client.models.list({ config: { pageSize: 100 } });
   const found: CloudModel[] = [];
