@@ -13,12 +13,16 @@ type Reaction = {
   // Played one after the other. An array inside is a random choice.
   steps: Array<string | string[]>;
   level: Level;
+  // Stop the last one after this time instead of playing it to its end
+  length?: number;
 };
 
 const REACTIONS: Record<ClippyEvent, Reaction> = {
   appear: { steps: ["Show", ["Greeting", "Wave"]], level: Level.Event },
   attention: { steps: ["GetAttention"], level: Level.Event },
-  goodBye: { steps: ["GoodBye", "Hide"], level: Level.Final },
+  // Clippy has left after this time. The last picture of the animation shows it
+  // again, as "Hide" does with its first.
+  goodBye: { steps: ["GoodBye"], level: Level.Final, length: 4300 },
   // The speech bubble is above the character
   openBubble: { steps: ["GestureUp"], level: Level.Hint },
   closeBubble: { steps: ["GestureDown"], level: Level.Hint },
@@ -155,7 +159,7 @@ export class ClippyAnimator {
    * React to something that happened in the app
    */
   public react(event: ClippyEvent) {
-    const { steps, level } = REACTIONS[event];
+    const { steps, level, length } = REACTIONS[event];
 
     // Back again, for example after another program was full screen
     if (event === "appear") {
@@ -170,6 +174,7 @@ export class ClippyAnimator {
     this.run(
       steps.map((step) => (Array.isArray(step) ? this.pick(step) : step)),
       level,
+      length,
     );
   }
 
@@ -201,18 +206,22 @@ export class ClippyAnimator {
     }
   }
 
-  private run(keys: string[], level: Level) {
+  private run(keys: string[], level: Level, length?: number) {
     if (!this.listener || level < this.level) {
       return;
     }
 
     this.level = level;
     this.lastActivity = Date.now();
-    this.playAll(keys);
+    this.playAll(keys, length);
   }
 
-  private playAll([key, ...rest]: string[]) {
-    this.show(key, () => (rest.length ? this.playAll(rest) : this.next()));
+  private playAll([key, ...rest]: string[], length?: number) {
+    if (rest.length > 0) {
+      this.show(key, () => this.playAll(rest, length));
+    } else {
+      this.show(key, () => this.next(), length);
+    }
   }
 
   private show(key: string, onEnd: () => void, length?: number) {

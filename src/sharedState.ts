@@ -2,14 +2,12 @@ export type DefaultFont =
   | "System Default"
   | "Tahoma"
   | "Trebuchet MS"
-  | "Pixelated MS Sans Serif"
   | "Raleway";
 // In the order they are offered in the settings
 export const FONTS: DefaultFont[] = [
   "System Default",
   "Tahoma",
   "Trebuchet MS",
-  "Pixelated MS Sans Serif",
   "Raleway",
 ];
 export type DefaultFontSize = number;

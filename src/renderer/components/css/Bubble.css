@@ -2,7 +2,7 @@
  * Speech bubble for the chat window.
  *
  * The chat lives in its own transparent, frameless window. This sheet draws
- * the bubble inside it and replaces the retro window widgets with a plain,
+ * the bubble inside it and gives everything shown in the bubble a plain,
  * flat look for everything shown in the bubble.
  */
 
@@ -154,7 +154,7 @@
   padding-top: 4px;
 }
 
-/* ---- Flat widgets inside the bubble (overrides the retro stylesheet) ---- */
+/* ---- Flat widgets inside the bubble ---- */
 
 .speech-bubble button {
   min-width: 0;
@@ -177,7 +177,6 @@
   box-shadow: none;
   padding: 3px 12px;
   background: var(--bubble-soft);
-  /* The retro sheet draws pressed text twice, which looks bold */
   text-shadow: none;
 }
 
@@ -434,7 +433,7 @@
 }
 
 .speech-bubble select {
-  /* Keep the native arrow instead of the retro bitmap */
+  /* With the native arrow */
   appearance: auto;
   background-image: none;
   padding-right: 8px;
@@ -487,7 +486,7 @@
   border-color: var(--bubble-line);
 }
 
-/* ---- Modern form controls instead of the retro bitmaps ---- */
+/* ---- Form controls ---- */
 
 .speech-bubble input[type="checkbox"],
 .speech-bubble input[type="radio"] {
@@ -552,7 +551,7 @@
   cursor: default;
 }
 
-/* The retro sheet draws the boxes on the label: switch that off */
+/* The box is the input itself, not a part of its label */
 .speech-bubble input[type="checkbox"] + label,
 .speech-bubble input[type="radio"] + label {
   position: static;
@@ -737,7 +736,7 @@
   text-overflow: ellipsis;
 }
 
-/* The retro sheet staggers buttons inside fieldsets with uneven margins */
+/* Buttons inside of fieldsets have even margins */
 .speech-bubble fieldset button,
 .speech-bubble fieldset button:first-of-type,
 .speech-bubble fieldset button:last-of-type {
@@ -775,7 +774,7 @@
   background: var(--bubble-menu);
 }
 
-/* The retro sheet adds arrow buttons to scrollbars: remove them here */
+/* Scrollbars without arrow buttons */
 .speech-bubble ::-webkit-scrollbar-button:vertical:start,
 .speech-bubble ::-webkit-scrollbar-button:vertical:end,
 .speech-bubble ::-webkit-scrollbar-button:horizontal:start,
@@ -856,7 +855,7 @@
   background: transparent;
 }
 
-/* Rows take the field tone of the panel instead of the retro white */
+/* Rows take the field tone of the panel  */
 .speech-bubble table,
 .speech-bubble table > tbody,
 .speech-bubble table > tbody > tr:not(.highlighted),

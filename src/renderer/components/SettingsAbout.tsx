@@ -27,8 +27,7 @@ const FORK = <Link href={FORK_URL}>{FORK_URL}</Link>;
 const ORIGINAL = (
   <Link href="https://github.com/felixrieseberg/clippy">Felix Rieseberg</Link>
 );
-const ELECTRON = <Link href="https://electronjs.org/">Electron</Link>;
-const DESIGN = <Link href="https://github.com/jdan/98.css">Jordan Scales</Link>;
+const ELECTRON = <Link href="https://github.com/electron/electron">Electron</Link>;
 const ILLUSTRATOR = (
   <Link href="https://www.kevanatteberry.com/">Kevan Atteberry</Link>
 );
@@ -134,7 +133,7 @@ const SECTIONS: Record<Language, (versions: Partial<Versions>) => Section[]> = {
         <>
           <p>
             Clippy stammt von {ORIGINAL} (© 2025, MIT-Lizenz) und basiert auf{" "}
-            {ELECTRON}. Das Retro-Design ist von {DESIGN}.
+            {ELECTRON}.
           </p>
           <p>
             Die Figur, auf Deutsch Karl Klammer, hat {ILLUSTRATOR} für die Office-Assistenten von Microsoft
@@ -193,7 +192,7 @@ const SECTIONS: Record<Language, (versions: Partial<Versions>) => Section[]> = {
         <>
           <p>
             Clippy was made by {ORIGINAL} (© 2025, MIT license) and is based on{" "}
-            {ELECTRON}. The retro design is by {DESIGN}.
+            {ELECTRON}.
           </p>
           <p>
             The character was drawn by {ILLUSTRATOR} for the Office Assistants

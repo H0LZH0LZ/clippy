@@ -113,13 +113,17 @@ npm run make        # Installationsdatei für das eigene System
 | `tools/smoke-test.mjs` | startet und bedient die fertige App automatisch |
 | `.github/workflows/` | baut bei jedem Push alle Fassungen und die Projektseite |
 
-## Herkunft und Lizenzen
+## Dank und Komponenten
+| Bestandteil | Dank an | Lizenz |
+|---|---|---|
+| Electron, Grundlage der App | [Felix Rieseberg und das Electron-Team](https://github.com/electron/electron) | MIT |
+| React, Oberfläche | [React-Team](https://github.com/facebook/react) | MIT |
+| Raleway, Schrift | [Raleway-Projekt](https://github.com/impallari/Raleway) | SIL Open Font License 1.1 |
+| Zeiten der Animationen | [Pooya Parsa](https://github.com/pi0) | |
+| Die Figur | [Kevan Atteberry](https://www.kevanatteberry.com/), der sie für Microsoft gezeichnet hat | gehört Microsoft |
+
+## Lizenz
 **MIT-Lizenz** ([LICENSE.md](LICENSE.md)): Original © 2025 Felix Rieseberg, Änderungen © 2026 Christian Holz.
 
 Clippy, die Figur und alle zugehörigen Grafiken gehören Microsoft und fallen nicht unter die MIT-Lizenz. Dieses Projekt
 ist eine Hommage. Es steht in keiner Verbindung zu Microsoft und wird von Microsoft weder unterstützt noch gebilligt.
-
-Dank an [Felix Rieseberg](https://github.com/felixrieseberg/clippy) für die App,
-[Kevan Atteberry](https://www.kevanatteberry.com/), der die Figur gezeichnet hat,
-[Jordan Scales](https://github.com/jdan) für das Windows-98-Design ([98.css](https://github.com/jdan/98.css)) und
-[Pooya Parsa](https://github.com/pi0) für die Zeiten der Animationen. Schrift Raleway: SIL Open Font License 1.1.

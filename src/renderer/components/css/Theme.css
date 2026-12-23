@@ -19,11 +19,6 @@
   font-family: "Raleway", "Segoe UI", Tahoma, Arial, sans-serif;
 }
 
-.clippy[data-font="Pixelated MS Sans Serif"] {
-  font-family: "Pixelated MS Sans Serif", Tahoma, Arial, sans-serif;
-  -webkit-font-smoothing: none;
-}
-
 .clippy[data-font="System Default"] {
   font-family:
     "Segoe UI Variable Text",

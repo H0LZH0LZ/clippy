@@ -1,7 +1,7 @@
 {
   "name": "Clippy",
   "productName": "Clippy",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Clippy",
   "main": ".vite/build/main.js",
   "scripts": {
@@ -54,7 +54,6 @@
     "@anthropic-ai/sdk": "^1.24.0",
     "@fontsource/raleway": "^5.3.1",
     "@google/genai": "^3.12.0",
-    "98.css": "^0.1.21",
     "date-fns": "^4.1.0",
     "electron-log": "^5.4.0",
     "electron-store": "^8.2.0",
