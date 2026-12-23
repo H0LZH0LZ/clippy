@@ -67,6 +67,12 @@ const wait = (time: number) =>
 const getLanguage = (): Language => state.settings.language || "en";
 const getZoom = () => state.settings.clippyZoom || 1;
 
+// The page looks up the latest version after it has been loaded
+const getVersion = () =>
+  (window.parent !== window &&
+    window.parent.document.querySelector(".ver")?.textContent?.slice(1)) ||
+  "";
+
 function tellPage(message: Record<string, unknown>) {
   if (window.parent !== window) {
     window.parent.postMessage({ clippy: true, ...message }, location.origin);
@@ -260,7 +266,7 @@ const api: ClippyApi = {
 
   getVersions: async () =>
     ({
-      clippy: params.get("version") || "",
+      clippy: getVersion(),
       electron: __ELECTRON_VERSION__,
     }) as Versions,
   checkForUpdates: async () => tellPage({ show: "download" }),

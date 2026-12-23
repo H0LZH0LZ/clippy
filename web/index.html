@@ -375,7 +375,7 @@ addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==lf.cont
  if(m.ready){$('stage').classList.add('on');root.classList.add('islive');live().set('language',lang2());if(design!=='yellow')live().set('bubbleColor',design);dispatchEvent(new Event('resize'))}
  if(m.color)mark(m.color);
  if(m.show==='download')$('kap1').scrollIntoView({behavior:still?'auto':'smooth'})});
-addEventListener('load',()=>{lf.src='live/index.html?lang='+lang2()+'&version='+encodeURIComponent(document.querySelector('.ver').textContent.replace(/^v/,''));$('stage').appendChild(lf)});
+addEventListener('load',()=>{lf.src='live/index.html?lang='+lang2();$('stage').appendChild(lf)});
 // Auswahl schickt die Frage ab, danach steht die Liste wieder am Anfang
 document.querySelectorAll('[data-ask]').forEach(b=>b.onchange=()=>{const q=b.value;b.selectedIndex=0;if(q&&live())live().ask(q)});
 new MutationObserver(()=>{if(live())live().set('language',lang2())}).observe(root,{attributes:true,attributeFilter:['lang']});
