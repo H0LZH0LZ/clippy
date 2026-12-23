@@ -1,12 +1,27 @@
-import { app, Menu, nativeImage, NativeImage, Tray } from "electron";
+import {
+  app,
+  BaseWindow,
+  Menu,
+  nativeImage,
+  NativeImage,
+  screen,
+  Tray,
+} from "electron";
 
 import iconPng from "../../assets/icon.png";
+import { onFullscreenChange } from "./fullscreen";
 import { getLogger } from "./logger";
 import { getTrayMenu } from "./menu";
+import {
+  hasTrayHelper,
+  startTrayHelper,
+  stopTrayHelper,
+} from "./tray-helper";
 import { keepTrayIconVisible } from "./tray-visibility";
 import { showMainWindow } from "./windows";
 
 let tray: Tray | undefined;
+let menuAnchor: BaseWindow | undefined;
 
 /**
  * Show an icon in the notification area next to the clock, in the menu bar on
@@ -14,10 +29,35 @@ let tray: Tray | undefined;
  * opens the menu. On Linux both open the menu, it knows no other clicks.
  */
 export async function setupTray() {
-  if (tray) {
+  if (tray || hasTrayHelper()) {
     return;
   }
 
+  // On Windows the helper shows it, so it keeps its place after updates
+  const helper = await startTrayHelper({
+    onClick: () => showMainWindow({ openChat: true }),
+    onMenu: popupTrayMenu,
+    onFullscreen: onFullscreenChange,
+    onLost: () => {
+      onFullscreenChange(false);
+      setupOwnTray();
+    },
+  });
+
+  if (helper) {
+    app.on("will-quit", stopTrayHelper);
+    getLogger().info("Tray: icon created");
+    keepTrayIconVisible(helper);
+  } else {
+    await setupOwnTray();
+  }
+}
+
+/**
+ * The icon of Electron: on macOS and Linux, and on Windows if there is no
+ * helper
+ */
+async function setupOwnTray() {
   try {
     tray = new Tray(await getIcon());
     tray.setToolTip("Clippy");
@@ -37,11 +77,47 @@ export async function setupTray() {
     });
 
     getLogger().info("Tray: icon created");
-    keepTrayIconVisible();
+    keepTrayIconVisible(process.execPath);
   } catch (error) {
     tray = undefined;
     getLogger().error("Tray: could not create the icon", error);
   }
+}
+
+/**
+ * The menu for the icon of the helper. A menu needs a window that has the
+ * focus, or it would stay open after a click somewhere else.
+ */
+function popupTrayMenu() {
+  menuAnchor?.destroy();
+
+  const anchor = new BaseWindow({
+    ...screen.getCursorScreenPoint(),
+    width: 1,
+    height: 1,
+    frame: false,
+    transparent: true,
+    resizable: false,
+    skipTaskbar: true,
+    alwaysOnTop: true,
+    show: false,
+  });
+
+  menuAnchor = anchor;
+  anchor.show();
+  anchor.focus();
+  getTrayMenu().popup({
+    window: anchor,
+    x: 0,
+    y: 0,
+    // The chosen command comes first
+    callback: () =>
+      setImmediate(() => {
+        if (!anchor.isDestroyed()) {
+          anchor.destroy();
+        }
+      }),
+  });
 }
 
 /**
@@ -62,7 +138,10 @@ export function refreshTray() {
  * desktops do not show such icons and do not tell.
  */
 export function hasTray(): boolean {
-  return process.platform !== "linux" && !!tray && !tray.isDestroyed();
+  return (
+    hasTrayHelper() ||
+    (process.platform !== "linux" && !!tray && !tray.isDestroyed())
+  );
 }
 
 async function getIcon(): Promise<NativeImage> {

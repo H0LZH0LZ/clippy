@@ -53,15 +53,15 @@ const windowsSign: any = {
   hashes: ["sha256"],
 };
 
-// Tells the app when another program is full screen, see src/main/fullscreen.ts
-const FULLSCREEN_HELPER = path.join(__dirname, "out", "helper", "fullscreen.exe");
+// Shows the icon next to the clock, see src/main/tray-helper.ts
+const TRAY_HELPER = path.join(__dirname, "out", "helper", "ClippyTray.exe");
 
 setup();
 
 const config: ForgeConfig = {
   hooks: {
     prePackage: async () => {
-      buildFullscreenHelper();
+      buildTrayHelper();
       nativeModuleDependenciesToPackage = Array.from(
         await getExternalNestedDependencies(EXTERNAL_DEPENDENCIES),
       );
@@ -94,7 +94,7 @@ const config: ForgeConfig = {
   },
   packagerConfig: {
     asar: true,
-    extraResource: process.platform === "win32" ? [FULLSCREEN_HELPER] : [],
+    extraResource: process.platform === "win32" ? [TRAY_HELPER] : [],
     ignore: (file) => {
       const filePath = file.toLowerCase().replace(/\\/g, "/");
       const result = {
@@ -385,12 +385,12 @@ async function getExternalNestedDependencies(
 /**
  * Compile the helper with the compiler every Windows has
  */
-function buildFullscreenHelper() {
+function buildTrayHelper() {
   if (process.platform !== "win32") {
     return;
   }
 
-  fs.mkdirSync(path.dirname(FULLSCREEN_HELPER), { recursive: true });
+  fs.mkdirSync(path.dirname(TRAY_HELPER), { recursive: true });
   execFileSync(
     path.join(
       process.env.SystemRoot || "C:\\Windows",
@@ -402,8 +402,9 @@ function buildFullscreenHelper() {
       // No console window
       "/target:winexe",
       "/platform:x64",
-      `/out:${FULLSCREEN_HELPER}`,
-      path.join(__dirname, "src", "native", "fullscreen.cs"),
+      `/out:${TRAY_HELPER}`,
+      `/win32icon:${path.join(__dirname, "assets", "icon.ico")}`,
+      path.join(__dirname, "src", "native", "tray.cs"),
     ],
     { stdio: "inherit" },
   );

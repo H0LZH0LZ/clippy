@@ -18,12 +18,13 @@ export type IconEntry = {
 };
 
 /**
- * Windows remembers the icon by the path of the program, and each version is
- * installed into a folder of its own. So an icon the user wants to see would
- * be hidden again after every update. This takes over the choice made for the
- * version before.
+ * Windows remembers the icon by the path of the program. The helper always has
+ * the same one, but the versions before it showed the icon themselves, each
+ * from a folder of its own. This takes over the choice made for the last one.
+ *
+ * @param executable The program that shows the icon
  */
-export async function keepTrayIconVisible() {
+export async function keepTrayIconVisible(executable: string) {
   if (process.platform !== "win32") {
     return;
   }
@@ -32,13 +33,13 @@ export async function keepTrayIconVisible() {
     await new Promise((resolve) => setTimeout(resolve, ATTEMPT_DELAY));
 
     const entries = await getEntries();
-    const own = findEntry(entries, process.execPath);
+    const own = findEntry(entries, executable);
 
     if (!own) {
       continue;
     }
 
-    if (shouldPromote(entries, process.execPath)) {
+    if (shouldPromote(entries, executable)) {
       await runReg([
         "add",
         own.key,
@@ -72,9 +73,9 @@ export function shouldPromote(
     return false;
   }
 
-  // "...\\Clippy\\app-0.5.74\\Clippy.exe": the same apart from the version
+  // "...\\Clippy\\app-0.5.74\\Clippy.exe" and "...\\Clippy\\ClippyTray.exe"
   const getInstallation = (file: string) =>
-    file.toLowerCase().replace(/\\app-[^\\]+\\/, "\\app\\");
+    file.toLowerCase().replace(/\\(app-[^\\]+\\)?[^\\]+$/, "");
   const [previous] = entries
     .filter(
       (entry) =>
