@@ -20,9 +20,9 @@ type Reaction = {
 const REACTIONS: Record<ClippyEvent, Reaction> = {
   appear: { steps: ["Show", ["Greeting", "Wave"]], level: Level.Event },
   attention: { steps: ["GetAttention"], level: Level.Event },
-  // Clippy has left after this time. The last picture of the animation shows it
-  // again, as "Hide" does with its first.
-  goodBye: { steps: ["GoodBye"], level: Level.Final, length: 4300 },
+  // The bicycle and the paper are gone after this time. The last pictures of the
+  // animation show Clippy once more, shrinking to nothing.
+  goodBye: { steps: ["GoodBye"], level: Level.Final, length: 4000 },
   // The speech bubble is above the character
   openBubble: { steps: ["GestureUp"], level: Level.Hint },
   closeBubble: { steps: ["GestureDown"], level: Level.Hint },

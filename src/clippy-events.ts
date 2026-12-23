@@ -29,4 +29,4 @@ export type ClippyEvent =
   | "viewAbout";
 
 // Length of the "GoodBye" animation plus a short pause
-export const GOOD_BYE_TIME = 4700;
+export const GOOD_BYE_TIME = 4400;
