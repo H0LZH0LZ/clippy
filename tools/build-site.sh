@@ -1,5 +1,5 @@
 #!/bin/bash
-# Puts the project page together: web/ plus some animations of the character
+# Puts the project page together: web/ plus the animations of the character
 # and, if the packages are installed, the live version in live/.
 #
 #   bash tools/build-site.sh site
@@ -11,9 +11,7 @@ version="$(sed -nE 's/^  "version": "([^"]+)".*/\1/p' package.json)"
 mkdir -p "$site/anim"
 cp -r web/. "$site/"
 
-for name in Default Wave Congratulate Searching Thinking IdleHeadScratch GetAttention GestureUp Writing; do
-  cp "src/renderer/images/animations/$name.png" "$site/anim/"
-done
+cp src/renderer/images/animations/*.png "$site/anim/"
 
 if [ -d node_modules/vite ]; then
   npx vite build --config vite.demo.config.ts --outDir "$(cd "$site" && pwd)/live"
