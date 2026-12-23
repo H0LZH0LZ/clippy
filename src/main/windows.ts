@@ -1,4 +1,4 @@
-import { BrowserWindow, shell, screen, app } from "electron";
+import { BrowserWindow, Rectangle, shell, screen, app } from "electron";
 import { setupContextMenu } from "./context-menu";
 import { getLogger } from "./logger";
 
@@ -22,6 +22,9 @@ let chatWindow: BrowserWindow | undefined;
 // window reports a rounded size and grows by a pixel whenever it is moved with
 // that, so the wanted size is remembered and set each time.
 let chatWindowSize = { width: 380, height: 540 };
+
+// Where the main window belongs, see getPlace()
+let place: Rectangle | undefined;
 
 /**
  * Get the main window
@@ -172,25 +175,45 @@ async function settleMainWindow(attempts = 5) {
     return;
   }
 
-  const { width, height } = getMainWindowSize();
-  const target = {
-    x: bounds.x + bounds.width - width,
-    y: bounds.y + bounds.height - height,
-    width,
-    height,
-  };
+  const target = getPlace(window);
 
-  window.setBounds({ ...target, width: width + 4, height: height + 4 });
+  window.setBounds({
+    ...target,
+    width: target.width + 4,
+    height: target.height + 4,
+  });
 
   settleTimer = setTimeout(() => {
     if (!window.isDestroyed()) {
-      window.setBounds(target);
+      window.setBounds(getPlace(window));
       settleTimer = setTimeout(
         () => settleMainWindow(attempts - 1),
         SETTLE_DELAY,
       );
     }
   }, SETTLE_DELAY);
+}
+
+/**
+ * Where the main window belongs. Its own bounds are not reliable for that: they
+ * are rounded with a display scaling like 125%, and settleMainWindow() makes it
+ * larger for a moment. Working with them would move the character a bit
+ * further with every new size.
+ */
+function getPlace(window: BrowserWindow): Rectangle {
+  const bounds = window.getBounds();
+
+  if (!place) {
+    place = bounds;
+  } else if (
+    Math.abs(bounds.x - place.x) > 1 ||
+    Math.abs(bounds.y - place.y) > 1
+  ) {
+    // Dragged somewhere else by the user
+    place = { ...place, x: bounds.x, y: bounds.y };
+  }
+
+  return place;
 }
 
 /**
@@ -204,20 +227,20 @@ export function applyClippyZoom() {
     return;
   }
 
-  const bounds = window.getBounds();
+  const old = getPlace(window);
   const { width, height } = getMainWindowSize();
 
-  if (bounds.width !== width || bounds.height !== height) {
-    const { workArea } = screen.getDisplayMatching(bounds);
+  const { workArea } = screen.getDisplayMatching(old);
+  const position = getStateManager().store.get("settings").lockBottomRight
+    ? getDockPosition()
+    : {
+        x: Math.max(workArea.x, old.x + old.width - width),
+        y: Math.max(workArea.y, old.y + old.height - height),
+      };
 
-    window.setBounds({
-      x: Math.max(workArea.x, bounds.x + bounds.width - width),
-      y: Math.max(workArea.y, bounds.y + bounds.height - height),
-      width,
-      height,
-    });
-    repositionChatWindow();
-  }
+  place = { ...position, width, height };
+  window.setBounds(place);
+  repositionChatWindow();
 
   window.webContents.executeJavaScript(
     `document.querySelector('.clippy').style.zoom = '${getCurrentZoom()}';`,
@@ -240,7 +263,7 @@ const HEAD_RIGHT = 62;
  * Where the main window sits when docked: the bottom right corner of the
  * primary display, above the taskbar.
  */
-function getDockPosition(window: BrowserWindow): { x: number; y: number } {
+function getDockPosition(): { x: number; y: number } {
   const { workArea } = screen.getPrimaryDisplay();
   const { width, height } = getMainWindowSize();
 
@@ -260,11 +283,13 @@ export function dockMainWindow() {
     return;
   }
 
-  const { x, y } = getDockPosition(window);
+  const { x, y } = getDockPosition();
   const [currentX, currentY] = window.getPosition();
 
+  place = { x, y, ...getMainWindowSize() };
+
   if (currentX !== x || currentY !== y) {
-    window.setBounds({ x, y, ...getMainWindowSize() });
+    window.setBounds(place);
   }
 
   repositionChatWindow();
