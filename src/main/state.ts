@@ -10,7 +10,6 @@ import {
 } from "./windows";
 import { IpcMessages } from "../ipc-messages";
 import {
-  ANIMATION_FREQUENCIES,
   BUBBLE_COLORS,
   DEFAULT_SETTINGS,
   FONTS,
@@ -18,6 +17,7 @@ import {
   SettingsState,
   SharedState,
   getActiveProvider,
+  getAnimationPause,
 } from "../sharedState";
 import { app } from "electron";
 import { applyOpenAtLogin } from "./autostart";
@@ -128,9 +128,10 @@ export class StateManager {
       settings.bubbleTransparencies = {};
     }
 
-    if (!ANIMATION_FREQUENCIES.includes(settings.animationFrequency)) {
-      settings.animationFrequency = DEFAULT_SETTINGS.animationFrequency;
-    }
+    settings.animationPause = getAnimationPause(settings);
+    // Earlier versions had three steps instead
+    delete (settings as SettingsState & { animationFrequency?: string })
+      .animationFrequency;
 
     // First start: follow the language of the system
     if (settings.language !== "en" && settings.language !== "de") {

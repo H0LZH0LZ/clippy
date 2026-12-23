@@ -21,12 +21,17 @@ export type ChatProvider = "claude" | "gemini" | "openai";
 export const PROVIDERS: ChatProvider[] = ["claude", "gemini", "openai"];
 // manual: always the selected provider. auto: picked per message.
 export type ProviderMode = "manual" | "auto";
-export type AnimationFrequency = "rare" | "medium" | "often";
-export const ANIMATION_FREQUENCIES: AnimationFrequency[] = [
-  "rare",
-  "medium",
-  "often",
+// Seconds between two animations the character plays by itself, from the left to
+// the right end of the slider. 0 is never.
+export const ANIMATION_PAUSES = [
+  0, 900, 600, 300, 180, 120, 60, 40, 20, 10, 6,
 ];
+// What earlier versions offered instead
+const OLD_ANIMATION_FREQUENCIES: Record<string, number> = {
+  rare: 180,
+  medium: 60,
+  often: 6,
+};
 export type BubbleColor = "yellow" | "white" | "darkgray";
 export const BUBBLE_COLORS: BubbleColor[] = ["yellow", "white", "darkgray"];
 export const MAX_BUBBLE_TRANSPARENCY = 90;
@@ -74,8 +79,8 @@ export interface SettingsState {
   // Pin the character to the bottom right corner so it cannot be moved away.
   // When off it still starts there, but stays wherever it is dragged.
   lockBottomRight?: boolean;
-  // How often the character moves by itself
-  animationFrequency?: AnimationFrequency;
+  // See ANIMATION_PAUSES
+  animationPause?: number;
   // Size of the character, 1 is the original size
   clippyZoom?: number;
   defaultFont: DefaultFont;
@@ -173,7 +178,7 @@ export const DEFAULT_SETTINGS: SettingsState = {
   openAtLogin: true,
   lockBottomRight: false,
   clippyZoom: 1,
-  animationFrequency: "medium",
+  animationPause: 60,
   defaultFont: "System Default",
   defaultFontSize: 12,
   autoUpdate: true,
@@ -184,6 +189,28 @@ export const EMPTY_SHARED_STATE: SharedState = {
     ...DEFAULT_SETTINGS,
   },
 };
+
+/**
+ * The pause in the settings, also in those of earlier versions
+ */
+export function getAnimationPause(settings: SettingsState): number {
+  const { animationPause } = settings;
+
+  if (animationPause !== undefined) {
+    return ANIMATION_PAUSES.includes(animationPause)
+      ? animationPause
+      : DEFAULT_SETTINGS.animationPause!;
+  }
+
+  const { animationFrequency = "" } = settings as {
+    animationFrequency?: string;
+  };
+
+  return (
+    OLD_ANIMATION_FREQUENCIES[animationFrequency] ??
+    DEFAULT_SETTINGS.animationPause!
+  );
+}
 
 /**
  * The providers that have a key, in the order they are offered

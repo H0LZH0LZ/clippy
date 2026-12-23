@@ -9,6 +9,7 @@ import { BubbleView, useBubbleView } from "../contexts/BubbleViewContext";
 import { useChat } from "../contexts/ChatContext";
 import { useDebugState } from "../contexts/DebugContext";
 import { useSharedState } from "../contexts/SharedStateContext";
+import { getAnimationPause } from "../../sharedState";
 
 // Time before the first message can be sent
 const WELCOME_TIME = 250;
@@ -29,6 +30,7 @@ export function Clippy() {
   const { currentView, setCurrentView } = useBubbleView();
   const { enableDragDebug } = useDebugState();
   const { settings } = useSharedState();
+  const pause = getAnimationPause(settings);
   const [animation, setAnimation] = useState<Animation>(EMPTY_ANIMATION);
   const wasOpen = useRef(isChatWindowOpen);
 
@@ -49,8 +51,8 @@ export function Clippy() {
   }, [toggleChat]);
 
   useEffect(() => {
-    animator.setFrequency(settings.animationFrequency || "medium");
-  }, [settings.animationFrequency]);
+    animator.setPause(pause);
+  }, [pause]);
 
   // Whoever starts Clippy wants to chat. At sign-in only the character shows,
   // unless the settings say otherwise.

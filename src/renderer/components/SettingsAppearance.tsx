@@ -1,5 +1,5 @@
 import {
-  ANIMATION_FREQUENCIES,
+  ANIMATION_PAUSES,
   BUBBLE_COLORS,
   MAX_BUBBLE_TRANSPARENCY,
   MAX_CLIPPY_ZOOM,
@@ -7,6 +7,7 @@ import {
   DEFAULT_SETTINGS,
   FONTS,
   SettingsState,
+  getAnimationPause,
   getBubbleAppearance,
   getClippyZoom,
 } from "../../sharedState";
@@ -22,6 +23,13 @@ export const SettingsAppearance: React.FC = () => {
   const { settings } = useSharedState();
   const { t, language } = useTranslation();
   const { color, transparency } = getBubbleAppearance(settings);
+  const pause = getAnimationPause(settings);
+  const pauseLabel =
+    pause === 0
+      ? t("appearance.never")
+      : pause < 60
+        ? `${pause} s`
+        : `${pause / 60} min`;
   const zoom = Math.round(getClippyZoom(settings) * 100);
 
   const onChangeFontSize = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -41,7 +49,7 @@ export const SettingsAppearance: React.FC = () => {
       alwaysOpenChat: DEFAULT_SETTINGS.alwaysOpenChat,
       bubbleColor: DEFAULT_SETTINGS.bubbleColor,
       bubbleTransparencies: DEFAULT_SETTINGS.bubbleTransparencies,
-      animationFrequency: DEFAULT_SETTINGS.animationFrequency,
+      animationPause: DEFAULT_SETTINGS.animationPause,
       clippyZoom: DEFAULT_SETTINGS.clippyZoom,
     };
 
@@ -120,25 +128,28 @@ export const SettingsAppearance: React.FC = () => {
       <fieldset>
         <legend>{t("appearance.character")}</legend>
         <div className="field-row">
-          <label htmlFor="animationFrequency" style={{ width: "7.5em" }}>
+          <label htmlFor="animationPause" style={{ width: "7.5em" }}>
             {t("appearance.animations")}
           </label>
-          <select
-            id="animationFrequency"
-            value={settings.animationFrequency || "medium"}
+          <input
+            id="animationPause"
+            type="range"
+            min={0}
+            max={ANIMATION_PAUSES.length - 1}
+            step={1}
+            value={ANIMATION_PAUSES.indexOf(pause)}
+            title={t("appearance.animationsHint")}
+            aria-valuetext={pauseLabel}
             onChange={(event) => {
               clippyApi.setState(
-                "settings.animationFrequency",
-                event.target.value,
+                "settings.animationPause",
+                ANIMATION_PAUSES[parseInt(event.target.value, 10)],
               );
             }}
-          >
-            {ANIMATION_FREQUENCIES.map((frequency) => (
-              <option key={frequency} value={frequency}>
-                {t(`frequency.${frequency}`)}
-              </option>
-            ))}
-          </select>
+          />
+          <span className="slider-value" title={t("appearance.animationsHint")}>
+            {pauseLabel}
+          </span>
         </div>
         <div className="field-row">
           <label htmlFor="clippyZoom" style={{ width: "7.5em" }}>

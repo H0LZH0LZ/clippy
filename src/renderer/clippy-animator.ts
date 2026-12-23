@@ -1,6 +1,5 @@
 import type { ClippyEvent } from "../clippy-events";
 import type { Animation } from "./clippy-animations";
-import type { AnimationFrequency } from "../sharedState";
 
 // A running animation is only replaced by one that is at least as important
 enum Level {
@@ -74,12 +73,9 @@ const GESTURE_KEYS: Record<string, string> = {
 const REST_KEY = "Default";
 const SNOOZE_KEY = "IdleSnooze";
 
-// Pause between two idle animations
-export const REST_TIMES: Record<AnimationFrequency, number> = {
-  rare: 60000,
-  medium: 20000,
-  often: 6000,
-};
+// From this pause between two idle animations on (in seconds), the character
+// is meant to be calm and leaves out small gestures as well
+const CALM_PAUSE = 180;
 export const SNOOZE_AFTER = 5 * 60 * 1000;
 const SNOOZE_CHANCE = 0.6;
 const LOOK_CHANCE = 0.35;
@@ -119,7 +115,8 @@ export class ClippyAnimator {
   private level = Level.Idle;
   private currentKey = "";
   private busyKeys: string[] | null = null;
-  private frequency: AnimationFrequency = "medium";
+  // Seconds between two idle animations, 0 for never
+  private pause = 60;
   private lastActivity = 0;
   private lastCursor: Offset | null = null;
   // Changes with every step, to notice that an async answer came too late
@@ -139,12 +136,12 @@ export class ClippyAnimator {
     this.clear();
   }
 
-  public setFrequency(frequency: AnimationFrequency) {
-    if (frequency === this.frequency) {
+  public setPause(pause: number) {
+    if (pause === this.pause) {
       return;
     }
 
-    this.frequency = frequency;
+    this.pause = pause;
 
     // Start the pause over with its new length
     if (this.currentKey === REST_KEY) {
@@ -164,7 +161,7 @@ export class ClippyAnimator {
     }
 
     // Small gestures, for example when changing tabs, are left out
-    if (level === Level.Hint && this.frequency === "rare") {
+    if (level === Level.Hint && (!this.pause || this.pause >= CALM_PAUSE)) {
       return;
     }
 
@@ -249,7 +246,11 @@ export class ClippyAnimator {
     if (this.busyKeys) {
       this.playAll([this.pick(this.busyKeys)]);
     } else {
-      this.show(REST_KEY, () => this.playIdle(), REST_TIMES[this.frequency]);
+      this.show(REST_KEY, () => this.playIdle(), this.pause * 1000);
+
+      if (!this.pause) {
+        this.clear();
+      }
     }
   }
 
