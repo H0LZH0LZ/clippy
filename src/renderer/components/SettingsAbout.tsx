@@ -110,18 +110,15 @@ const SECTIONS: Record<Language, (versions: Partial<Versions>) => Section[]> = {
       ),
     },
     {
-      title: "Neu in dieser Fassung",
+      title: "Änderungen",
       content: (
         <>
           <p>
-            Clippy antwortet jetzt mit Claude, Gemini oder ChatGPT und wählt auf
-            Wunsch selbst das passende Modell. Aktuelles sucht Clippy bei Google
-            im Browser, und Fragen kannst du auch sprechen. Die Sprechblase gibt
-            es in drei Designs mit einstellbarer Transparenz, dazu lassen sich
-            Größe und Animationen von Clippy anpassen. Das Menü liegt neben der
-            Uhr, und die Oberfläche gibt es auf Deutsch und Englisch.
+            Clippy antwortet mit Claude, Gemini oder ChatGPT, sucht bei Google
+            und versteht gesprochene Fragen. Design, Größe und Animationen
+            lassen sich anpassen, auf Deutsch und Englisch.
           </p>
-          <p>Änderungen: © 2026 Christian Holz</p>
+          <p>© 2026 Christian Holz</p>
           <p>Projektseite: {PAGE}</p>
           <p>Quelltext: {FORK}</p>
         </>
@@ -168,19 +165,15 @@ const SECTIONS: Record<Language, (versions: Partial<Versions>) => Section[]> = {
       ),
     },
     {
-      title: "New in this edition",
+      title: "Changes",
       content: (
         <>
           <p>
-            Clippy now answers with Claude, Gemini or ChatGPT and picks the
-            right model by itself if you like. It looks up current topics on
-            Google in the browser, and you can also speak your questions. The
-            speech bubble comes in three designs with adjustable transparency,
-            and the size and animations of Clippy can be changed. The menu is
-            next to the clock, and the interface is available in English and
-            German.
+            Clippy answers with Claude, Gemini or ChatGPT, searches on Google
+            and understands spoken questions. Design, size and animations can be
+            changed, in English and German.
           </p>
-          <p>Modifications: © 2026 Christian Holz</p>
+          <p>© 2026 Christian Holz</p>
           <p>Project page: {PAGE}</p>
           <p>Source code: {FORK}</p>
         </>
