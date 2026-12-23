@@ -126,6 +126,42 @@ export const SettingsAppearance: React.FC = () => {
         </div>
       </fieldset>
       <fieldset>
+        <legend>{t("appearance.font")}</legend>
+        <div className="field-row">
+          <label htmlFor="defaultFont" style={{ width: "7.5em" }}>
+            {t("appearance.fontFamily")}
+          </label>
+          <select
+            id="defaultFont"
+            value={settings.defaultFont}
+            onChange={(event) => {
+              clippyApi.setState("settings.defaultFont", event.target.value);
+            }}
+          >
+            {FONTS.map((font) => (
+              <option key={font} value={font}>
+                {font === "System Default" ? t("appearance.fontSystem") : font}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="field-row">
+          <label htmlFor="defaultFontSize" style={{ width: "7.5em" }}>
+            {t("appearance.fontSize")}
+          </label>
+          <input
+            id="defaultFontSize"
+            type="range"
+            min="8"
+            max="20"
+            step={1}
+            value={settings.defaultFontSize}
+            onChange={onChangeFontSize}
+          />
+          <span className="slider-value">{settings.defaultFontSize} px</span>
+        </div>
+      </fieldset>
+      <fieldset>
         <legend>{t("appearance.character")}</legend>
         <div className="field-row">
           <label htmlFor="animationPause" style={{ width: "7.5em" }}>
@@ -227,42 +263,6 @@ export const SettingsAppearance: React.FC = () => {
             clippyApi.setState("settings.alwaysOpenChat", checked);
           }}
         />
-      </fieldset>
-      <fieldset>
-        <legend>{t("appearance.font")}</legend>
-        <div className="field-row">
-          <label htmlFor="defaultFontSize" style={{ width: "7.5em" }}>
-            {t("appearance.fontSize")}
-          </label>
-          <input
-            id="defaultFontSize"
-            type="range"
-            min="8"
-            max="20"
-            step={1}
-            value={settings.defaultFontSize}
-            onChange={onChangeFontSize}
-          />
-          <span className="slider-value">{settings.defaultFontSize} px</span>
-        </div>
-        <div className="field-row">
-          <label htmlFor="defaultFont" style={{ width: "7.5em" }}>
-            {t("appearance.fontFamily")}
-          </label>
-          <select
-            id="defaultFont"
-            value={settings.defaultFont}
-            onChange={(event) => {
-              clippyApi.setState("settings.defaultFont", event.target.value);
-            }}
-          >
-            {FONTS.map((font) => (
-              <option key={font} value={font}>
-                {font === "System Default" ? t("appearance.fontSystem") : font}
-              </option>
-            ))}
-          </select>
-        </div>
       </fieldset>
       <div className="button-row is-even">
         <button onClick={onReset}>{t("appearance.reset")}</button>
