@@ -1,4 +1,4 @@
-# Clippy
+# Clippy AI Assistant
 
 🇩🇪 [Deutsch](README.md) · 🇬🇧 **English**
 

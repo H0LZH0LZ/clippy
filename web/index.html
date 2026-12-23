@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Clippy – Büroklammer-Assistent</title>
+<title>Clippy KI-Assistent</title>
 <meta name="description" content="Clippy (Karl Klammer) für Windows, Mac und Linux: die Büroklammer aus Office 97 antwortet mit Claude, Gemini oder ChatGPT. Herunterladen, einrichten, bedienen.">
 <link rel="icon" href="img/icon.png">
 <!-- Sprache und Darstellung vor dem ersten Zeichnen setzen -->
@@ -182,7 +182,7 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
 <div id="shade"></div>
 
 <main>
-<h1><span>Clippy<span class="ver">v__VERSION__</span></span></h1>
+<h1><span><span data-l="de">Clippy KI-Assistent</span><span data-l="en">Clippy AI Assistant</span><span class="ver">v__VERSION__</span></span></h1>
 
 <div class="grp"><h2 id="projekt-h"><span data-l="de">Projekt</span><span data-l="en">Project</span>
  <button type="button" id="allBtn" data-open="1"></button></h2>
@@ -391,7 +391,7 @@ $('sTheme').value=root.dataset.theme||'auto';   // ohne gespeicherte Wahl: autom
 $('sTheme').onchange=e=>{const m=e.target.value;if(m==='auto'){delete root.dataset.theme;root.style.colorScheme=''}else{root.dataset.theme=m;root.style.colorScheme=m}
  try{localStorage.setItem(KEY+'theme',m)}catch(x){}};
 // Titel im Tab in der gewählten Sprache
-const titel=()=>document.title=root.lang==='en'?'Clippy – Paperclip Assistant':'Clippy – Büroklammer-Assistent';titel();new MutationObserver(titel).observe(root,{attributes:true,attributeFilter:['lang']});
+const titel=()=>document.title=root.lang==='en'?'Clippy AI Assistant':'Clippy KI-Assistent';titel();new MutationObserver(titel).observe(root,{attributes:true,attributeFilter:['lang']});
 // Clippy zum Anklicken
 const ANIM={Default:0,Wave:0,Congratulate:0,Searching:0,Thinking:0,IdleHeadScratch:0,GetAttention:0,GestureUp:0,Writing:0};
 const names=Object.keys(ANIM).slice(1),still=matchMedia('(prefers-reduced-motion: reduce)').matches;let next=0,design='yellow',timer;

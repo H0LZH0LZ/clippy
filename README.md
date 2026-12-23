@@ -1,4 +1,4 @@
-# Clippy
+# Clippy KI-Assistent
 
 🇩🇪 **Deutsch** · 🇬🇧 [English](README.en.md)
 
