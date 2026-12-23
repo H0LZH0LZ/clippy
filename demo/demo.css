@@ -1,0 +1,60 @@
+/* Also copied into the frame of the speech bubble by WindowPortal.tsx */
+#root {
+  position: fixed;
+  right: 14px;
+  bottom: 6px;
+  width: 124px;
+  height: 93px;
+  /* Set to the size of the character, also makes this box the "window" */
+  transform: scale(1);
+  transform-origin: bottom right;
+}
+
+#bubble {
+  position: fixed;
+  right: 0;
+  width: 380px;
+  border: 0;
+  background: transparent;
+  color-scheme: light;
+  transform-origin: bottom right;
+}
+
+/* Only exists in Windows */
+.speech-bubble .voice-button {
+  display: none !important;
+}
+
+/* Nobody should type a key into a web page */
+.speech-bubble :has(> fieldset #provider-auto) > :not(:first-child) {
+  display: none;
+}
+
+.speech-bubble :has(> fieldset #provider-auto)::after {
+  content: "In the app you connect the providers with your own keys here.";
+  display: block;
+  margin-top: 16px;
+  color: var(--bubble-muted);
+}
+
+.speech-bubble:lang(de) :has(> fieldset #provider-auto)::after {
+  content: "In der App verbindest du hier die Anbieter mit deinen eigenen Schlüsseln.";
+}
+
+/* The configuration is a file on the computer */
+.speech-bubble .about > fieldset:last-child {
+  display: none;
+}
+
+.speech-bubble .message-content em:last-child {
+  color: var(--bubble-muted);
+  font-style: normal;
+  font-size: 0.9em;
+}
+
+/* Phones zoom into smaller fields */
+@media (pointer: coarse) {
+  .speech-bubble .chat-input {
+    font-size: 16px;
+  }
+}

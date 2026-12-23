@@ -10,7 +10,8 @@ import { useWindow } from "../contexts/WindowContext";
 export interface Column {
   key: string;
   header: string;
-  width?: number;
+  // In pixels, or with a unit
+  width?: number | string;
   render?: (
     row: Record<string, React.ReactNode>,
     index?: number,
@@ -127,8 +128,11 @@ export const TableView: React.FC<TableViewProps> = ({
 
   useEffect(() => {
     // Focus the table container to enable keyboard navigation
-    if (tableRef.current) {
-      tableRef.current.focus();
+    const table = tableRef.current;
+
+    // but not while a field inside is being edited
+    if (table && !table.contains(table.ownerDocument.activeElement)) {
+      table.focus();
     }
 
     // Add event listener for keyboard navigation
@@ -149,7 +153,10 @@ export const TableView: React.FC<TableViewProps> = ({
     setResizing({
       key: columnKey,
       startX: e.clientX,
-      initialWidth: columnWidths[columnKey] || 50,
+      initialWidth:
+        resizeHandle.parentElement?.offsetWidth ||
+        columnWidths[columnKey] ||
+        50,
       cursorOffset,
     });
   };
@@ -192,7 +199,12 @@ export const TableView: React.FC<TableViewProps> = ({
       return { width: `${columnWidths[column.key]}px` };
     }
     if (column.width !== undefined) {
-      return { width: `${column.width}px` };
+      return {
+        width:
+          typeof column.width === "number"
+            ? `${column.width}px`
+            : column.width,
+      };
     }
     return { width: "auto" };
   };

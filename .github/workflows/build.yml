@@ -21,6 +21,9 @@ on:
       - "**.md"
       - .github/workflows/pages.yml
       - tools/build-site.sh
+      - "demo/**"
+      - vite.demo.config.ts
+      - tools/demo-test.mjs
     tags:
       - v*
   workflow_dispatch:

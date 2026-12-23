@@ -1,8 +1,8 @@
 import { useChat } from "../contexts/ChatContext";
-import { TableView } from "./TableView";
-import { formatDistance } from "date-fns";
+import { Column, TableView } from "./TableView";
+import { formatDistanceStrict } from "date-fns";
 import { clippyApi } from "../clippyApi";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { de as deLocale } from "date-fns/locale";
 import { useTranslation } from "../contexts/useTranslation";
 
@@ -12,26 +12,81 @@ export type SettingsProps = {
   onClose: () => void;
 };
 
+const MAX_NAME_LENGTH = 100;
+
+/**
+ * Takes the place of the name while it is being changed. Enter and leaving the
+ * field save, Escape does not.
+ */
+const NameField: React.FC<{
+  name: string;
+  label: string;
+  onDone: (name?: string) => void;
+}> = ({ name, label, onDone }) => {
+  const [value, setValue] = useState(name);
+  // Removing the field makes it lose the focus as well
+  const isDone = useRef(false);
+  const finish = (newName?: string) => {
+    if (!isDone.current) {
+      isDone.current = true;
+      onDone(newName);
+    }
+  };
+
+  return (
+    <input
+      className="name-field"
+      type="text"
+      aria-label={label}
+      autoFocus
+      maxLength={MAX_NAME_LENGTH}
+      value={value}
+      onFocus={(event) => event.target.select()}
+      onChange={(event) => setValue(event.target.value)}
+      onBlur={() => finish(value)}
+      onClick={(event) => event.stopPropagation()}
+      onKeyDown={(event) => {
+        // The table uses the arrow keys to choose a row
+        event.stopPropagation();
+
+        if (event.key === "Enter") {
+          finish(value);
+        } else if (event.key === "Escape") {
+          finish();
+        }
+      }}
+    />
+  );
+};
+
 export const Chats: React.FC<SettingsProps> = ({ onClose }) => {
   const {
     chatRecords,
     currentChatRecord,
     selectChat,
+    renameChat,
     deleteChat,
     deleteAllChats,
   } = useChat();
   const { t, language } = useTranslation();
   const [isDeleting, setIsDeleting] = useState(false);
-  const [selectedChatIndex, setSelectedChatIndex] = useState<number | null>(
-    null,
+  const currentChatIndex = Object.keys(chatRecords).indexOf(
+    currentChatRecord.id,
   );
+  // The table starts with the current chat selected
+  const [selectedChatIndex, setSelectedChatIndex] = useState<number | null>(
+    currentChatIndex >= 0 ? currentChatIndex : null,
+  );
+  const [renamedChatId, setRenamedChatId] = useState<string | null>(null);
+  const wasRenaming = useRef(false);
 
   const chatsWithPreview = Object.values(chatRecords).map((chat) => ({
     id: chat.id,
-    lastUpdated: formatDistance(chat.updatedAt, new Date(), {
+    lastUpdated: formatDistanceStrict(chat.updatedAt, new Date(), {
       addSuffix: true,
       locale: language === "de" ? deLocale : undefined,
     }),
+    lastUpdatedDate: new Date(chat.updatedAt).toLocaleString(language),
     preview: chat.preview,
   }));
 
@@ -49,6 +104,16 @@ export const Chats: React.FC<SettingsProps> = ({ onClose }) => {
 
     selectChat(chatsWithPreview[selectedChatIndex].id);
     onClose();
+  };
+
+  const handleRename = async (chatId: string, name?: string) => {
+    const newName = name?.trim();
+
+    setRenamedChatId(null);
+
+    if (newName && newName !== chatRecords[chatId]?.preview) {
+      await renameChat(chatId, newName);
+    }
   };
 
   const handleDeleteChat = async (chatId: string) => {
@@ -95,9 +160,30 @@ export const Chats: React.FC<SettingsProps> = ({ onClose }) => {
     }
   };
 
-  const columns = [
-    { key: "preview", header: t("chats.preview") },
-    { key: "lastUpdated", header: t("chats.lastUpdated") },
+  const columns: Column[] = [
+    {
+      key: "preview",
+      header: t("chats.name"),
+      render: ({ id, preview }) =>
+        id === renamedChatId ? (
+          <NameField
+            name={String(preview)}
+            label={t("chats.name")}
+            onDone={(name) => handleRename(String(id), name)}
+          />
+        ) : (
+          // Long names are cut off
+          <span title={String(preview)}>{preview}</span>
+        ),
+    },
+    {
+      key: "lastUpdated",
+      header: t("chats.lastUpdated"),
+      width: "8.5em",
+      render: ({ lastUpdated, lastUpdatedDate }) => (
+        <span title={String(lastUpdatedDate)}>{lastUpdated}</span>
+      ),
+    },
   ];
 
   return (
@@ -108,6 +194,20 @@ export const Chats: React.FC<SettingsProps> = ({ onClose }) => {
           disabled={selectedChatIndex === null}
         >
           {t("chats.restore")}
+        </button>
+        <button
+          // By the time of the click, the field has already saved and closed
+          onMouseDown={() => (wasRenaming.current = renamedChatId !== null)}
+          onClick={() => {
+            if (!wasRenaming.current && selectedChatIndex !== null) {
+              setRenamedChatId(chatsWithPreview[selectedChatIndex]?.id ?? null);
+            }
+
+            wasRenaming.current = false;
+          }}
+          disabled={selectedChatIndex === null}
+        >
+          {t("chats.rename")}
         </button>
         <button
           onClick={handleDeleteSelected}
@@ -124,9 +224,7 @@ export const Chats: React.FC<SettingsProps> = ({ onClose }) => {
         columns={columns}
         data={chatsWithPreview}
         onRowSelect={handleSelectChat}
-        initialSelectedIndex={Object.values(chatRecords).findIndex(
-          (chat) => chat.id === currentChatRecord.id,
-        )}
+        initialSelectedIndex={selectedChatIndex ?? undefined}
       />
     </div>
   );

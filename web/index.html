@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Clippy – die Büroklammer mit KI</title>
-<meta name="description" content="Clippy für Windows, Mac und Linux: die Büroklammer aus Office 97 antwortet mit Claude, Gemini oder ChatGPT. Herunterladen, einrichten, bedienen.">
+<meta name="description" content="Clippy (Karl Klammer) für Windows, Mac und Linux: die Büroklammer aus Office 97 antwortet mit Claude, Gemini oder ChatGPT. Herunterladen, einrichten, bedienen.">
 <link rel="icon" href="img/icon.png">
 <!-- Sprache und Darstellung vor dem ersten Zeichnen setzen -->
 <script>
@@ -128,10 +128,18 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
 .stage .pet{display:block;padding:0;margin:-6px 0 0;border:0;background:none;cursor:pointer;border-radius:var(--rad)}
 .stage .pet img{display:block;width:124px;height:93px}
 .stage .pet:focus-visible{outline:2px solid #fff;outline-offset:2px}
+/* Live-Version (live/, aus dem Code der App gebaut). Bis sie bereit ist, steht dort das Bild */
+.stage .live{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;pointer-events:none;background:transparent;color-scheme:light}
+.stage.on{display:block;height:500px;padding:0}
+.stage.on .live{opacity:1;pointer-events:auto;transition:opacity .3s}
+.stage.on .bubble,.stage.on .pet{display:none}
+.onlylive{display:none!important}.islive .onlylive{display:revert!important}.islive .bar.onlylive{display:flex!important}.islive .onlypic{display:none!important}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:12px}
 .bar .cap{font:600 11px/1.2 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 .bar .seg{display:flex;gap:6px;flex:1 1 240px}
 .bar button{flex:1;height:36px;padding:0 10px;border:1px solid var(--line);border-radius:var(--rad);background:var(--card2);color:var(--fg);font:600 13px/1 var(--sans);cursor:pointer}
+.bar .asks{flex:1 1 240px;min-width:0}.bar .asks select{font:600 16px/1 var(--sans);width:100%;height:40px;padding:0 10px;border:1px solid var(--line);border-radius:var(--rad);background:var(--card2);color:var(--fg);cursor:pointer}
+.bar .asks select:hover{background:var(--hov)}.bar .asks select:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 .bar button:hover{background:var(--hov)}
 .bar button[aria-pressed="true"]{background:var(--accbg);border-color:var(--accbg);color:var(--accfg)}
 .bar button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
@@ -170,7 +178,7 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
 <div class="grp"><h2 id="projekt-h"><span data-l="de">Projekt</span><span data-l="en">Project</span>
  <button type="button" id="allBtn" data-open="1"></button></h2>
 <section class="intro">
- <div class="stage">
+ <div class="stage" id="stage">
   <img class="bubble" data-l="de" src="img/chat-yellow-de.png" alt="Sprechblase mit einer Beispielfrage und Antwort">
   <img class="bubble" data-l="en" src="img/chat-yellow-en.png" alt="Speech bubble with an example question and answer">
   <button type="button" class="pet" id="pet" aria-label="Clippy animieren / Animate Clippy"><img id="fig" src="anim/Default.png" width="124" height="93" alt=""></button>
@@ -179,9 +187,11 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
   <button type="button" data-design="yellow" aria-pressed="true"><span data-l="de">Gelb</span><span data-l="en">Yellow</span></button>
   <button type="button" data-design="white" aria-pressed="false"><span data-l="de">Weiß</span><span data-l="en">White</span></button>
   <button type="button" data-design="darkgray" aria-pressed="false"><span data-l="de">Dunkel</span><span data-l="en">Dark</span></button></div></div>
- <p class="hint"><span data-l="de">Klick auf Clippy: Jeder Klick zeigt eine andere Animation. Die Sprechblase ist ein Bild der App mit einer Beispielantwort.</span><span data-l="en">Click Clippy: each click shows another animation. The speech bubble is a picture of the app with an example answer.</span></p>
+ <div class="bar onlylive"><span class="cap"><span data-l="de">Frag Clippy</span><span data-l="en">Ask Clippy</span></span><div class="asks"><select data-l="de" data-ask aria-label="Beispielfrage auswählen …"><option value="">Beispielfrage auswählen …</option><option>Warum ist der Himmel blau?</option><option>Welche Excel-Formel zählt leere Zellen?</option><option>Schreib eine Absage für Freitag</option><option>Übersetze „Guten Morgen“ ins Spanische</option><option>Schreib eine Python-Funktion für den Mittelwert</option><option>Erzähl mir einen Witz</option><option>Wer bist du?</option><option>Was kannst du?</option><option>Google: Wetter in Berlin</option></select><select data-l="en" data-ask aria-label="Choose an example question …"><option value="">Choose an example question …</option><option>Why is the sky blue?</option><option>Which Excel formula counts empty cells?</option><option>Write a letter to cancel Friday</option><option>Translate “Good morning” into Spanish</option><option>Write a Python function for the mean</option><option>Tell me a joke</option><option>Who are you?</option><option>What can you do?</option><option>Google: weather in Berlin</option></select></div></div>
+ <p class="hint onlylive"><span data-l="de">Live zum Ausprobieren: Das ist die echte Oberfläche der App. Die Antworten hier sind vorbereitete Beispiele. Nur die Google-Suche öffnet eine andere Seite, sonst wird nichts gesendet.</span><span data-l="en">Live to try out: this is the real interface of the app. The answers here are prepared examples. Only the Google search opens another page, apart from that nothing is sent.</span></p>
+ <p class="hint onlypic"><span data-l="de">Klick auf Clippy: Jeder Klick zeigt eine andere Animation. Die Sprechblase ist ein Bild der App mit einer Beispielantwort.</span><span data-l="en">Click Clippy: each click shows another animation. The speech bubble is a picture of the app with an example answer.</span></p>
  <b><span data-l="de">Die Büroklammer ist zurück</span><span data-l="en">The paperclip is back</span></b>
- <p data-l="de">Clippy sitzt wieder auf dem Bildschirm und beantwortet Fragen – diesmal mit Claude, Gemini oder ChatGPT. Für Windows, Mac und Linux, auf Deutsch und Englisch.</p>
+ <p data-l="de">Clippy, in der deutschen Fassung von Office als „Karl Klammer“ bekannt, sitzt wieder auf dem Bildschirm und beantwortet Fragen – diesmal mit Claude, Gemini oder ChatGPT. Für Windows, Mac und Linux, auf Deutsch und Englisch.</p>
  <p data-l="en">Clippy sits on your screen again and answers questions – this time with Claude, Gemini or ChatGPT. For Windows, macOS and Linux, in English and German.</p>
 </section></div>
 
@@ -356,8 +366,19 @@ const names=Object.keys(ANIM).slice(1),still=matchMedia('(prefers-reduced-motion
 const bubble=()=>document.querySelectorAll('.bubble').forEach(i=>i.src='img/chat-'+design+'-'+i.dataset.l+'.png');
 function play(n){clearTimeout(timer);$('fig').src='anim/'+n+'.png?'+Date.now();timer=setTimeout(()=>$('fig').src='anim/Default.png',7000)}
 $('pet').onclick=()=>{play(names[next++%names.length])};
-document.querySelectorAll('[data-design]').forEach(b=>b.onclick=()=>{design=b.dataset.design;bubble();
- document.querySelectorAll('[data-design]').forEach(o=>o.setAttribute('aria-pressed',String(o===b)))});
+const mark=d=>{design=d;document.querySelectorAll('[data-design]').forEach(o=>o.setAttribute('aria-pressed',String(o.dataset.design===d)))};
+document.querySelectorAll('[data-design]').forEach(b=>b.onclick=()=>{mark(b.dataset.design);if(live())live().set('bubbleColor',design);else bubble()});
+// Live-Version: erst zeigen, wenn sie sich meldet. Sonst bleibt das Bild
+const lf=document.createElement('iframe');lf.className='live';lf.id='live';lf.title='Clippy';
+const live=()=>root.classList.contains('islive')?lf.contentWindow.clippyDemo:null,lang2=()=>root.lang==='en'?'en':'de';
+addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==lf.contentWindow||!e.data||!e.data.clippy)return;const m=e.data;
+ if(m.ready){$('stage').classList.add('on');root.classList.add('islive');live().set('language',lang2());if(design!=='yellow')live().set('bubbleColor',design);dispatchEvent(new Event('resize'))}
+ if(m.color)mark(m.color);
+ if(m.show==='download')$('kap1').scrollIntoView({behavior:still?'auto':'smooth'})});
+addEventListener('load',()=>{lf.src='live/index.html?lang='+lang2()+'&version='+encodeURIComponent(document.querySelector('.ver').textContent.replace(/^v/,''));$('stage').appendChild(lf)});
+// Auswahl schickt die Frage ab, danach steht die Liste wieder am Anfang
+document.querySelectorAll('[data-ask]').forEach(b=>b.onchange=()=>{const q=b.value;b.selectedIndex=0;if(q&&live())live().ask(q)});
+new MutationObserver(()=>{if(live())live().set('language',lang2())}).observe(root,{attributes:true,attributeFilter:['lang']});
 // Vorab laden, damit beim Umschalten nichts flackert
 addEventListener('load',()=>['yellow','white','darkgray'].forEach(d=>['de','en'].forEach(l=>{new Image().src='img/chat-'+d+'-'+l+'.png'})));
 if(!still)setTimeout(()=>play('Wave'),900);

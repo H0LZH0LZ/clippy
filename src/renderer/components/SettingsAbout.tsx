@@ -121,7 +121,7 @@ const SECTIONS: Record<Language, (versions: Partial<Versions>) => Section[]> = {
             {ELECTRON}. Das Retro-Design ist von {DESIGN}.
           </p>
           <p>
-            Die Figur hat {ILLUSTRATOR} für die Office-Assistenten von Microsoft
+            Die Figur, auf Deutsch Karl Klammer, hat {ILLUSTRATOR} für die Office-Assistenten von Microsoft
             gezeichnet.
           </p>
         </>

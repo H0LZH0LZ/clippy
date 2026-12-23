@@ -27,14 +27,18 @@ const en = {
   "chat.voice": "Voice input",
 
   // Chat history
+  "chat.copyAnswer": "Copy answer",
+  "chat.copyCode": "Copy code",
+  "chat.copied": "Copied",
   "chats.heading": "Chats",
   "chats.restore": "Open",
   "chats.deleteSelected": "Delete",
   "chats.deleteAll": "Delete all",
   "chats.confirmDelete": "Delete this chat?",
   "chats.confirmDeleteAll": "Delete ALL chats? This cannot be undone.",
-  "chats.preview": "Preview",
-  "chats.lastUpdated": "Last Updated",
+  "chats.rename": "Rename",
+  "chats.name": "Name",
+  "chats.lastUpdated": "Changed",
 
   // Settings tabs
   "tab.appearance": "Appearance",
@@ -218,6 +222,9 @@ const de: Record<TranslationKey, string> = {
   "chat.error": "Die Anfrage ist leider fehlgeschlagen:",
   "chat.voice": "Spracheingabe",
 
+  "chat.copyAnswer": "Antwort kopieren",
+  "chat.copyCode": "Code kopieren",
+  "chat.copied": "Kopiert",
   "chats.heading": "Chats",
   "chats.restore": "Öffnen",
   "chats.deleteSelected": "Löschen",
@@ -225,8 +232,9 @@ const de: Record<TranslationKey, string> = {
   "chats.confirmDelete": "Diesen Chat löschen?",
   "chats.confirmDeleteAll":
     "ALLE Chats löschen? Das lässt sich nicht rückgängig machen.",
-  "chats.preview": "Vorschau",
-  "chats.lastUpdated": "Zuletzt geändert",
+  "chats.rename": "Umbenennen",
+  "chats.name": "Name",
+  "chats.lastUpdated": "Geändert",
 
   "tab.appearance": "Darstellung",
   "tab.provider": "Modelle",

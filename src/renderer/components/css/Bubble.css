@@ -751,6 +751,25 @@
   padding-top: 6px;
 }
 
+/* Four buttons: longer texts get more room */
+.speech-bubble .chats-container .button-row.is-even > button {
+  flex: 1 1 auto;
+  padding-right: 6px;
+  padding-left: 6px;
+}
+
+/* As high as the text it replaces, so the row does not grow */
+.speech-bubble table input[type="text"].name-field {
+  box-sizing: border-box;
+  width: 100%;
+  height: 1.6em;
+  min-height: 0;
+  margin: -0.2em 0;
+  padding: 0 4px;
+  color: var(--bubble-ink);
+  background: var(--bubble-menu);
+}
+
 /* The retro sheet adds arrow buttons to scrollbars: remove them here */
 .speech-bubble ::-webkit-scrollbar-button:vertical:start,
 .speech-bubble ::-webkit-scrollbar-button:vertical:end,
@@ -847,6 +866,61 @@
   letter-spacing: 0.02em;
   color: var(--bubble-muted);
   opacity: 0.85;
+}
+
+/* Who answered, and the button to copy the answer */
+.speech-bubble .message-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.speech-bubble .copy-button,
+.is-glass .speech-bubble .copy-button {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  min-width: 0;
+  height: 22px;
+  min-height: 0;
+  padding: 0;
+  color: var(--bubble-muted);
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.speech-bubble .copy-button:hover:not(:disabled),
+.is-glass .speech-bubble .copy-button:hover:not(:disabled) {
+  color: var(--bubble-ink);
+  background: var(--bubble-soft);
+}
+
+.speech-bubble .copy-button.is-copied {
+  color: var(--bubble-ink);
+}
+
+/* The button of a code block stays in its corner while the code scrolls */
+.speech-bubble .code-block {
+  position: relative;
+}
+
+.speech-bubble .code-block pre {
+  padding-right: 34px;
+}
+
+.speech-bubble .code-block .copy-button {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+}
+
+/* The block already has a background */
+.speech-bubble pre code {
+  background: none;
 }
 
 /* Round badge in front of each message: "?" for the user, "AI" for answers */

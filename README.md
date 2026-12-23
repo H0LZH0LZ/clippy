@@ -2,7 +2,7 @@
 
 🇩🇪 **Deutsch** · 🇬🇧 [English](README.en.md)
 
-Die Büroklammer aus Microsoft Office 97 sitzt wieder auf dem Bildschirm und beantwortet Fragen, diesmal mit
+Die Büroklammer aus Microsoft Office 97, auf Deutsch „Karl Klammer“, sitzt wieder auf dem Bildschirm und beantwortet Fragen, diesmal mit
 **Claude**, **Gemini** oder **ChatGPT**. Für Windows, Mac und Linux.
 
 <p align="center"><img src="web/img/chat-yellow-de.png" alt="Clippys Sprechblase mit einer Beispielfrage und Antwort" width="380"></p>
@@ -11,7 +11,7 @@ Die Büroklammer aus Microsoft Office 97 sitzt wieder auf dem Bildschirm und bea
 > steht unter [Vergleich mit dem Original](#vergleich-mit-dem-original).
 
 ### Links & Dokumente
-- **[Projektseite](https://h0lzh0lz.github.io/clippy/?lang=de)** – Überblick, Anleitung und ein Clippy zum Anklicken
+- **[Projektseite](https://h0lzh0lz.github.io/clippy/?lang=de)** – Überblick, Anleitung und Clippy live zum Ausprobieren
 - **[Herunterladen](#herunterladen)** – immer die neueste Fassung, ohne Anmeldung
 - **[Original](https://github.com/felixrieseberg/clippy)** – mit Sprachmodellen, die auf dem eigenen Computer laufen
 

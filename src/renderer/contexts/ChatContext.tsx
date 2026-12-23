@@ -40,6 +40,7 @@ export type ChatContextType = {
   currentChatRecord: ChatRecord;
   selectChat: (chatId: string) => void;
   startNewChat: () => Promise<void>;
+  renameChat: (chatId: string, name: string) => Promise<void>;
   deleteChat: (chatId: string) => Promise<void>;
   deleteAllChats: () => Promise<void>;
 };
@@ -121,6 +122,34 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     setMessages([]);
   }, [currentChatRecord, messages]);
 
+  const renameChat = useCallback(
+    async (chatId: string, name: string) => {
+      const chatWithMessages = await clippyApi.getChatWithMessages(chatId);
+
+      if (!chatWithMessages) {
+        return;
+      }
+
+      // The name replaces the beginning of the first message
+      const rename = (record: ChatRecord) => ({ ...record, preview: name });
+
+      await clippyApi.writeChatWithMessages({
+        ...chatWithMessages,
+        chat: rename(chatRecords[chatId] || chatWithMessages.chat),
+      });
+      setChatRecords((records) =>
+        records[chatId]
+          ? { ...records, [chatId]: rename(records[chatId]) }
+          : records,
+      );
+      setCurrentChatRecord((record) =>
+        record.id === chatId ? rename(record) : record,
+      );
+      animator.react("saved");
+    },
+    [chatRecords],
+  );
+
   const deleteChat = useCallback(
     async (chatId: string) => {
       await clippyApi.deleteChat(chatId);
@@ -200,6 +229,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     chatRecords,
     currentChatRecord,
     selectChat,
+    renameChat,
     deleteChat,
     deleteAllChats,
     startNewChat,

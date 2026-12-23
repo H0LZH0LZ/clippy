@@ -3,6 +3,7 @@ import { app, Menu, nativeImage, NativeImage, Tray } from "electron";
 import iconPng from "../../assets/icon.png";
 import { getLogger } from "./logger";
 import { getTrayMenu } from "./menu";
+import { keepTrayIconVisible } from "./tray-visibility";
 import { showMainWindow } from "./windows";
 
 let tray: Tray | undefined;
@@ -36,6 +37,7 @@ export async function setupTray() {
     });
 
     getLogger().info("Tray: icon created");
+    keepTrayIconVisible();
   } catch (error) {
     tray = undefined;
     getLogger().error("Tray: could not create the icon", error);

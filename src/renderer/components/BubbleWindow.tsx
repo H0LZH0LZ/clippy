@@ -468,6 +468,11 @@ export function Bubble() {
     const view = getView();
 
     const measure = () => {
+      // The bubble gets into its window a moment after it has been created
+      if (!frame.isConnected) {
+        return;
+      }
+
       const frameStyle = view.getComputedStyle(frame);
       const stageStyle = stageRef.current
         ? view.getComputedStyle(stageRef.current)

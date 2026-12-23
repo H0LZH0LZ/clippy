@@ -10,6 +10,12 @@ on:
     paths:
       - "web/**"
       - package.json
+      # The live version is made of the interface of the app
+      - "demo/**"
+      - vite.demo.config.ts
+      - "src/*.ts"
+      - "src/renderer/**"
+      - tools/demo-test.mjs
       - tools/build-site.sh
       - .github/workflows/pages.yml
   workflow_dispatch:
@@ -32,7 +38,15 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - run: bash tools/build-site.sh site
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Build
+        run: bash tools/report.sh "Page" bash tools/build-site.sh site
+      - name: Test
+        run: bash tools/report.sh "Live version" node tools/demo-test.mjs site google-chrome
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

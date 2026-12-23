@@ -11,7 +11,7 @@ The paperclip from Microsoft Office 97 sits on your screen again and answers que
 > [Compared with the original](#compared-with-the-original) for the differences.
 
 ### Links & documents
-- **[Project page](https://h0lzh0lz.github.io/clippy/?lang=en)** – overview, guide and a Clippy to click
+- **[Project page](https://h0lzh0lz.github.io/clippy/?lang=en)** – overview, guide and Clippy live to try out
 - **[Download](#download)** – always the newest build, no account needed
 - **[Original](https://github.com/felixrieseberg/clippy)** – with language models that run on your own computer
 

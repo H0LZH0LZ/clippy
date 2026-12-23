@@ -2,6 +2,7 @@ import Markdown from "react-markdown";
 import { MessageRecord } from "../../types/interfaces";
 import { ChatProvider, PROVIDER_LABELS } from "../../sharedState";
 import { useTranslation } from "../contexts/useTranslation";
+import { CopyButton } from "./CopyButton";
 
 export interface Message extends MessageRecord {
   id: string;
@@ -18,6 +19,11 @@ export function Message({ message }: { message: Message }) {
     message.sender === "clippy" && message.provider
       ? PROVIDER_LABELS[message.provider as ChatProvider]
       : undefined;
+  // Not while the answer is still being written
+  const canCopy =
+    message.sender === "clippy" &&
+    !!message.content &&
+    message.id !== "streaming";
 
   return (
     <div
@@ -36,16 +42,41 @@ export function Message({ message }: { message: Message }) {
               a: ({ node, ...props }) => (
                 <a target="_blank" rel="noopener noreferrer" {...props} />
               ),
+              pre: ({ node, ...props }) => (
+                <div className="code-block">
+                  <pre {...props} />
+                  {canCopy && (
+                    <CopyButton
+                      label={t("chat.copyCode")}
+                      getText={(button) =>
+                        button.parentElement
+                          ?.querySelector("pre")
+                          ?.textContent?.replace(/\n$/, "") || ""
+                      }
+                    />
+                  )}
+                </div>
+              ),
             }}
           >
             {message.content}
           </Markdown>
         )}
-        {providerLabel && (
-          <div className="message-provider">
-            {message.model && message.model !== providerLabel
-              ? `${providerLabel} · ${message.model}`
-              : providerLabel}
+        {(providerLabel || canCopy) && (
+          <div className="message-footer">
+            <div className="message-provider">
+              {providerLabel &&
+              message.model &&
+              message.model !== providerLabel
+                ? `${providerLabel} · ${message.model}`
+                : providerLabel}
+            </div>
+            {canCopy && (
+              <CopyButton
+                label={t("chat.copyAnswer")}
+                getText={() => message.content || ""}
+              />
+            )}
           </div>
         )}
       </div>
