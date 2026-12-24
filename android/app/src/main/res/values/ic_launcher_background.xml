@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#E9DDA6</color>
+    <!-- Nothing behind the icon, the wallpaper shows through -->
+    <color name="ic_launcher_background">#00000000</color>
+    <color name="splash_background">#E9DDA6</color>
 </resources>

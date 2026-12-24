@@ -68,3 +68,9 @@ body {
 .speech-bubble [hidden] {
   display: none !important;
 }
+
+/* Closing the bubble only makes sense while the character stays on top of
+   other apps, see toggleChatWindow() in api.ts */
+html:not([data-overlay="on"]) .speech-bubble .close-button {
+  display: none !important;
+}

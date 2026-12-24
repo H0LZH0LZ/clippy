@@ -1,17 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A speech bubble. Kept inside the middle 66 of 108, which every icon shape shows. -->
+<!-- A speech bubble as a white outline, without a background. Kept inside
+     the middle 66 of 108, which every icon shape shows. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:fillColor="#FFF8DC"
-        android:strokeColor="#4D4A3F"
-        android:strokeWidth="3"
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="4.5"
         android:strokeLineJoin="round"
-        android:pathData="M35,33 L73,33 A8,8 0 0 1 81,41 L81,61 A8,8 0 0 1 73,69 L69,69 L71,80 L58,69 L35,69 A8,8 0 0 1 27,61 L27,41 A8,8 0 0 1 35,33 Z" />
+        android:pathData="M33,27 L75,27 A10,10 0 0 1 85,37 L85,61 A10,10 0 0 1 75,71 L71,71 L73,84 L57,71 L33,71 A10,10 0 0 1 23,61 L23,37 A10,10 0 0 1 33,27 Z" />
     <path
-        android:fillColor="#4D4A3F"
-        android:pathData="M41,51 m-3.2,0 a3.2,3.2 0 1 0 6.4,0 a3.2,3.2 0 1 0 -6.4,0 M54,51 m-3.2,0 a3.2,3.2 0 1 0 6.4,0 a3.2,3.2 0 1 0 -6.4,0 M67,51 m-3.2,0 a3.2,3.2 0 1 0 6.4,0 a3.2,3.2 0 1 0 -6.4,0" />
+        android:fillColor="#FFFFFF"
+        android:pathData="M39,49 m-4,0 a4,4 0 1 0 8,0 a4,4 0 1 0 -8,0 M54,49 m-4,0 a4,4 0 1 0 8,0 a4,4 0 1 0 -8,0 M69,49 m-4,0 a4,4 0 1 0 8,0 a4,4 0 1 0 -8,0" />
 </vector>

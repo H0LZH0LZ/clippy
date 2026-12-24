@@ -78,6 +78,9 @@ let onChatRecordChanged: ((chat: ChatRecord) => void) | undefined;
 let onStateChanged: ((state: SharedState) => void) | undefined;
 let onBubbleTail: ((tail: number) => void) | undefined;
 let onSetBubbleView: ((view: BubbleView) => void) | undefined;
+let onToggleBubble: (() => void) | undefined;
+// What the interface thinks: it closes and opens the bubble by turns
+let isBubbleOpen = true;
 let onUpdateStatus: ((status: UpdateStatus) => void) | undefined;
 
 const chats = new ChatStore();
@@ -314,6 +317,14 @@ function applySettings() {
   const color = state.settings.bubbleColor || "yellow";
 
   document.documentElement.dataset.color = color;
+
+  // The button that closes the bubble is only there if that does something
+  if (frame.contentDocument) {
+    frame.contentDocument.documentElement.dataset.overlay = state.settings
+      .showOverApps
+      ? "on"
+      : "off";
+  }
   // Light symbols in the status bar on the dark design
   SystemBars.setStyle({
     style: color === "darkgray" ? SystemBarsStyle.Dark : SystemBarsStyle.Light,
@@ -430,9 +441,20 @@ async function checkForUpdates() {
 const api: ClippyApi = {
   platform: "android",
 
+  // The app is the chat, so its bubble never closes. Closing it sends the
+  // app to the background if the character stays on top of other apps,
+  // where a tap on it brings the app back.
   toggleChatWindow: async () => {
-    isShown = !isShown;
-    placeWindows();
+    isBubbleOpen = !isBubbleOpen;
+
+    if (!isBubbleOpen) {
+      if (state.settings.showOverApps) {
+        NativeApp.minimizeApp().catch(nothing);
+      }
+
+      // Tell the interface that it is open again
+      onToggleBubble?.();
+    }
   },
   minimizeChatWindow: resolved,
   maximizeChatWindow: resolved,
@@ -449,8 +471,8 @@ const api: ClippyApi = {
   getCursorOffset: async () => null,
   onClippyEvent: nothing,
   offClippyEvent: nothing,
-  onToggleBubble: nothing,
-  offToggleBubble: nothing,
+  onToggleBubble: (callback) => (onToggleBubble = callback),
+  offToggleBubble: () => (onToggleBubble = undefined),
   getBubbleTail: async () => getTail(),
   onBubbleTail: (callback) => (onBubbleTail = callback),
   offBubbleTail: () => (onBubbleTail = undefined),
