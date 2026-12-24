@@ -3,7 +3,7 @@
 🇩🇪 **Deutsch** · 🇬🇧 [English](README.en.md)
 
 Die Büroklammer aus Microsoft Office 97, auf Deutsch „Karl Klammer“, sitzt wieder auf dem Bildschirm und beantwortet Fragen, diesmal mit
-**Claude**, **Gemini** oder **ChatGPT**. Für Windows, Mac und Linux.
+**Claude**, **Gemini** oder **ChatGPT**. Für Windows und Linux.
 
 <p align="center"><img src="web/img/chat-yellow-de.png" alt="Clippys Sprechblase mit einer Beispielfrage und Antwort" width="380"></p>
 
@@ -19,20 +19,18 @@ Die Büroklammer aus Microsoft Office 97, auf Deutsch „Karl Klammer“, sitzt 
 | System | Datei |
 |---|---|
 | Windows 10 und 11 | [Clippy-Windows-Setup.exe](https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-Windows-Setup.exe) |
-| Mac mit Apple-Chip (M1 und neuer, ab macOS 13) | [Clippy-macOS-Apple-Silicon.zip](https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-macOS-Apple-Silicon.zip) |
-| Mac mit Intel-Chip (ab macOS 13) | [Clippy-macOS-Intel.zip](https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-macOS-Intel.zip) |
 | Ubuntu, Debian, Mint | [Clippy-Linux-x64.deb](https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-Linux-x64.deb) |
 | Fedora, openSUSE | [Clippy-Linux-x64.rpm](https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-Linux-x64.rpm) |
 
-Clippy ist nicht kostenpflichtig signiert, deshalb warnen Windows und macOS beim ersten Start:
+Die Mac-Versionen werden nicht mehr aktualisiert und deshalb nicht mehr zum Herunterladen angeboten.
+
+Clippy ist nicht kostenpflichtig signiert, deshalb warnt Windows beim ersten Start:
 
 - **Windows:** auf **Weitere Informationen** und dann auf **Trotzdem ausführen** klicken.
-- **Mac:** Clippy in „Programme“ ziehen, einmal öffnen und die Warnung schließen. Dann in den Systemeinstellungen unter
-  **Datenschutz & Sicherheit** ganz unten auf **Dennoch öffnen** klicken.
 - **Linux:** `sudo apt install ./Clippy-Linux-x64.deb` oder `sudo dnf install ./Clippy-Linux-x64.rpm`
 
-Die Fassungen für Mac und Linux werden bei jedem Build automatisch gestartet und bedient, aber nicht von Hand auf
-echten Geräten geprüft. Für den Mac gibt es neue Versionen einmal täglich über Nacht.
+Die Fassung für Linux wird bei jedem Build automatisch gestartet und bedient, aber nicht von Hand auf
+echten Geräten geprüft.
 
 ## Einrichten
 Clippy braucht einen API-Schlüssel von mindestens einem Anbieter und zeigt beim ersten Start, wie man ihn bekommt:
@@ -72,7 +70,7 @@ anderer ein. Welches Modell je Anbieter antwortet, wählt Clippy ebenfalls selbs
 | <img src="web/img/chat-yellow-de.png" alt="Gelbe Sprechblase" width="260"> | <img src="web/img/chat-white-de.png" alt="Weiße Sprechblase" width="260"> | <img src="web/img/chat-darkgray-de.png" alt="Dunkle Sprechblase" width="260"> |
 
 **Updates:** Unter Windows sucht Clippy selbst nach neuen Versionen, lädt sie im Hintergrund und nutzt sie ab dem nächsten
-Start. Clippy gibt einen Hinweis, sobald es so weit ist. Auf Mac und Linux weist es darauf hin. Abschalten lässt sich das unter **Einstellungen > Info**.
+Start. Clippy gibt einen Hinweis, sobald es so weit ist. Unter Linux weist es darauf hin. Abschalten lässt sich das unter **Einstellungen > Info**.
 Jeden Montag baut GitHub automatisch die neueste Fassung von Electron 45 ein, wenn Clippy damit den Test besteht
 ([Ablauf](.github/workflows/electron-update.yml)).
 
@@ -91,7 +89,7 @@ Jeden Montag baut GitHub automatisch die neueste Fassung von Electron 45 ein, we
 | Chat | Fenster im Stil von Windows 98 | Sprechblase in drei Designs, Transparenz einstellbar |
 | Oberfläche | Englisch | Deutsch und Englisch |
 | Zusätzlich | eigene Modelle laden | Google-Suche, Spracheingabe (Windows 11), mehr Animationen, Größe von 50 bis 150 %, Symbol neben der Uhr |
-| Updates | automatisch | automatisch, auf Mac und Linux mit einem Hinweis zum Herunterladen |
+| Updates | automatisch | automatisch, unter Linux mit einem Hinweis zum Herunterladen |
 
 ## Datenschutz
 Clippy hat keinen eigenen Server, braucht kein Konto und enthält keine Werbung und keine Nutzungsstatistik.

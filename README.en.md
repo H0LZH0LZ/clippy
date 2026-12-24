@@ -3,7 +3,7 @@
 🇩🇪 [Deutsch](README.md) · 🇬🇧 **English**
 
 The paperclip from Microsoft Office 97 sits on your screen again and answers questions, this time with **Claude**,
-**Gemini** or **ChatGPT**. For Windows, macOS and Linux.
+**Gemini** or **ChatGPT**. For Windows and Linux.
 
 <p align="center"><img src="web/img/chat-yellow-en.png" alt="Clippy's speech bubble with an example question and answer" width="380"></p>
 
@@ -19,20 +19,17 @@ The paperclip from Microsoft Office 97 sits on your screen again and answers que
 | System | File |
 |---|---|
 | Windows 10 and 11 | [Clippy-Windows-Setup.exe](https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-Windows-Setup.exe) |
-| Mac with Apple silicon (M1 and later, macOS 13 or later) | [Clippy-macOS-Apple-Silicon.zip](https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-macOS-Apple-Silicon.zip) |
-| Mac with Intel chip (macOS 13 or later) | [Clippy-macOS-Intel.zip](https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-macOS-Intel.zip) |
 | Ubuntu, Debian, Mint | [Clippy-Linux-x64.deb](https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-Linux-x64.deb) |
 | Fedora, openSUSE | [Clippy-Linux-x64.rpm](https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-Linux-x64.rpm) |
 
-Clippy has no paid signature, so Windows and macOS show a warning on first launch:
+The Mac versions are no longer updated and are therefore no longer offered for download.
+
+Clippy has no paid signature, so Windows shows a warning on first launch:
 
 - **Windows:** click **More info** and then **Run anyway**.
-- **Mac:** drag Clippy to Applications, open it once and close the warning. Then go to System Settings > **Privacy &
-  Security** and click **Open Anyway** at the bottom.
 - **Linux:** `sudo apt install ./Clippy-Linux-x64.deb` or `sudo dnf install ./Clippy-Linux-x64.rpm`
 
-The builds for macOS and Linux are started and operated automatically each time, but not tested by hand on real devices.
-New versions for macOS come once a day, overnight.
+The build for Linux is started and operated automatically each time, but not tested by hand on real devices.
 
 ## Setting up
 Clippy needs an API key from at least one provider and shows how to get it on first launch:
@@ -71,7 +68,7 @@ the model of each provider, or you set it in **Settings > Models**.
 | <img src="web/img/chat-yellow-en.png" alt="Yellow speech bubble" width="260"> | <img src="web/img/chat-white-en.png" alt="White speech bubble" width="260"> | <img src="web/img/chat-darkgray-en.png" alt="Dark speech bubble" width="260"> |
 
 **Updates:** on Windows Clippy looks for new versions by itself, downloads them in the background and uses them from the
-next start on. Clippy gives you a hint when it is ready. On macOS and Linux it tells you about them. This can be switched off in **Settings > About**.
+next start on. Clippy gives you a hint when it is ready. On Linux it tells you about them. This can be switched off in **Settings > About**.
 Every Monday GitHub builds in the newest release of Electron 45 automatically, if Clippy passes its test with it
 ([workflow](.github/workflows/electron-update.yml)).
 
@@ -90,7 +87,7 @@ Every Monday GitHub builds in the newest release of Electron 45 automatically, i
 | Chat | window in the style of Windows 98 | speech bubble in three designs, adjustable transparency |
 | Interface | English | English and German |
 | Extras | load your own models | Google search, voice input (Windows 11), more animations, size from 50 to 150%, icon next to the clock |
-| Updates | automatic | automatic, on macOS and Linux with a note to download it |
+| Updates | automatic | automatic, on Linux with a note to download it |
 
 ## Privacy
 Clippy has no server of its own, needs no account and contains no advertising and no usage statistics.
