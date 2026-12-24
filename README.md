@@ -22,11 +22,13 @@ Die Büroklammer aus Microsoft Office 97, auf Deutsch „Karl Klammer“, sitzt 
 | Ubuntu, Debian, Mint | [Clippy-Linux-x64.deb](https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-Linux-x64.deb) |
 | Fedora, openSUSE | [Clippy-Linux-x64.rpm](https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-Linux-x64.rpm) |
 
-Die Mac-Versionen werden nicht mehr aktualisiert und deshalb nicht mehr zum Herunterladen angeboten.
+Mac-Versionen werden nicht mehr gebaut und deshalb nicht mehr zum Herunterladen angeboten.
 
-Clippy ist nicht kostenpflichtig signiert, deshalb warnt Windows beim ersten Start:
+Clippy ist nicht kostenpflichtig signiert, deshalb warnen Windows und macOS beim ersten Start:
 
 - **Windows:** auf **Weitere Informationen** und dann auf **Trotzdem ausführen** klicken.
+- **Mac** (nur noch für die zuletzt veröffentlichte Fassung)**:** Clippy in „Programme“ ziehen, einmal öffnen und die Warnung schließen. Dann in den Systemeinstellungen unter
+  **Datenschutz & Sicherheit** ganz unten auf **Dennoch öffnen** klicken.
 - **Linux:** `sudo apt install ./Clippy-Linux-x64.deb` oder `sudo dnf install ./Clippy-Linux-x64.rpm`
 
 Die Fassung für Linux wird bei jedem Build automatisch gestartet und bedient, aber nicht von Hand auf

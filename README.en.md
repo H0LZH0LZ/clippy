@@ -22,11 +22,13 @@ The paperclip from Microsoft Office 97 sits on your screen again and answers que
 | Ubuntu, Debian, Mint | [Clippy-Linux-x64.deb](https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-Linux-x64.deb) |
 | Fedora, openSUSE | [Clippy-Linux-x64.rpm](https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-Linux-x64.rpm) |
 
-The Mac versions are no longer updated and are therefore no longer offered for download.
+Mac versions are no longer built and are therefore no longer offered for download.
 
-Clippy has no paid signature, so Windows shows a warning on first launch:
+Clippy has no paid signature, so Windows and macOS show a warning on first launch:
 
 - **Windows:** click **More info** and then **Run anyway**.
+- **Mac** (only for the last published version)**:** drag Clippy to Applications, open it once and close the warning. Then go to System Settings > **Privacy &
+  Security** and click **Open Anyway** at the bottom.
 - **Linux:** `sudo apt install ./Clippy-Linux-x64.deb` or `sudo dnf install ./Clippy-Linux-x64.rpm`
 
 The build for Linux is started and operated automatically each time, but not tested by hand on real devices.

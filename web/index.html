@@ -208,21 +208,21 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
 
 <div class="grp"><h2 class="coll" id="kap1" role="button" tabindex="0" aria-expanded="true"><span data-l="de">1 Herunterladen</span><span data-l="en">1 Download</span></h2>
 <section class="tiles"><a class="row" href="https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-Windows-Setup.exe" data-os="win"><span><span data-l="de">Windows</span><span data-l="en">Windows</span><span class="note"><span data-l="de">Windows 10 und 11, Installationsprogramm</span><span data-l="en">Windows 10 and 11, installer</span></span></span><span aria-hidden="true">↓</span></a><a class="row" href="https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-Linux-x64.deb" data-os="deb"><span><span data-l="de">Linux (.deb)</span><span data-l="en">Linux (.deb)</span><span class="note"><span data-l="de">Ubuntu, Debian, Mint</span><span data-l="en">Ubuntu, Debian, Mint</span></span></span><span aria-hidden="true">↓</span></a><a class="row" href="https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-Linux-x64.rpm"><span><span data-l="de">Linux (.rpm)</span><span data-l="en">Linux (.rpm)</span><span class="note"><span data-l="de">Fedora, openSUSE</span><span data-l="en">Fedora, openSUSE</span></span></span><span aria-hidden="true">↓</span></a><a class="row" href="https://github.com/H0LZH0LZ/clippy" target="_blank" rel="noopener"><span><span data-l="de">Quelltext</span><span data-l="en">Source code</span><span class="note"><span data-l="de">GitHub-Projekt H0LZH0LZ/clippy</span><span data-l="en">GitHub project H0LZH0LZ/clippy</span></span></span><span aria-hidden="true">↗</span></a>
-<p class="tiles-note"><span data-l="de">Die Mac-Versionen werden nicht mehr aktualisiert und deshalb nicht mehr zum Herunterladen angeboten.</span><span data-l="en">The Mac versions are no longer updated and are therefore no longer offered for download.</span></p>
+<p class="tiles-note"><span data-l="de">Mac-Versionen werden nicht mehr gebaut und deshalb nicht mehr zum Herunterladen angeboten.</span><span data-l="en">Mac versions are no longer built and are therefore no longer offered for download.</span></p>
 </section></div>
 
 <div class="grp"><h2 class="coll" id="kap2" role="button" tabindex="0" aria-expanded="true"><span data-l="de">2 Installieren</span><span data-l="en">2 Installing</span></h2>
 <section class="doc"><div data-l="de">
-<p class="note">Clippy ist nicht kostenpflichtig signiert. Windows warnt deshalb beim ersten Start. Danach startet es normal.</p>
+<p class="note">Clippy ist nicht kostenpflichtig signiert. Windows und macOS warnen deshalb beim ersten Start. Danach startet es normal.</p>
 <h3>2.1 Windows</h3><p>Datei öffnen. Erscheint „Der Computer wurde durch Windows geschützt“, auf <b>Weitere Informationen</b> und dann auf <b>Trotzdem ausführen</b> klicken. Clippy startet danach von selbst.</p>
-<h3>2.2 Mac</h3><p>Die Mac-Versionen werden nicht mehr aktualisiert. Es gibt deshalb keinen Download mehr.</p>
+<h3>2.2 Mac</h3><p class="warn">Mac-Versionen werden nicht mehr gebaut. Die Anleitung gilt für die zuletzt veröffentlichte Fassung.</p><ol><li>ZIP entpacken und <b>Clippy</b> in den Ordner „Programme“ ziehen.</li><li>Clippy öffnen und die Warnung schließen.</li><li>In den <b>Systemeinstellungen</b> unter <b>Datenschutz &amp; Sicherheit</b> ganz unten auf <b>Dennoch öffnen</b> klicken.</li></ol>
 <h3>2.3 Linux</h3><pre>sudo apt install ./Clippy-Linux-x64.deb     # Ubuntu, Debian, Mint
 sudo dnf install ./Clippy-Linux-x64.rpm     # Fedora</pre>
 <p class="warn">Die Fassung für Linux wird bei jedem Build automatisch gestartet und bedient, aber nicht von Hand auf echten Geräten geprüft. Unter Linux hängt es von der Oberfläche ab, ob Transparenz und „immer im Vordergrund“ wirken.</p></div>
 <div data-l="en">
-<p class="note">Clippy has no paid signature. Windows therefore shows a warning on first launch. After that it starts normally.</p>
+<p class="note">Clippy has no paid signature. Windows and macOS therefore show a warning on first launch. After that it starts normally.</p>
 <h3>2.1 Windows</h3><p>Open the file. If “Windows protected your PC” appears, click <b>More info</b> and then <b>Run anyway</b>. Clippy starts by itself afterwards.</p>
-<h3>2.2 Mac</h3><p>The Mac versions are no longer updated, so there is no download any more.</p>
+<h3>2.2 Mac</h3><p class="warn">Mac versions are no longer built. These steps apply to the last published version.</p><ol><li>Unpack the ZIP and drag <b>Clippy</b> to the Applications folder.</li><li>Open Clippy and close the warning.</li><li>In <b>System Settings</b> under <b>Privacy &amp; Security</b>, click <b>Open Anyway</b> at the bottom.</li></ol>
 <h3>2.3 Linux</h3><pre>sudo apt install ./Clippy-Linux-x64.deb     # Ubuntu, Debian, Mint
 sudo dnf install ./Clippy-Linux-x64.rpm     # Fedora</pre>
 <p class="warn">The build for Linux is started and operated automatically each time, but not tested by hand on real devices. On Linux it depends on the desktop whether transparency and “always on top” work.</p></div>
