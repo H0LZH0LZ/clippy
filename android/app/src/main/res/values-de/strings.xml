@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="overlay_channel">Über anderen Apps</string>
+    <string name="overlay_title">Clippy wird über anderen Apps angezeigt</string>
+    <string name="overlay_text">Tippen, um die App zu öffnen.</string>
+    <string name="overlay_hide">Ausblenden</string>
+</resources>

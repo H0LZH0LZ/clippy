@@ -32,6 +32,7 @@ import {
 import { formatChat } from "../src/chat-export";
 import { CloudEngine } from "../src/cloud-engine";
 import { ChatStore } from "./chat-store";
+import { syncOverlay } from "./overlay";
 
 // Set in vite.mobile.config.ts
 declare const __APP_VERSION__: string;
@@ -150,10 +151,28 @@ function withKeyState(settings: SettingsState): SettingsState {
   return result;
 }
 
-function setSettings(settings: SettingsState) {
+let overlayQueue: Promise<void> = Promise.resolve();
+
+/**
+ * Show or hide the character on top of other apps as the settings say. One
+ * after the other: a slider changes the settings many times a second.
+ */
+function updateOverlay(mayAsk = false) {
+  overlayQueue = overlayQueue.then(async () => {
+    const isPossible = await syncOverlay(state.settings, mayAsk);
+
+    // Not allowed, or switched off with the button of the notification
+    if (!isPossible && state.settings.showOverApps) {
+      setSettings({ ...state.settings, showOverApps: false });
+    }
+  });
+}
+
+function setSettings(settings: SettingsState, mayAskForOverlay = false) {
   state = { settings: withKeyState(settings) };
   localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings));
   applySettings();
+  updateOverlay(mayAskForOverlay);
 }
 
 // --- Names of the chats ----------------------------------------------------
@@ -460,7 +479,11 @@ const api: ClippyApi = {
       ? { ...(state.settings[name] as object), [part]: value }
       : value;
 
-    setSettings({ ...state.settings, [name]: newValue });
+    setSettings(
+      { ...state.settings, [name]: newValue },
+      // Android asks for the permission when it is switched on
+      name === "showOverApps" && value === true,
+    );
   },
   openStateInEditor: resolved,
 
@@ -633,13 +656,15 @@ function handleBackButton() {
       NativeApp.minimizeApp().catch(nothing);
     }
   }).catch(nothing);
+  // Back in the app, for example from the settings of Android
+  NativeApp.addListener("resume", () => updateOverlay()).catch(nothing);
 }
 
 /**
  * Render the interface as soon as the stored settings, chats and keys are
  * known and the frame of the bubble can be used
  */
-export function start(render: () => void) {
+export function start(render: () => Promise<void>) {
   const run = async () => {
     await loadApiKeys();
     await chats.open().catch((error) => {
@@ -665,7 +690,10 @@ export function start(render: () => void) {
     window.visualViewport?.addEventListener("resize", placeWindows);
     handleBackButton();
     applySettings();
-    render();
+    updateOverlay();
+    await render();
+    // The interface has registered for changes by now
+    applySettings();
   };
 
   if (document.readyState === "complete") {

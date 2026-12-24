@@ -4,4 +4,8 @@
     <string name="title_activity_main">Clippy</string>
     <string name="package_name">io.github.h0lzh0lz.clippy</string>
     <string name="custom_url_scheme">io.github.h0lzh0lz.clippy</string>
+    <string name="overlay_channel">On top of other apps</string>
+    <string name="overlay_title">Clippy is shown on top of other apps</string>
+    <string name="overlay_text">Tap to open the app.</string>
+    <string name="overlay_hide">Hide</string>
 </resources>

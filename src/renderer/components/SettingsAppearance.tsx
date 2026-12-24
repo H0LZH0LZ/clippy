@@ -226,6 +226,19 @@ export const SettingsAppearance: React.FC = () => {
           }}
         />
       </fieldset>
+      {IS_ANDROID_APP && (
+        <fieldset>
+          <legend>{t("appearance.android")}</legend>
+          <Checkbox
+            id="showOverApps"
+            label={t("appearance.showOverApps")}
+            checked={!!settings.showOverApps}
+            onChange={(checked) => {
+              clippyApi.setState("settings.showOverApps", checked);
+            }}
+          />
+        </fieldset>
+      )}
       <fieldset hidden={IS_ANDROID_APP}>
         <legend>{t("appearance.startup")}</legend>
         <Checkbox

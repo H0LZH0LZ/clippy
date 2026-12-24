@@ -21,9 +21,7 @@ export const PROVIDERS: ChatProvider[] = ["claude", "gemini", "openai"];
 export type ProviderMode = "manual" | "auto";
 // Seconds between two animations the character plays by itself, from the left to
 // the right end of the slider. 0 is never, the longest pause of all.
-export const ANIMATION_PAUSES = [
-  6, 10, 20, 40, 60, 120, 180, 300, 600, 900, 0,
-];
+export const ANIMATION_PAUSES = [6, 10, 20, 40, 60, 120, 180, 300, 600, 900, 0];
 // What earlier versions offered instead
 const OLD_ANIMATION_FREQUENCIES: Record<string, number> = {
   rare: 180,
@@ -64,6 +62,9 @@ export interface SettingsState {
   clippyAlwaysOnTop?: boolean;
   chatAlwaysOnTop?: boolean;
   alwaysOpenChat?: boolean;
+  // Android: show the character on top of other apps while the app is not
+  // on screen
+  showOverApps?: boolean;
   // Read every new answer aloud
   readAloud?: boolean;
   // Hide while another program fills the screen, only on Windows

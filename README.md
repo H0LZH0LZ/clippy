@@ -21,6 +21,7 @@ Die Büroklammer aus Microsoft Office 97, auf Deutsch „Karl Klammer“, sitzt 
 | Windows 10 und 11 | [Clippy-Windows-Setup.exe](https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-Windows-Setup.exe) |
 | Ubuntu, Debian, Mint | [Clippy-Linux-x64.deb](https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-Linux-x64.deb) |
 | Fedora, openSUSE | [Clippy-Linux-x64.rpm](https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-Linux-x64.rpm) |
+| Android 8 und neuer | [Clippy-Android.apk](https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-Android.apk) |
 
 Mac-Versionen werden nicht mehr gebaut und deshalb nicht mehr zum Herunterladen angeboten.
 
@@ -30,6 +31,7 @@ Clippy ist nicht kostenpflichtig signiert, deshalb warnen Windows und macOS beim
 - **Mac** (nur noch für die zuletzt veröffentlichte Fassung)**:** Clippy in „Programme“ ziehen, einmal öffnen und die Warnung schließen. Dann in den Systemeinstellungen unter
   **Datenschutz & Sicherheit** ganz unten auf **Dennoch öffnen** klicken.
 - **Linux:** `sudo apt install ./Clippy-Linux-x64.deb` oder `sudo dnf install ./Clippy-Linux-x64.rpm`
+- **Android:** Die APK-Datei herunterladen und öffnen. Android fragt einmal, ob der Browser Apps installieren darf. Die App fragt beim ersten Start nach den Schlüsseln, wie am Computer. In den Einstellungen unter „Darstellung“ lässt sich Clippy zusätzlich über anderen Apps anzeigen.
 
 Die Fassung für Linux wird bei jedem Build automatisch gestartet und bedient, aber nicht von Hand auf
 echten Geräten geprüft.

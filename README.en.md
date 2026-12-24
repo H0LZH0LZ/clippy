@@ -21,6 +21,7 @@ The paperclip from Microsoft Office 97 sits on your screen again and answers que
 | Windows 10 and 11 | [Clippy-Windows-Setup.exe](https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-Windows-Setup.exe) |
 | Ubuntu, Debian, Mint | [Clippy-Linux-x64.deb](https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-Linux-x64.deb) |
 | Fedora, openSUSE | [Clippy-Linux-x64.rpm](https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-Linux-x64.rpm) |
+| Android 8 and newer | [Clippy-Android.apk](https://github.com/H0LZH0LZ/clippy/releases/latest/download/Clippy-Android.apk) |
 
 Mac versions are no longer built and are therefore no longer offered for download.
 
@@ -30,6 +31,7 @@ Clippy has no paid signature, so Windows and macOS show a warning on first launc
 - **Mac** (only for the last published version)**:** drag Clippy to Applications, open it once and close the warning. Then go to System Settings > **Privacy &
   Security** and click **Open Anyway** at the bottom.
 - **Linux:** `sudo apt install ./Clippy-Linux-x64.deb` or `sudo dnf install ./Clippy-Linux-x64.rpm`
+- **Android:** Download the APK file and open it. Android asks once whether the browser may install apps. The app asks for the keys at the first start, like on a computer. In the settings under "Appearance", Clippy can also be shown on top of other apps.
 
 The build for Linux is started and operated automatically each time, but not tested by hand on real devices.
 

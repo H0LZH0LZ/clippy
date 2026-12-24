@@ -14,5 +14,12 @@ export default defineConfig({
   },
   build: {
     emptyOutDir: true,
+    rollupOptions: {
+      input: {
+        index: path.resolve(__dirname, "mobile/index.html"),
+        // The character on top of other apps
+        overlay: path.resolve(__dirname, "mobile/overlay.html"),
+      },
+    },
   },
 });
