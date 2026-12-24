@@ -82,6 +82,7 @@ export function ChatInput({ onSend, onAbort }: ChatInputProps) {
           disabled={!isModelLoaded}
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
+          autoComplete="off"
         />
         <VoiceButton />
       </div>
