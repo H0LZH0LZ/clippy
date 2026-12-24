@@ -257,3 +257,11 @@ jobs:
         run: |
           version="$(node -p "require('./package.json').version")"
           gh release upload windows-latest "Clippy-Android.apk#Android apk $version" --clobber
+          # The same file with the version in its name, which the project page
+          # and the app link to: a browser does not have to ask whether it may
+          # replace an older download. Only the newest one is kept.
+          cp Clippy-Android.apk "Clippy-Android-$version.apk"
+          gh release upload windows-latest "Clippy-Android-$version.apk" --clobber
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/windows-latest" --jq '.assets[].name' | { grep -E '^Clippy-Android-[0-9].*\.apk$' || true; } | { grep -vxF "Clippy-Android-$version.apk" || true; } | while read -r old; do
+            gh release delete-asset windows-latest "$old" --yes
+          done

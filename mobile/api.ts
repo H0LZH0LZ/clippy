@@ -57,6 +57,7 @@ const UNAVAILABLE_KEY = "clippy.unavailable-models";
 const RELEASE_URL =
   "https://api.github.com/repos/H0LZH0LZ/clippy/releases/tags/windows-latest";
 const DOWNLOAD_NAME = "Clippy-Android.apk";
+const VERSIONED_DOWNLOAD = /^Clippy-Android-\d.*\.apk$/;
 
 // The bubble is never narrower than on a computer. A narrower screen shows
 // all of it smaller.
@@ -512,7 +513,11 @@ async function checkForUpdates() {
     }
 
     if (isNewer(version, __APP_VERSION__)) {
-      downloadUrl = asset?.browser_download_url;
+      // The copy with the version in its name, so the browser does not ask
+      // whether it may replace an older download
+      downloadUrl = (
+        assets?.find(({ name }) => VERSIONED_DOWNLOAD.test(name)) || asset
+      )?.browser_download_url;
       setUpdateStatus({ state: "available", version });
     } else {
       setUpdateStatus({ state: "latest", version: __APP_VERSION__ });
