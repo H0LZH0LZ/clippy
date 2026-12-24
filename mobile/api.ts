@@ -592,7 +592,11 @@ const api: ClippyApi = {
   // The microphone in the message field: the voice input of the phone
   // listens, and what it understood is added to the message
   startVoiceInput: async () => {
-    const text = await listen(getLanguage() === "de" ? "de-DE" : "en-US");
+    isListening = true;
+
+    const text = await listen(
+      getLanguage() === "de" ? "de-DE" : "en-US",
+    ).finally(() => (isListening = false));
     const field =
       frame.contentDocument?.querySelector<HTMLTextAreaElement>(".chat-input");
 
@@ -814,6 +818,18 @@ const api: ClippyApi = {
 
 window.clippy = api;
 
+// The voice input of the phone lies over the app, which stays visible below
+let isListening = false;
+
+/**
+ * Bring the page back once it has been laid out for the way it was opened
+ */
+function showPage() {
+  requestAnimationFrame(() => {
+    document.body.style.opacity = "";
+  });
+}
+
 /**
  * The back button of Android: from the settings or the history to the chat,
  * from the chat out of the app
@@ -829,7 +845,18 @@ function handleBackButton() {
     }
   }).catch(nothing);
   // Back in the app, for example from the settings of Android
-  NativeApp.addListener("resume", () => updateOverlay()).catch(nothing);
+  NativeApp.addListener("resume", () => {
+    updateOverlay();
+    showPage();
+  }).catch(nothing);
+  // Android shows the last picture of the page for a moment when the app
+  // comes back. With the character somewhere else by then, the bubble would
+  // flash up at its old place. So the page is empty while it is away.
+  NativeApp.addListener("pause", () => {
+    if (!isListening) {
+      document.body.style.opacity = "0";
+    }
+  }).catch(nothing);
 }
 
 /**
