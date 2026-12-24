@@ -22,6 +22,8 @@ on:
       - "**.md"
       - .github/workflows/pages.yml
       - .github/workflows/macos.yml
+      # Stored by the build itself
+      - "android/signing/**"
       - tools/build-site.sh
       - "demo/**"
       - vite.demo.config.ts
@@ -196,19 +198,33 @@ jobs:
           npx cap sync android
       - name: Signing key
         # An app can only be installed over an older one if both are signed
-        # with the same key. It comes from the secrets ANDROID_KEYSTORE (the
-        # file, base64) and ANDROID_KEYSTORE_PASSWORD, with the alias "clippy".
+        # with the same key. The key is made once and kept in the repository
+        # as android/signing/clippy.p12, encrypted with the password in the
+        # secret ANDROID_KEYSTORE_PASSWORD. Without that secret every run
+        # makes a key of its own.
         env:
-          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
           PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          file="$RUNNER_TEMP/clippy.jks"
-          if [ -n "$KEYSTORE" ] && [ -n "$PASSWORD" ]; then
-            echo "$KEYSTORE" | base64 -d > "$file"
-          else
+          file="$RUNNER_TEMP/clippy.p12"
+          stored=android/signing/clippy.p12
+          make_key() {
+            rm -f "$1"
+            keytool -genkeypair -keystore "$1" -storetype PKCS12 -storepass "$PASSWORD" -keypass "$PASSWORD" -alias clippy -keyalg RSA -keysize 4096 -validity 20000 -dname "CN=Clippy" > /dev/null
+          }
+          if [ -z "$PASSWORD" ]; then
             PASSWORD="$(openssl rand -hex 16)"
-            keytool -genkeypair -keystore "$file" -storepass "$PASSWORD" -keypass "$PASSWORD" -alias clippy -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Clippy" > /dev/null
+            make_key "$file"
             echo "::warning::No signing key is set up. This app is signed with a key made for this run only, so it cannot be installed over an older version without removing that one first."
+          # The newest one, this commit may be older than the key
+          elif gh api "repos/$GITHUB_REPOSITORY/contents/$stored?ref=main" -H "Accept: application/vnd.github.raw" > "$file" 2> /dev/null; then
+            keytool -list -keystore "$file" -storepass "$PASSWORD" -alias clippy > /dev/null || { echo "::error::The password in ANDROID_KEYSTORE_PASSWORD does not open $stored."; exit 1; }
+          elif [ "$GITHUB_REF" = refs/heads/main ]; then
+            make_key "$file"
+            gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/$stored" -f message="Add the signing key of the Android app, encrypted" -f branch=main -f content="$(base64 -w0 "$file")" > /dev/null
+            echo "::notice::Made the signing key of the Android app and stored it in $stored."
+          else
+            make_key "$file"
           fi
           echo "::add-mask::$PASSWORD"
           echo "ANDROID_KEYSTORE_FILE=$file" >> "$GITHUB_ENV"
