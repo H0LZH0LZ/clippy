@@ -58,6 +58,15 @@ const clippyApi: ClippyApi = {
   offBubbleTail: () => {
     ipcRenderer.removeAllListeners(IpcMessages.BUBBLE_TAIL);
   },
+  getBubbleBelow: () => ipcRenderer.invoke(IpcMessages.GET_BUBBLE_BELOW),
+  onBubbleBelow: (callback: (isBelow: boolean) => void) => {
+    ipcRenderer.on(IpcMessages.BUBBLE_BELOW, (_event, isBelow: boolean) =>
+      callback(isBelow),
+    );
+  },
+  offBubbleBelow: () => {
+    ipcRenderer.removeAllListeners(IpcMessages.BUBBLE_BELOW);
+  },
   offToggleBubble: () => {
     ipcRenderer.removeAllListeners(IpcMessages.TOGGLE_BUBBLE);
   },

@@ -12,6 +12,8 @@ export const IpcMessages = {
   TOGGLE_BUBBLE: "clippy_toggle_bubble",
   BUBBLE_TAIL: "clippy_bubble_tail",
   GET_BUBBLE_TAIL: "clippy_get_bubble_tail",
+  BUBBLE_BELOW: "clippy_bubble_below",
+  GET_BUBBLE_BELOW: "clippy_get_bubble_below",
   IS_STARTED_BY_USER: "clippy_is_started_by_user",
   GET_CURSOR_OFFSET: "clippy_get_cursor_offset",
 

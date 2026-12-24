@@ -83,6 +83,7 @@ const namesWaiting = new Set<string>();
 let onChatRecordChanged: ((chat: ChatRecord) => void) | undefined;
 let onStateChanged: ((state: SharedState) => void) | undefined;
 let onBubbleTail: ((tail: number) => void) | undefined;
+let onBubbleBelow: ((isBelow: boolean) => void) | undefined;
 let onSetBubbleView: ((view: BubbleView) => void) | undefined;
 let onToggleBubble: (() => void) | undefined;
 // What the interface thinks: it closes and opens the bubble by turns
@@ -284,7 +285,8 @@ const getScale = () => Math.min(1, window.innerWidth / CHAT_WIDTH);
 
 /**
  * Where the character stands, counted from the right and from the bottom of
- * the page: in its corner, or where it was on top of the other app
+ * the page: in its corner, or where it was on top of the other app. There the
+ * bubble opens downwards if the character is in the upper half of the screen.
  */
 function getCharacterPlace() {
   const insets = getInsets();
@@ -295,22 +297,41 @@ function getCharacterPlace() {
     return {
       right: CHARACTER_RIGHT + insets.right,
       bottom: CHARACTER_BOTTOM + insets.bottom,
+      isBelow: false,
     };
   }
 
-  // The bubble needs room above it
-  const highest =
-    window.innerHeight - insets.top - height - COMPACT_MIN_ROOM * getScale();
+  const right = Math.max(
+    insets.right,
+    Math.min((compact.x || 0) + insets.right, window.innerWidth - width),
+  );
+  const bottom = Math.max(
+    insets.bottom,
+    Math.min(
+      (compact.y || 0) + insets.bottom,
+      window.innerHeight - insets.top - height,
+    ),
+  );
+  const isBelow = bottom + height / 2 > window.innerHeight / 2;
+  // The bubble needs room on its side of the character, which the keyboard
+  // can take away
+  const room = COMPACT_MIN_ROOM * getScale();
 
   return {
-    right: Math.max(
-      insets.right,
-      Math.min((compact.x || 0) + insets.right, window.innerWidth - width),
-    ),
-    bottom: Math.max(
-      insets.bottom,
-      Math.min((compact.y || 0) + insets.bottom, highest),
-    ),
+    right,
+    bottom: isBelow
+      ? Math.max(
+          bottom,
+          Math.min(
+            insets.bottom + room,
+            window.innerHeight - insets.top - height,
+          ),
+        )
+      : Math.max(
+          insets.bottom,
+          Math.min(bottom, window.innerHeight - insets.top - height - room),
+        ),
+    isBelow,
   };
 }
 
@@ -327,22 +348,33 @@ function placeWindows() {
   const scale = getScale();
   const insets = getInsets();
   const place = getCharacterPlace();
-  const bottom = place.bottom + CHARACTER_HEIGHT * getZoom() - 4;
-  const room = (window.innerHeight - bottom - insets.top - 4) / scale;
-  const height = Math.max(
-    CHAT_WINDOW_MIN_HEIGHT,
-    Math.min(room, requestedHeight || CHAT_WINDOW_MIN_HEIGHT),
+  const height = CHARACTER_HEIGHT * getZoom();
+  // From the bottom of the page to the edge of the bubble at the character
+  const edge = place.isBelow ? place.bottom + 4 : place.bottom + height - 4;
+  const room =
+    (place.isBelow
+      ? edge - insets.bottom - 4
+      : window.innerHeight - edge - insets.top - 4) / scale;
+  const bubbleHeight = Math.round(
+    Math.max(
+      CHAT_WINDOW_MIN_HEIGHT,
+      Math.min(room, requestedHeight || CHAT_WINDOW_MIN_HEIGHT),
+    ),
   );
 
   root.style.right = `${place.right}px`;
   root.style.bottom = `${place.bottom}px`;
   root.style.transform = `scale(${getZoom()})`;
-  frame.style.bottom = `${bottom}px`;
+  // The frame is scaled around the corner it holds on to
+  frame.style.transformOrigin = place.isBelow ? "top right" : "bottom right";
+  frame.style.top = place.isBelow ? `${window.innerHeight - edge}px` : "";
+  frame.style.bottom = place.isBelow ? "" : `${edge}px`;
   frame.style.width = `${Math.round(window.innerWidth / scale)}px`;
-  frame.style.height = `${Math.round(height)}px`;
+  frame.style.height = `${bubbleHeight}px`;
   frame.style.transform = `scale(${scale})`;
   frame.style.visibility = isShown ? "visible" : "hidden";
   onBubbleTail?.(getTail());
+  onBubbleBelow?.(place.isBelow);
 }
 
 function applyFont() {
@@ -525,6 +557,9 @@ const api: ClippyApi = {
   getBubbleTail: async () => getTail(),
   onBubbleTail: (callback) => (onBubbleTail = callback),
   offBubbleTail: () => (onBubbleTail = undefined),
+  getBubbleBelow: async () => getCharacterPlace().isBelow,
+  onBubbleBelow: (callback) => (onBubbleBelow = callback),
+  offBubbleBelow: () => (onBubbleBelow = undefined),
 
   onStateChanged: (callback) => (onStateChanged = callback),
   offStateChanged: () => (onStateChanged = undefined),

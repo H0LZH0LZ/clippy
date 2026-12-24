@@ -38,6 +38,10 @@ export type ClippyApi = {
   getBubbleTail: () => Promise<number>;
   onBubbleTail: (callback: (tail: number) => void) => void;
   offBubbleTail: () => void;
+  // True if the bubble is below the character instead of above it
+  getBubbleBelow: () => Promise<boolean>;
+  onBubbleBelow: (callback: (isBelow: boolean) => void) => void;
+  offBubbleBelow: () => void;
   // State
   offStateChanged: () => void;
   onStateChanged: (callback: (state: SharedState) => void) => void;

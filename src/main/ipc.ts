@@ -5,6 +5,7 @@ import {
   resizeChatWindow,
   minimizeChatWindow,
   getBubbleTail,
+  isBubbleBelow,
   getCursorOffset,
 } from "./windows";
 import { IpcMessages } from "../ipc-messages";
@@ -44,6 +45,7 @@ export function setupIpcListeners() {
     () => !isAutostart(process.argv),
   );
   ipcMain.handle(IpcMessages.GET_BUBBLE_TAIL, () => getBubbleTail());
+  ipcMain.handle(IpcMessages.GET_BUBBLE_BELOW, () => isBubbleBelow());
   ipcMain.handle(IpcMessages.GET_CURSOR_OFFSET, () => getCursorOffset());
 
   // App

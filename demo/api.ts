@@ -234,6 +234,10 @@ const api: ClippyApi = {
   getBubbleTail: async () => getTail(),
   onBubbleTail: (callback) => (onBubbleTail = callback),
   offBubbleTail: () => (onBubbleTail = undefined),
+  // The character of the page always sits in the bottom corner
+  getBubbleBelow: async () => false,
+  onBubbleBelow: nothing,
+  offBubbleBelow: nothing,
 
   onStateChanged: (callback) => (onStateChanged = callback),
   offStateChanged: () => (onStateChanged = undefined),

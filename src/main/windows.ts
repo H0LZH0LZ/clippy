@@ -508,9 +508,12 @@ export function getPopoverWindowPosition(
   const { workArea } = screen.getDisplayMatching(parentBounds);
 
   // The bubble sits above the character with the right edges aligned, so
-  // that its tail points down at the character.
+  // that its tail points down at the character. If the character is in the
+  // upper half of the screen it hangs below it, and the tail points up.
   let x = parentBounds.x + parentBounds.width - width + BUBBLE_OVERHANG;
-  let y = parentBounds.y - height + overlap;
+  let y = isBubbleBelow()
+    ? parentBounds.y + parentBounds.height - overlap
+    : parentBounds.y - height + overlap;
 
   // Keep the bubble on the screen the character is on
   x = Math.min(x, workArea.x + workArea.width - width);
@@ -519,6 +522,50 @@ export function getPopoverWindowPosition(
   y = Math.max(y, workArea.y);
 
   return { x, y };
+}
+
+/**
+ * Whether the speech bubble opens downwards: there is more room below the
+ * character than above it
+ */
+export function isBubbleBelow(): boolean {
+  const window = getMainWindow();
+
+  if (!window || window.isDestroyed()) {
+    return false;
+  }
+
+  const bounds = window.getBounds();
+  const { workArea } = screen.getDisplayMatching(bounds);
+
+  return (
+    bounds.y - workArea.y <
+    workArea.y + workArea.height - bounds.y - bounds.height
+  );
+}
+
+// Even with the character in the middle of a small screen
+const MIN_BUBBLE_ROOM = 220;
+
+/**
+ * How tall the speech bubble can be on its side of the character without
+ * covering it or leaving the screen
+ */
+function getBubbleRoom(): number {
+  const window = getMainWindow();
+
+  if (!window || window.isDestroyed()) {
+    return CHAT_WINDOW_MAX_HEIGHT;
+  }
+
+  const bounds = window.getBounds();
+  const { workArea } = screen.getDisplayMatching(bounds);
+  const overlap = Math.round(8 * getCurrentZoom());
+  const room = isBubbleBelow()
+    ? workArea.y + workArea.height - bounds.y - bounds.height
+    : bounds.y - workArea.y;
+
+  return Math.max(MIN_BUBBLE_ROOM, room + overlap);
 }
 
 /**
@@ -543,11 +590,18 @@ export function getBubbleTail(): number {
  * Put the speech bubble in its size next to the character
  */
 function placeChatWindow(window: BrowserWindow, chatWindow: BrowserWindow) {
-  chatWindow.setBounds({
-    ...getPopoverWindowPosition(window, chatWindowSize),
+  // The character may have been moved to where there is less room
+  const size = {
     ...chatWindowSize,
+    height: Math.min(chatWindowSize.height, getBubbleRoom()),
+  };
+
+  chatWindow.setBounds({
+    ...getPopoverWindowPosition(window, size),
+    ...size,
   });
   window.webContents.send(IpcMessages.BUBBLE_TAIL, getBubbleTail());
+  window.webContents.send(IpcMessages.BUBBLE_BELOW, isBubbleBelow());
 }
 
 /**
@@ -809,8 +863,9 @@ export function showChatWindow(): BrowserWindow | undefined {
 export const CHAT_WINDOW_MAX_HEIGHT = 540;
 
 /**
- * Resize the speech bubble to fit its content. The bubble keeps its bottom
- * edge next to the character and grows upwards.
+ * Resize the speech bubble to fit its content. The bubble keeps the edge
+ * next to the character and grows away from it: upwards, or downwards if it
+ * is below the character.
  *
  * @param requestedHeight The height the content would like to have
  */
@@ -823,7 +878,11 @@ export function resizeChatWindow(requestedHeight: number) {
   }
 
   const { workArea } = screen.getDisplayMatching(mainWindow.getBounds());
-  const maxHeight = Math.min(CHAT_WINDOW_MAX_HEIGHT, workArea.height);
+  const maxHeight = Math.min(
+    CHAT_WINDOW_MAX_HEIGHT,
+    workArea.height,
+    getBubbleRoom(),
+  );
   const height = Math.round(
     Math.max(CHAT_WINDOW_MIN_HEIGHT, Math.min(maxHeight, requestedHeight)),
   );

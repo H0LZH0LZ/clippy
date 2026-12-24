@@ -39,6 +39,13 @@
   padding: 4px 4px calc(var(--bubble-tail) + 4px) 4px;
 }
 
+/* Below the character: it hangs from the top edge, the tail points up */
+.speech-bubble-frame.is-below .speech-bubble-stage {
+  top: 0;
+  bottom: auto;
+  padding: calc(var(--bubble-tail) + 4px) 4px 4px 4px;
+}
+
 /* No scrollbar flashing up while the bubble is on its way to a new height */
 .speech-bubble-stage.is-resizing .speech-bubble-content.is-chat {
   overflow-y: hidden;

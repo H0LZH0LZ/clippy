@@ -112,6 +112,8 @@ function getBubblePath(
   border: number,
   radius: number,
   tail: number,
+  // The bubble hangs below the character: the tail is at the top
+  isBelow: boolean,
 ) {
   const inset = FRAME_PADDING + border / 2;
   const left = inset;
@@ -128,19 +130,23 @@ function getBubblePath(
   const tipX = tailLeft + TAIL_TIP_OFFSET;
   const tipY = bottom + TAIL_HEIGHT;
 
+  // The same outline upside down. That also turns the corners the other way.
+  const y = (value: number) => (isBelow ? height - value : value);
+  const arc = `A ${r} ${r} 0 0 ${isBelow ? 0 : 1}`;
+
   return [
-    `M ${left + r} ${top}`,
+    `M ${left + r} ${y(top)}`,
     `H ${right - r}`,
-    `A ${r} ${r} 0 0 1 ${right} ${top + r}`,
-    `V ${bottom - r}`,
-    `A ${r} ${r} 0 0 1 ${right - r} ${bottom}`,
+    `${arc} ${right} ${y(top + r)}`,
+    `V ${y(bottom - r)}`,
+    `${arc} ${right - r} ${y(bottom)}`,
     `H ${tailRight}`,
-    `L ${tipX} ${tipY}`,
-    `L ${tailLeft} ${bottom}`,
+    `L ${tipX} ${y(tipY)}`,
+    `L ${tailLeft} ${y(bottom)}`,
     `H ${left + r}`,
-    `A ${r} ${r} 0 0 1 ${left} ${bottom - r}`,
-    `V ${top + r}`,
-    `A ${r} ${r} 0 0 1 ${left + r} ${top}`,
+    `${arc} ${left} ${y(bottom - r)}`,
+    `V ${y(top + r)}`,
+    `${arc} ${left + r} ${y(top)}`,
     "Z",
   ].join(" ");
 }
@@ -213,7 +219,9 @@ export function Bubble() {
     "--bubble-bar": bar,
     "--bubble-border": `${border}px`,
   };
-  const frameClass = `speech-bubble-frame is-${bubbleColor}${isGlass ? " is-glass" : ""}`;
+  // Below the character if it sits in the upper half of the screen
+  const [isBelow, setIsBelow] = useState(false);
+  const frameClass = `speech-bubble-frame is-${bubbleColor}${isGlass ? " is-glass" : ""}${isBelow ? " is-below" : ""}`;
   // Distance of the tip of the tail from the right edge, see getBubbleTail()
   const [tail, setTail] = useState(77);
 
@@ -223,6 +231,14 @@ export function Bubble() {
     clippyApi.onBubbleTail(setTail);
 
     return () => clippyApi.offBubbleTail();
+  }, []);
+
+  useEffect(() => {
+    clippyApi.getBubbleBelow().then(setIsBelow);
+    clippyApi.offBubbleBelow();
+    clippyApi.onBubbleBelow(setIsBelow);
+
+    return () => clippyApi.offBubbleBelow();
   }, []);
 
   const frameRef = useRef<HTMLDivElement>(null);
@@ -269,15 +285,16 @@ export function Bubble() {
     requested: 0,
     shrinkTimer: 0,
   });
-  const look = useRef({ border, radius, tail, isChat, isBusy });
-  look.current = { border, radius, tail, isChat, isBusy };
+  const look = useRef({ border, radius, tail, isBelow, isChat, isBusy });
+  look.current = { border, radius, tail, isBelow, isChat, isBusy };
 
   const getView = useCallback(
     () => frameRef.current?.ownerDocument.defaultView || currentWindow,
     [currentWindow],
   );
 
-  // Draw the bubble with the given height, standing on the bottom edge
+  // Draw the bubble with the given height, standing on the bottom edge of
+  // its window, or hanging from the top edge if it is below the character
   const draw = useCallback((height: number) => {
     const { width } = size.current;
     const stage = stageRef.current;
@@ -300,6 +317,7 @@ export function Bubble() {
         look.current.border,
         look.current.radius,
         look.current.tail,
+        look.current.isBelow,
       ),
     );
   }, []);
@@ -529,7 +547,7 @@ export function Bubble() {
     if (size.current.shown > 0) {
       draw(size.current.shown);
     }
-  }, [border, radius, tail, draw]);
+  }, [border, radius, tail, isBelow, draw]);
 
   // The same buttons in every view, only the highlighted one changes
   const views: Array<{ view: BubbleView; label: string; isActive: boolean }> = [
