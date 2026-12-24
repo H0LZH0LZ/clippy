@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Clippy KI-Assistent</title>
-<meta name="description" content="Clippy (Karl Klammer) für Windows und Linux: die Büroklammer aus Office 97 antwortet mit Claude, Gemini oder ChatGPT. Herunterladen, einrichten, bedienen.">
+<meta name="description" content="Clippy (Karl Klammer) für Windows, Linux und Android: die Büroklammer aus Office 97 antwortet mit Claude, Gemini oder ChatGPT. Herunterladen, einrichten, bedienen.">
 <link rel="icon" href="img/icon.png">
 <!-- Sprache und Darstellung vor dem ersten Zeichnen setzen -->
 <script>
@@ -202,8 +202,8 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
  <p class="hint onlylive"><span data-l="de">Live zum Ausprobieren: Das ist die echte Oberfläche der App. Die Antworten hier sind vorbereitete Beispiele. Nur die Google-Suche öffnet eine andere Seite, sonst wird nichts gesendet.</span><span data-l="en">Live to try out: this is the real interface of the app. The answers here are prepared examples. Only the Google search opens another page, apart from that nothing is sent.</span></p>
  <p class="hint onlypic"><span data-l="de">Klick auf Clippy: Jeder Klick zeigt eine andere Animation. Die Sprechblase ist ein Bild der App mit einer Beispielantwort.</span><span data-l="en">Click Clippy: each click shows another animation. The speech bubble is a picture of the app with an example answer.</span></p>
  <b><span data-l="de">Die Büroklammer ist zurück</span><span data-l="en">The paperclip is back</span></b>
- <p data-l="de">Clippy, in der deutschen Fassung von Office als „Karl Klammer“ bekannt, sitzt wieder auf dem Bildschirm und beantwortet Fragen – diesmal mit Claude, Gemini oder ChatGPT. Für Windows und Linux, auf Deutsch und Englisch.</p>
- <p data-l="en">Clippy sits on your screen again and answers questions – this time with Claude, Gemini or ChatGPT. For Windows and Linux, in English and German.</p>
+ <p data-l="de">Clippy, in der deutschen Fassung von Office als „Karl Klammer“ bekannt, sitzt wieder auf dem Bildschirm und beantwortet Fragen – diesmal mit Claude, Gemini oder ChatGPT. Für Windows, Linux und Android, auf Deutsch und Englisch.</p>
+ <p data-l="en">Clippy sits on your screen again and answers questions – this time with Claude, Gemini or ChatGPT. For Windows, Linux and Android, in English and German.</p>
 </section></div>
 
 <div class="grp"><h2 class="coll" id="kap1" role="button" tabindex="0" aria-expanded="true"><span data-l="de">1 Herunterladen</span><span data-l="en">1 Download</span></h2>
@@ -218,14 +218,20 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
 <h3>2.2 Mac</h3><p class="warn">Mac-Versionen werden nicht mehr gebaut. Die Anleitung gilt für die zuletzt veröffentlichte Fassung.</p><ol><li>ZIP entpacken und <b>Clippy</b> in den Ordner „Programme“ ziehen.</li><li>Clippy öffnen und die Warnung schließen.</li><li>In den <b>Systemeinstellungen</b> unter <b>Datenschutz &amp; Sicherheit</b> ganz unten auf <b>Dennoch öffnen</b> klicken.</li></ol>
 <h3>2.3 Linux</h3><pre>sudo apt install ./Clippy-Linux-x64.deb     # Ubuntu, Debian, Mint
 sudo dnf install ./Clippy-Linux-x64.rpm     # Fedora</pre>
-<p class="warn">Die Fassung für Linux wird bei jedem Build automatisch gestartet und bedient, aber nicht von Hand auf echten Geräten geprüft. Unter Linux hängt es von der Oberfläche ab, ob Transparenz und „immer im Vordergrund“ wirken.</p></div>
+<p class="warn">Die Fassung für Linux wird bei jedem Build automatisch gestartet und bedient, aber nicht von Hand auf echten Geräten geprüft. Unter Linux hängt es von der Oberfläche ab, ob Transparenz und „immer im Vordergrund“ wirken.</p>
+<h3>2.4 Android</h3><ol><li>APK-Datei herunterladen und öffnen.</li><li>Android fragt beim ersten Mal, ob der Browser Apps installieren darf: <b>Einstellungen</b> antippen, die Erlaubnis einschalten und zurückgehen.</li><li>Auf <b>Installieren</b> tippen. Meldet Google Play Protect eine unbekannte App, <b>Trotzdem installieren</b> wählen.</li><li>Clippy öffnen und einen API-Schlüssel eintragen, wie in Kapitel 3.</li></ol>
+<p>Neue Versionen werden einfach über die vorhandene App installiert, Schlüssel und Chats bleiben erhalten. In den Einstellungen unter <b>Darstellung</b> lässt sich Clippy über anderen Apps anzeigen: Ein Tipp auf die Figur öffnet dort die Sprechblase, zum Ausblenden zieht man sie auf das ✕ unten am Bildschirm.</p>
+<p class="warn">Die App läuft ab Android 8. Sie wird bei jedem Build automatisch gebaut, aber nur auf einzelnen Geräten von Hand geprüft. Spracheingabe geht über das Mikrofon im Nachrichtenfeld, Vorlesen gibt es unter Android nicht.</p></div>
 <div data-l="en">
 <p class="note">Clippy has no paid signature. Windows and macOS therefore show a warning on first launch. After that it starts normally.</p>
 <h3>2.1 Windows</h3><p>Open the file. If “Windows protected your PC” appears, click <b>More info</b> and then <b>Run anyway</b>. Clippy starts by itself afterwards.</p>
 <h3>2.2 Mac</h3><p class="warn">Mac versions are no longer built. These steps apply to the last published version.</p><ol><li>Unpack the ZIP and drag <b>Clippy</b> to the Applications folder.</li><li>Open Clippy and close the warning.</li><li>In <b>System Settings</b> under <b>Privacy &amp; Security</b>, click <b>Open Anyway</b> at the bottom.</li></ol>
 <h3>2.3 Linux</h3><pre>sudo apt install ./Clippy-Linux-x64.deb     # Ubuntu, Debian, Mint
 sudo dnf install ./Clippy-Linux-x64.rpm     # Fedora</pre>
-<p class="warn">The build for Linux is started and operated automatically each time, but not tested by hand on real devices. On Linux it depends on the desktop whether transparency and “always on top” work.</p></div>
+<p class="warn">The build for Linux is started and operated automatically each time, but not tested by hand on real devices. On Linux it depends on the desktop whether transparency and “always on top” work.</p>
+<h3>2.4 Android</h3><ol><li>Download the APK file and open it.</li><li>The first time, Android asks whether the browser may install apps: tap <b>Settings</b>, switch the permission on and go back.</li><li>Tap <b>Install</b>. If Google Play Protect reports an unknown app, choose <b>Install anyway</b>.</li><li>Open Clippy and enter an API key, as in chapter 3.</li></ol>
+<p>New versions are simply installed over the existing app, keys and chats are kept. In the settings under <b>Appearance</b>, Clippy can be shown on top of other apps: a tap on the character opens the speech bubble there, to hide it drag it onto the ✕ at the bottom of the screen.</p>
+<p class="warn">The app runs on Android 8 and newer. It is built automatically each time, but only tested by hand on single devices. Voice input works with the microphone in the message field, reading aloud is not available on Android.</p></div>
 </section></div>
 
 <div class="grp"><h2 class="coll" id="kap3" role="button" tabindex="0" aria-expanded="true"><span data-l="de">3 Einrichten</span><span data-l="en">3 Setting up</span></h2>
