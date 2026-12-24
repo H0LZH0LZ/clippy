@@ -1,17 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The speech bubble in the colours of the app, shown for a moment while it starts -->
+<!-- The paperclip of the app icon, shown for a moment while the app starts -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path
-        android:fillColor="#FFF8DC"
-        android:strokeColor="#4D4A3F"
-        android:strokeWidth="3"
-        android:strokeLineJoin="round"
-        android:pathData="M35,33 L73,33 A8,8 0 0 1 81,41 L81,61 A8,8 0 0 1 73,69 L69,69 L71,80 L58,69 L35,69 A8,8 0 0 1 27,61 L27,41 A8,8 0 0 1 35,33 Z" />
-    <path
-        android:fillColor="#4D4A3F"
-        android:pathData="M41,51 m-3.2,0 a3.2,3.2 0 1 0 6.4,0 a3.2,3.2 0 1 0 -6.4,0 M54,51 m-3.2,0 a3.2,3.2 0 1 0 6.4,0 a3.2,3.2 0 1 0 -6.4,0 M67,51 m-3.2,0 a3.2,3.2 0 1 0 6.4,0 a3.2,3.2 0 1 0 -6.4,0" />
+    <group
+        android:translateX="18"
+        android:translateY="18"
+        android:pivotX="36"
+        android:pivotY="36"
+        android:rotation="30">
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#4D4A3F"
+            android:strokeWidth="4"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M30,24 L30,48 A6,6 0 0 0 42,48 L42,18 A9,9 0 0 0 24,18 L24,50 A12,12 0 0 0 48,50 L48,22" />
+    </group>
 </vector>
