@@ -25,10 +25,14 @@ body {
   background: transparent;
 }
 
+/* Opened as a speech bubble over another app, which shows through */
+html[data-compact] {
+  background: transparent;
+}
+
 #root {
   position: fixed;
-  right: calc(14px + env(safe-area-inset-right, 0px));
-  bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+  /* right and bottom are set by placeWindows() in api.ts */
   width: 124px;
   height: 93px;
   /* Set to the size of the character, also makes this box the "window" */
@@ -73,4 +77,15 @@ body {
    other apps, see toggleChatWindow() in api.ts */
 html:not([data-overlay="on"]) .speech-bubble .close-button {
   display: none !important;
+}
+
+/* On a phone the buttons of the bar show their outlines, so they line up
+   with the edges of the message field and the send button below */
+.speech-bubble .speech-bubble-header {
+  padding-left: 14px;
+  padding-right: 14px;
+}
+
+.speech-bubble .speech-bubble-header .new-chat-button {
+  margin-left: 0;
 }

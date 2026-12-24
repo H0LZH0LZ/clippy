@@ -2,6 +2,7 @@ package io.github.h0lzh0lz.clippy;
 
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.net.Uri;
 import android.provider.Settings;
 import androidx.core.content.ContextCompat;
@@ -21,13 +22,44 @@ public class OverlayPlugin extends Plugin {
     @Override
     public void load() {
         OverlayService.setAppVisible(true);
+        announce(getActivity().getIntent());
+    }
+
+    @Override
+    protected void handleOnNewIntent(Intent intent) {
+        super.handleOnNewIntent(intent);
+        announce(intent);
+    }
+
+    /**
+     * Tell the interface how it was opened: as the whole app, or by a tap on
+     * the character as a speech bubble over another app
+     */
+    private void announce(Intent intent) {
+        JSObject data = new JSObject();
+        boolean isCompact = intent != null && intent.getBooleanExtra(OverlayService.EXTRA_COMPACT, false);
+
+        data.put("compact", isCompact);
+
+        if (isCompact) {
+            data.put("x", intent.getFloatExtra(OverlayService.EXTRA_X, 0));
+            data.put("y", intent.getFloatExtra(OverlayService.EXTRA_Y, 0));
+            // Only once: the app may be created again with the same intent
+            intent.removeExtra(OverlayService.EXTRA_COMPACT);
+        }
+
+        notifyListeners("open", data, true);
     }
 
     @PluginMethod
     public void getState(PluginCall call) {
         JSObject result = new JSObject();
 
+        int night = getContext().getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+
         result.put("allowed", Settings.canDrawOverlays(getContext()));
+        // The design of the system, for the bubble that follows it
+        result.put("dark", night == Configuration.UI_MODE_NIGHT_YES);
         result.put("running", OverlayService.isRunning());
         // Only reported once
         result.put("stoppedByUser", OverlayService.takeStoppedByUser());
@@ -92,5 +124,11 @@ public class OverlayPlugin extends Plugin {
     @Override
     protected void handleOnStop() {
         OverlayService.setAppVisible(false);
+
+        // Opened from the list of apps it is the whole app again
+        JSObject data = new JSObject();
+
+        data.put("compact", false);
+        notifyListeners("open", data, true);
     }
 }

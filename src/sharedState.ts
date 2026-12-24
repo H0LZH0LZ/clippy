@@ -30,6 +30,14 @@ const OLD_ANIMATION_FREQUENCIES: Record<string, number> = {
 };
 export type BubbleColor = "yellow" | "white" | "darkgray";
 export const BUBBLE_COLORS: BubbleColor[] = ["yellow", "white", "darkgray"];
+// "system" is white or dark, like the design of the system
+export type BubbleColorChoice = BubbleColor | "system";
+export const BUBBLE_COLOR_CHOICES: BubbleColorChoice[] = [
+  "yellow",
+  "system",
+  "white",
+  "darkgray",
+];
 export const MAX_BUBBLE_TRANSPARENCY = 90;
 // The dark bubble looks like a Rainmeter skin with this transparency
 const DEFAULT_BUBBLE_TRANSPARENCIES: Record<BubbleColor, number> = {
@@ -71,7 +79,7 @@ export interface SettingsState {
   hideOnFullscreen?: boolean;
   // Language of the interface. Set from the system language on first start.
   language?: Language;
-  bubbleColor?: BubbleColor;
+  bubbleColor?: BubbleColorChoice;
   // How see-through the bubble is, in percent and per color. 0 is solid.
   // Colors that are missing here use their default.
   bubbleTransparencies?: Partial<Record<BubbleColor, number>>;
@@ -255,12 +263,21 @@ export function isAutoModeActive(settings: SettingsState): boolean {
 /**
  * The color of the speech bubble and how see-through it is in this color
  */
-export function getBubbleAppearance(settings: SettingsState): {
+export function getBubbleAppearance(
+  settings: SettingsState,
+  // Only known where there is a screen, see system-theme.ts
+  isSystemDark = false,
+): {
   color: BubbleColor;
   transparency: number;
 } {
   const color =
-    BUBBLE_COLORS.find((option) => option === settings.bubbleColor) || "yellow";
+    settings.bubbleColor === "system"
+      ? isSystemDark
+        ? "darkgray"
+        : "white"
+      : BUBBLE_COLORS.find((option) => option === settings.bubbleColor) ||
+        "yellow";
   const saved = settings.bubbleTransparencies?.[color];
 
   return {

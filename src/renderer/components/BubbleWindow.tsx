@@ -1,3 +1,4 @@
+import { useSystemDark } from "../system-theme";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { clippyApi } from "../clippyApi";
@@ -198,7 +199,11 @@ export function Bubble() {
     useChat();
   const { settings } = useSharedState();
   const { t } = useTranslation();
-  const { color: bubbleColor, transparency } = getBubbleAppearance(settings);
+  const isSystemDark = useSystemDark();
+  const { color: bubbleColor, transparency } = getBubbleAppearance(
+    settings,
+    isSystemDark,
+  );
   const isGlass = bubbleColor === "darkgray";
   const border = BUBBLE_BORDER[bubbleColor];
   const { fill, bar } = getBubbleFill(bubbleColor, transparency);

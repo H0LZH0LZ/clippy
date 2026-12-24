@@ -10,7 +10,7 @@ import {
 } from "./windows";
 import { IpcMessages } from "../ipc-messages";
 import {
-  BUBBLE_COLORS,
+  BUBBLE_COLOR_CHOICES,
   DEFAULT_SETTINGS,
   FONTS,
   EMPTY_SHARED_STATE,
@@ -113,7 +113,7 @@ export class StateManager {
       settings.defaultFont = DEFAULT_SETTINGS.defaultFont;
     }
 
-    if (!BUBBLE_COLORS.includes(settings.bubbleColor)) {
+    if (!BUBBLE_COLOR_CHOICES.includes(settings.bubbleColor)) {
       settings.bubbleColor = DEFAULT_SETTINGS.bubbleColor;
     }
 

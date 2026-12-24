@@ -1,6 +1,6 @@
 import {
   ANIMATION_PAUSES,
-  BUBBLE_COLORS,
+  BUBBLE_COLOR_CHOICES,
   MAX_BUBBLE_TRANSPARENCY,
   MAX_CLIPPY_ZOOM,
   MIN_CLIPPY_ZOOM,
@@ -15,6 +15,7 @@ import { clippyApi, IS_ANDROID_APP } from "../clippyApi";
 import { stopSpeaking } from "../speech";
 import { useSharedState } from "../contexts/SharedStateContext";
 import { Checkbox } from "./Checkbox";
+import { useSystemDark } from "../system-theme";
 import { useTranslation } from "../contexts/useTranslation";
 import { LANGUAGES, Language } from "../../i18n";
 
@@ -23,7 +24,11 @@ const IS_WINDOWS = navigator.userAgent.includes("Windows");
 export const SettingsAppearance: React.FC = () => {
   const { settings } = useSharedState();
   const { t, language } = useTranslation();
-  const { color, transparency } = getBubbleAppearance(settings);
+  const isSystemDark = useSystemDark();
+  const { color, transparency } = getBubbleAppearance(settings, isSystemDark);
+  const colorChoice = BUBBLE_COLOR_CHOICES.includes(settings.bubbleColor)
+    ? settings.bubbleColor
+    : color;
   const pause = getAnimationPause(settings);
   const pauseLabel =
     pause === 0
@@ -94,12 +99,12 @@ export const SettingsAppearance: React.FC = () => {
           </label>
           <select
             id="bubbleColor"
-            value={color}
+            value={colorChoice}
             onChange={(event) => {
               clippyApi.setState("settings.bubbleColor", event.target.value);
             }}
           >
-            {BUBBLE_COLORS.map((option) => (
+            {BUBBLE_COLOR_CHOICES.map((option) => (
               <option key={option} value={option}>
                 {t(`color.${option}`)}
               </option>

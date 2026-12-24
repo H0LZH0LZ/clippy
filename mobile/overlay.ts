@@ -7,7 +7,13 @@ import { SettingsState, getAnimationPause } from "../src/sharedState";
  */
 
 type OverlayPlugin = {
+  addListener: (
+    event: "open",
+    listener: (how: OpenedAs) => void,
+  ) => Promise<unknown>;
   getState: () => Promise<{
+    // The system is set to its dark design
+    dark: boolean;
     // The user has granted it in the settings of Android
     allowed: boolean;
     running: boolean;
@@ -19,10 +25,26 @@ type OverlayPlugin = {
   stop: () => Promise<void>;
 };
 
+// How the app came to the screen: as the whole app, or by a tap on the
+// character as a speech bubble over another app. Then x and y say where the
+// character was, counted from the right and from the bottom.
+export type OpenedAs = { compact: boolean; x?: number; y?: number };
+
 const Overlay = registerPlugin<OverlayPlugin>("Overlay");
+
+export function onOpened(listener: (how: OpenedAs) => void) {
+  Overlay.addListener("open", listener).catch((): void => undefined);
+}
 
 // What the running one was started with
 let shown = "";
+
+// Also tells whether the system is set to its dark design
+let onSystemDark: ((isDark: boolean) => void) | undefined;
+
+export function onSystemDarkKnown(listener: (isDark: boolean) => void) {
+  onSystemDark = listener;
+}
 
 /**
  * Bring the character on top of other apps in line with the settings.
@@ -34,7 +56,9 @@ export async function syncOverlay(
   mayAsk = false,
 ): Promise<boolean> {
   try {
-    const { allowed, running, stoppedByUser } = await Overlay.getState();
+    const { allowed, running, stoppedByUser, dark } = await Overlay.getState();
+
+    onSystemDark?.(dark);
 
     if (!settings.showOverApps) {
       if (running) {

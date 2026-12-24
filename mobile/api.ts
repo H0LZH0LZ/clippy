@@ -18,6 +18,7 @@ import {
   SettingsState,
   SharedState,
   getActiveProvider,
+  getBubbleAppearance,
 } from "../src/sharedState";
 import { EMPTY_DEBUG_STATE } from "../src/debugState";
 import { Language } from "../src/i18n";
@@ -32,7 +33,8 @@ import {
 import { formatChat } from "../src/chat-export";
 import { CloudEngine } from "../src/cloud-engine";
 import { ChatStore } from "./chat-store";
-import { syncOverlay } from "./overlay";
+import { setSystemDark, isSystemDark } from "../src/renderer/system-theme";
+import { OpenedAs, onOpened, onSystemDarkKnown, syncOverlay } from "./overlay";
 
 // Set in vite.mobile.config.ts
 declare const __APP_VERSION__: string;
@@ -54,11 +56,15 @@ const DOWNLOAD_NAME = "Clippy-Android.apk";
 // all of it smaller.
 const CHAT_WIDTH = 380;
 // The character, matches #root in mobile.css
+const CHARACTER_WIDTH = 124;
 const CHARACTER_HEIGHT = 93;
 const CHARACTER_RIGHT = 14;
 const CHARACTER_BOTTOM = 6;
 // From the head to the right edge of the character
 const HEAD_RIGHT = 62;
+// As a bubble over another app there is at least this much room for it, or
+// the character moves down
+const COMPACT_MIN_ROOM = 300;
 const MAX_CHATS_NAMED_AT_ONCE = 20;
 const MAX_NAME_FAILURES = 3;
 
@@ -81,6 +87,8 @@ let onSetBubbleView: ((view: BubbleView) => void) | undefined;
 let onToggleBubble: (() => void) | undefined;
 // What the interface thinks: it closes and opens the bubble by turns
 let isBubbleOpen = true;
+// Set while the app is only a speech bubble over another app
+let compact: OpenedAs | undefined;
 let onUpdateStatus: ((status: UpdateStatus) => void) | undefined;
 
 const chats = new ChatStore();
@@ -273,22 +281,61 @@ function getInsets() {
 }
 
 const getScale = () => Math.min(1, window.innerWidth / CHAT_WIDTH);
+
+/**
+ * Where the character stands, counted from the right and from the bottom of
+ * the page: in its corner, or where it was on top of the other app
+ */
+function getCharacterPlace() {
+  const insets = getInsets();
+  const height = CHARACTER_HEIGHT * getZoom();
+  const width = CHARACTER_WIDTH * getZoom();
+
+  if (!compact) {
+    return {
+      right: CHARACTER_RIGHT + insets.right,
+      bottom: CHARACTER_BOTTOM + insets.bottom,
+    };
+  }
+
+  // The bubble needs room above it
+  const highest =
+    window.innerHeight - insets.top - height - COMPACT_MIN_ROOM * getScale();
+
+  return {
+    right: Math.max(
+      insets.right,
+      Math.min((compact.x || 0) + insets.right, window.innerWidth - width),
+    ),
+    bottom: Math.max(
+      insets.bottom,
+      Math.min((compact.y || 0) + insets.bottom, highest),
+    ),
+  };
+}
+
+// From the right edge of the bubble to its tip, which points at the head
 const getTail = () =>
   Math.round(
-    (HEAD_RIGHT * getZoom() + CHARACTER_RIGHT + getInsets().right) / getScale(),
+    Math.min(
+      (HEAD_RIGHT * getZoom() + getCharacterPlace().right) / getScale(),
+      window.innerWidth / getScale() - 40,
+    ),
   );
 
 function placeWindows() {
   const scale = getScale();
   const insets = getInsets();
-  const bottom =
-    CHARACTER_HEIGHT * getZoom() + CHARACTER_BOTTOM + insets.bottom - 4;
+  const place = getCharacterPlace();
+  const bottom = place.bottom + CHARACTER_HEIGHT * getZoom() - 4;
   const room = (window.innerHeight - bottom - insets.top - 4) / scale;
   const height = Math.max(
     CHAT_WINDOW_MIN_HEIGHT,
     Math.min(room, requestedHeight || CHAT_WINDOW_MIN_HEIGHT),
   );
 
+  root.style.right = `${place.right}px`;
+  root.style.bottom = `${place.bottom}px`;
   root.style.transform = `scale(${getZoom()})`;
   frame.style.bottom = `${bottom}px`;
   frame.style.width = `${Math.round(window.innerWidth / scale)}px`;
@@ -314,9 +361,11 @@ function applyFont() {
 }
 
 function applySettings() {
-  const color = state.settings.bubbleColor || "yellow";
+  const { color } = getBubbleAppearance(state.settings, isSystemDark());
 
   document.documentElement.dataset.color = color;
+  // Without a background the other app shows through
+  document.documentElement.toggleAttribute("data-compact", !!compact);
 
   // The button that closes the bubble is only there if that does something
   if (frame.contentDocument) {
@@ -448,7 +497,7 @@ const api: ClippyApi = {
     isBubbleOpen = !isBubbleOpen;
 
     if (!isBubbleOpen) {
-      if (state.settings.showOverApps) {
+      if (state.settings.showOverApps || compact) {
         NativeApp.minimizeApp().catch(nothing);
       }
 
@@ -711,6 +760,30 @@ export function start(render: () => Promise<void>) {
     window.addEventListener("resize", placeWindows);
     window.visualViewport?.addEventListener("resize", placeWindows);
     handleBackButton();
+    onSystemDarkKnown((isDark) => {
+      if (isDark !== isSystemDark()) {
+        setSystemDark(isDark);
+        applySettings();
+      }
+    });
+    const open = (how: OpenedAs) => {
+      compact = how.compact ? how : undefined;
+      applySettings();
+    };
+
+    onOpened(open);
+    // For tests in a browser, where no character floats over other apps
+    Object.assign(window, { clippyOpen: open });
+    // A browser tells this itself
+    window
+      .matchMedia?.("(prefers-color-scheme: dark)")
+      .addEventListener?.("change", () => setTimeout(applySettings));
+    // A tap next to the bubble puts it away again
+    document.addEventListener("click", (event) => {
+      if (compact && !root.contains(event.target as Node)) {
+        NativeApp.minimizeApp().catch(nothing);
+      }
+    });
     applySettings();
     updateOverlay();
     await render();
