@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- An ordinary paperclip as a white outline with nothing behind it. A plain
-     picture instead of an icon in two layers: launchers fill the lower layer
-     of those with black if it is transparent. -->
+<!-- An ordinary paperclip in white with a dark edge and nothing behind it.
+     The edge keeps it visible where the system puts a white plate behind the
+     icon, as in the list of recent apps. A plain picture instead of an icon
+     in two layers: launchers fill the lower layer of those with black if it
+     is transparent. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="48dp"
     android:height="48dp"
@@ -11,6 +13,13 @@
         android:pivotX="36"
         android:pivotY="36"
         android:rotation="30">
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#2B2F3A"
+            android:strokeWidth="7.5"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M30,24 L30,48 A6,6 0 0 0 42,48 L42,18 A9,9 0 0 0 24,18 L24,50 A12,12 0 0 0 48,50 L48,22" />
         <path
             android:fillColor="#00000000"
             android:strokeColor="#FFFFFF"
