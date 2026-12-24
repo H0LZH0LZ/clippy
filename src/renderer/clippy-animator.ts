@@ -96,6 +96,12 @@ const MIN_CURSOR_MOVE = 40;
 // Shorter than the last picture is shown, so nothing is missing.
 const END_MARGIN = 50;
 const MAX_END_MARGIN_SHARE = 0.2;
+// Animations that are cut off earlier, in milliseconds. After Clippy has
+// arrived on the bicycle and stands there, the pictures show him vanish to a
+// pair of eyes and grow again. He simply stays where he is instead.
+const ENDS_EARLY: Record<string, number> = {
+  Greeting: 3490,
+};
 
 export type Offset = { x: number; y: number };
 
@@ -239,6 +245,7 @@ export class ClippyAnimator {
     this.timer = setTimeout(
       onEnd,
       length ??
+        ENDS_EARLY[key] ??
         animation.length -
           Math.min(END_MARGIN, animation.length * MAX_END_MARGIN_SHARE),
     );
