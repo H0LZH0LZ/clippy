@@ -27,30 +27,23 @@ public class OverlayPlugin extends Plugin {
     @Override
     public void load() {
         OverlayService.setAppVisible(true);
-        announce(getActivity().getIntent());
-    }
-
-    @Override
-    protected void handleOnNewIntent(Intent intent) {
-        super.handleOnNewIntent(intent);
-        announce(intent);
     }
 
     /**
-     * Tell the interface how it was opened: as the whole app, or by a tap on
-     * the character as a speech bubble over another app
+     * Tell the interface how it comes to the screen: as the whole app, or by
+     * a tap on the character as a speech bubble over another app. The service
+     * leaves a note for that. It does not travel with the intent, which
+     * Android does not always hand to an app that is only brought forward.
      */
-    private void announce(Intent intent) {
+    private void announce() {
         JSObject data = new JSObject();
-        boolean isCompact = intent != null && intent.getBooleanExtra(OverlayService.EXTRA_COMPACT, false);
+        float[] place = OverlayService.takeCompactPlace();
 
-        data.put("compact", isCompact);
+        data.put("compact", place != null);
 
-        if (isCompact) {
-            data.put("x", intent.getFloatExtra(OverlayService.EXTRA_X, 0));
-            data.put("y", intent.getFloatExtra(OverlayService.EXTRA_Y, 0));
-            // Only once: the app may be created again with the same intent
-            intent.removeExtra(OverlayService.EXTRA_COMPACT);
+        if (place != null) {
+            data.put("x", place[0]);
+            data.put("y", place[1]);
         }
 
         notifyListeners("open", data, true);
@@ -163,16 +156,11 @@ public class OverlayPlugin extends Plugin {
     @Override
     protected void handleOnStart() {
         OverlayService.setAppVisible(true);
+        announce();
     }
 
     @Override
     protected void handleOnStop() {
         OverlayService.setAppVisible(false);
-
-        // Opened from the list of apps it is the whole app again
-        JSObject data = new JSObject();
-
-        data.put("compact", false);
-        notifyListeners("open", data, true);
     }
 }

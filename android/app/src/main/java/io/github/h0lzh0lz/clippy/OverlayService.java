@@ -15,6 +15,7 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.IBinder;
+import android.os.SystemClock;
 import android.provider.Settings;
 import android.util.DisplayMetrics;
 import android.util.TypedValue;
@@ -46,10 +47,6 @@ public class OverlayService extends Service {
 
     static final String EXTRA_ZOOM = "zoom";
     static final String EXTRA_PAUSE = "pause";
-    // Open the app as a speech bubble over what is on screen, at this place
-    static final String EXTRA_COMPACT = "compact";
-    static final String EXTRA_X = "x";
-    static final String EXTRA_Y = "y";
 
     private static final String ACTION_HIDE = "io.github.h0lzh0lz.clippy.HIDE_OVERLAY";
     private static final String PAGE = "https://appassets.androidplatform.net/assets/public/overlay.html";
@@ -71,6 +68,13 @@ public class OverlayService extends Service {
     private static OverlayService instance;
     private static boolean isAppVisible = true;
     private static boolean wasStoppedByUser = false;
+    // Set by a tap on the character: the app opens as a speech bubble over
+    // what is on screen, with the character at this place
+    private static float[] compactPlace;
+    private static long compactPlaceSetAt;
+    // If the app does not come up in this time, Android has not let it. A
+    // later start from the list of apps is then the whole app.
+    private static final long COMPACT_PLACE_TIME = 5000;
 
     private WindowManager windowManager;
     private WindowManager.LayoutParams params;
@@ -93,6 +97,19 @@ public class OverlayService extends Service {
         wasStoppedByUser = false;
 
         return result;
+    }
+
+    /**
+     * Where the character was tapped, or null if the app was opened another
+     * way. Only told once.
+     */
+    static float[] takeCompactPlace() {
+        float[] result = compactPlace;
+        boolean isFresh = SystemClock.elapsedRealtime() - compactPlaceSetAt < COMPACT_PLACE_TIME;
+
+        compactPlace = null;
+
+        return isFresh ? result : null;
     }
 
     static void setAppVisible(boolean isVisible) {
@@ -361,14 +378,14 @@ public class OverlayService extends Service {
         Intent intent = new Intent(this, MainActivity.class);
 
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
-        intent.putExtra(EXTRA_COMPACT, true);
-        intent.putExtra(EXTRA_X, params.x / density);
-        intent.putExtra(EXTRA_Y, params.y / density);
+        compactPlace = new float[] { params.x / density, params.y / density };
+        compactPlaceSetAt = SystemClock.elapsedRealtime();
 
         try {
             startActivity(intent);
         } catch (Exception error) {
             // Android did not allow it. The notification opens the app as well.
+            compactPlace = null;
         }
     }
 
