@@ -32,6 +32,9 @@ const BACKGROUND_OUTPUT_TOKENS = 2000;
 const BACKGROUND_TIMEOUT = 30 * 1000;
 const MODEL_CACHE_MS = 10 * 60 * 1000;
 const MAX_LISTED_MODELS = 200;
+// How long an answer waits for the list of models to show a name instead of
+// an id below it
+const MODEL_LABEL_TIMEOUT = 2000;
 // Gemini lists many models that cannot hold a text chat
 const GEMINI_NON_CHAT =
   /embedding|imagen|image|tts|audio|live|veo|aqa|robotics|computer-use/i;
@@ -270,7 +273,7 @@ export class CloudEngine {
             ok: true,
             text,
             provider: candidate,
-            model: this.getModelLabel(candidate, params.model),
+            model: await this.getModelLabel(candidate, params.model),
           };
         } catch (error) {
           if (controller.signal.aborted) {
@@ -424,10 +427,23 @@ export class CloudEngine {
   }
 
   /**
-   * The display name of a model if the provider's list has been loaded,
-   * otherwise its id.
+   * The display name of a model as the provider lists it, for example
+   * "Claude Haiku 5.5" for "claude-haiku-5-5". The list is loaded for it if
+   * it is not there, but an answer does not wait long for a name.
    */
-  private getModelLabel(provider: ChatProvider, modelId: string): string {
+  private async getModelLabel(
+    provider: ChatProvider,
+    modelId: string,
+  ): Promise<string> {
+    const cached = this.modelCache[provider];
+
+    if (!cached || Date.now() - cached.fetchedAt >= MODEL_CACHE_MS) {
+      await Promise.race([
+        this.listModels(provider),
+        new Promise((resolve) => setTimeout(resolve, MODEL_LABEL_TIMEOUT)),
+      ]);
+    }
+
     const known = this.modelCache[provider]?.models.find(
       (model) => model.id === modelId,
     );
