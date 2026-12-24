@@ -1,16 +1,21 @@
 package io.github.h0lzh0lz.clippy;
 
+import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.Configuration;
 import android.net.Uri;
 import android.provider.Settings;
+import android.speech.RecognizerIntent;
+import androidx.activity.result.ActivityResult;
 import androidx.core.content.ContextCompat;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import java.util.ArrayList;
 
 /**
  * Lets the interface show the character on top of other apps, see
@@ -104,6 +109,45 @@ public class OverlayPlugin extends Plugin {
         } catch (Exception error) {
             call.reject("The character could not be shown.", error);
         }
+    }
+
+    /**
+     * Voice input of the phone: its own window listens and hands back the text
+     */
+    @PluginMethod
+    public void listen(PluginCall call) {
+        Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, call.getString("language", "de-DE"));
+
+        try {
+            startActivityForResult(call, intent, "listenResult");
+        } catch (Exception error) {
+            call.reject("This phone has no voice input.", error);
+        }
+    }
+
+    @ActivityCallback
+    private void listenResult(PluginCall call, ActivityResult result) {
+        if (call == null) {
+            return;
+        }
+
+        JSObject data = new JSObject();
+        Intent intent = result.getData();
+        String text = "";
+
+        if (result.getResultCode() == Activity.RESULT_OK && intent != null) {
+            ArrayList<String> heard = intent.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+
+            if (heard != null && !heard.isEmpty()) {
+                text = heard.get(0);
+            }
+        }
+
+        data.put("text", text);
+        call.resolve(data);
     }
 
     @PluginMethod

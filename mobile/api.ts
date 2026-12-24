@@ -34,7 +34,13 @@ import { formatChat } from "../src/chat-export";
 import { CloudEngine } from "../src/cloud-engine";
 import { ChatStore } from "./chat-store";
 import { setSystemDark, isSystemDark } from "../src/renderer/system-theme";
-import { OpenedAs, onOpened, onSystemDarkKnown, syncOverlay } from "./overlay";
+import {
+  OpenedAs,
+  listen,
+  onOpened,
+  onSystemDarkKnown,
+  syncOverlay,
+} from "./overlay";
 
 // Set in vite.mobile.config.ts
 declare const __APP_VERSION__: string;
@@ -546,7 +552,30 @@ const api: ClippyApi = {
   onSetBubbleView: (callback) => (onSetBubbleView = callback),
   offSetBubbleView: () => (onSetBubbleView = undefined),
   popupAppMenu: nothing,
-  startVoiceInput: async () => false,
+  // The microphone in the message field: the voice input of the phone
+  // listens, and what it understood is added to the message
+  startVoiceInput: async () => {
+    const text = await listen(getLanguage() === "de" ? "de-DE" : "en-US");
+    const field =
+      frame.contentDocument?.querySelector<HTMLTextAreaElement>(".chat-input");
+
+    if (text && field) {
+      const view = frame.contentWindow as Window & typeof globalThis;
+      const value = field.value.trim()
+        ? `${field.value.trimEnd()} ${text}`
+        : text;
+
+      // React only notices a new value that is set like this
+      Object.getOwnPropertyDescriptor(
+        view.HTMLTextAreaElement.prototype,
+        "value",
+      )?.set?.call(field, value);
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+
+    // Nothing stays open that would have to be closed again
+    return false;
+  },
   stopVoiceInput: async () => false,
   isStartedByUser: async () => true,
   getCursorOffset: async () => null,

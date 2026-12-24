@@ -89,3 +89,17 @@ html:not([data-overlay="on"]) .speech-bubble .close-button {
 .speech-bubble .speech-bubble-header .new-chat-button {
   margin-left: 0;
 }
+
+/* The microphone in the message field, large enough for a finger */
+.speech-bubble .chat-field button.voice-button,
+.speech-bubble .chat-field button.voice-button:hover,
+.speech-bubble .chat-field button.voice-button:active {
+  right: 1px;
+  bottom: calc((var(--row-height) - 30px) / 2);
+  width: 30px;
+  height: 30px;
+}
+
+.speech-bubble .chat-field .chat-input {
+  padding-right: 34px;
+}

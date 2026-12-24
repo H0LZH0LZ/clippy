@@ -1,12 +1,14 @@
 import { useCallback } from "react";
 
 import { animator } from "../clippy-animation-helpers";
+import { IS_ANDROID_APP } from "../clippyApi";
 import { stopSpeaking } from "../speech";
 import { toggleVoiceInput } from "../voice-timeout";
 import { useChat } from "../contexts/ChatContext";
 import { useTranslation } from "../contexts/useTranslation";
 
-// Voice typing is a Windows feature
+// Voice typing is a Windows feature. The Android app asks the voice input
+// of the phone instead.
 const IS_WINDOWS = navigator.userAgent.includes("Windows");
 
 /**
@@ -27,7 +29,7 @@ export function VoiceButton() {
   }, []);
 
   // Without an API key there is no message field to talk into
-  if (!IS_WINDOWS || !activeProvider) {
+  if (!(IS_WINDOWS || IS_ANDROID_APP) || !activeProvider) {
     return null;
   }
 

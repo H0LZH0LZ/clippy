@@ -21,6 +21,7 @@ type OverlayPlugin = {
     stoppedByUser: boolean;
   }>;
   requestPermission: () => Promise<void>;
+  listen: (options: { language: string }) => Promise<{ text: string }>;
   start: (options: { zoom: number; pause: number }) => Promise<void>;
   stop: () => Promise<void>;
 };
@@ -31,6 +32,20 @@ type OverlayPlugin = {
 export type OpenedAs = { compact: boolean; x?: number; y?: number };
 
 const Overlay = registerPlugin<OverlayPlugin>("Overlay");
+
+/**
+ * Let the voice input of the phone listen. Returns what it understood, or
+ * nothing if it was closed.
+ */
+export async function listen(language: string): Promise<string> {
+  try {
+    return (await Overlay.listen({ language })).text || "";
+  } catch (error) {
+    console.warn("Voice input did not work", error);
+
+    return "";
+  }
+}
 
 export function onOpened(listener: (how: OpenedAs) => void) {
   Overlay.addListener("open", listener).catch((): void => undefined);
