@@ -13,9 +13,7 @@ import android.graphics.Color;
 import android.graphics.PixelFormat;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
-import android.os.Handler;
 import android.os.IBinder;
-import android.os.Looper;
 import android.provider.Settings;
 import android.util.DisplayMetrics;
 import android.util.TypedValue;
@@ -37,7 +35,8 @@ import androidx.webkit.WebViewAssetLoader;
 /**
  * Shows the character on top of other apps while the app itself is not on
  * screen. It can be dragged anywhere. A tap opens the speech bubble over what
- * is on screen, a long press shows a button that hides the character.
+ * is on screen. While it is dragged a cross appears at the bottom of the
+ * screen, dropping it there hides the character.
  *
  * The picture is the page mobile/overlay.html in a small web view of its own,
  * so the animations are the same as in the app.
@@ -62,9 +61,11 @@ public class OverlayService extends Service {
     // From the corner of the screen, above the buttons of Android
     private static final int MARGIN_X = 8;
     private static final int MARGIN_Y = 96;
-    // The button that hides the character, and how long it stays
-    private static final int CLOSE_SIZE = 30;
-    private static final int CLOSE_TIME = 4000;
+    // The place at the bottom of the screen that hides the character when it
+    // is dropped there, and how close its middle has to come
+    private static final int CLOSE_SIZE = 56;
+    private static final int CLOSE_MARGIN = 40;
+    private static final int CLOSE_DISTANCE = 72;
 
     private static OverlayService instance;
     private static boolean isAppVisible = true;
@@ -74,13 +75,10 @@ public class OverlayService extends Service {
     private WindowManager.LayoutParams params;
     private FrameLayout view;
     private WebView webView;
-    private TextView closeButton;
-    private final Handler handler = new Handler(Looper.getMainLooper());
-    private final Runnable hideCloseButton = () -> {
-        if (closeButton != null) {
-            closeButton.setVisibility(View.GONE);
-        }
-    };
+    // Only on screen while the character is dragged
+    private TextView closeTarget;
+    private GradientDrawable closeCircle;
+    private boolean isOverCloseTarget;
     private float zoom = 0;
     private int pause = 0;
 
@@ -154,7 +152,7 @@ public class OverlayService extends Service {
 
     @Override
     public void onDestroy() {
-        handler.removeCallbacksAndMessages(null);
+        hideCloseTarget();
 
         if (view != null) {
             try {
@@ -166,7 +164,6 @@ public class OverlayService extends Service {
             webView.destroy();
             view = null;
             webView = null;
-            closeButton = null;
         }
 
         if (instance == this) {
@@ -241,25 +238,6 @@ public class OverlayService extends Service {
         view.addView(webView, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         view.addView(handle, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
 
-        // Appears in the corner after a long press and hides the character
-        GradientDrawable circle = new GradientDrawable();
-
-        circle.setShape(GradientDrawable.OVAL);
-        circle.setColor(0xE6202124);
-        closeButton = new TextView(this);
-        closeButton.setText("\u2715");
-        closeButton.setTextColor(Color.WHITE);
-        closeButton.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
-        closeButton.setGravity(Gravity.CENTER);
-        closeButton.setBackground(circle);
-        closeButton.setContentDescription(getString(R.string.overlay_hide));
-        closeButton.setVisibility(View.GONE);
-        closeButton.setOnClickListener(button -> {
-            wasStoppedByUser = true;
-            stopSelf();
-        });
-        view.addView(closeButton, new FrameLayout.LayoutParams(toPixels(CLOSE_SIZE), toPixels(CLOSE_SIZE), Gravity.TOP | Gravity.END));
-
         params = new WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
@@ -288,10 +266,8 @@ public class OverlayService extends Service {
             return;
         }
 
-        handler.removeCallbacks(hideCloseButton);
-        closeButton.setVisibility(View.GONE);
-
         if (isAppVisible) {
+            hideCloseTarget();
             view.setVisibility(View.GONE);
             webView.onPause();
         } else {
@@ -300,6 +276,80 @@ public class OverlayService extends Service {
             webView.onResume();
             view.setVisibility(View.VISIBLE);
         }
+    }
+
+    private void showCloseTarget() {
+        if (closeTarget != null) {
+            return;
+        }
+
+        closeCircle = new GradientDrawable();
+        closeCircle.setShape(GradientDrawable.OVAL);
+        closeTarget = new TextView(this);
+        closeTarget.setText("\u2715");
+        closeTarget.setTextColor(Color.WHITE);
+        closeTarget.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 22);
+        closeTarget.setGravity(Gravity.CENTER);
+        closeTarget.setBackground(closeCircle);
+        isOverCloseTarget = true;
+        setOverCloseTarget(false);
+
+        WindowManager.LayoutParams target = new WindowManager.LayoutParams(
+            toPixels(CLOSE_SIZE),
+            toPixels(CLOSE_SIZE),
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
+            PixelFormat.TRANSLUCENT
+        );
+
+        target.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
+        target.y = toPixels(CLOSE_MARGIN);
+
+        try {
+            windowManager.addView(closeTarget, target);
+        } catch (Exception error) {
+            closeTarget = null;
+        }
+    }
+
+    private void hideCloseTarget() {
+        if (closeTarget != null) {
+            try {
+                windowManager.removeView(closeTarget);
+            } catch (Exception error) {
+                // It was never added
+            }
+
+            closeTarget = null;
+        }
+
+        isOverCloseTarget = false;
+    }
+
+    /**
+     * Larger and red while letting go would hide the character
+     */
+    private void setOverCloseTarget(boolean isOver) {
+        if (closeTarget == null || isOver == isOverCloseTarget) {
+            return;
+        }
+
+        isOverCloseTarget = isOver;
+        closeCircle.setColor(isOver ? 0xF2C5221F : 0xCC202124);
+        closeTarget.setScaleX(isOver ? 1.2f : 1f);
+        closeTarget.setScaleY(isOver ? 1.2f : 1f);
+    }
+
+    /**
+     * Whether the middle of the character is at the place that hides it
+     */
+    private boolean isAtCloseTarget() {
+        DisplayMetrics screen = getResources().getDisplayMetrics();
+        // Both count from the bottom, the character also from the right
+        float x = screen.widthPixels - params.x - params.width / 2f - screen.widthPixels / 2f;
+        float y = params.y + params.height / 2f - toPixels(CLOSE_MARGIN + CLOSE_SIZE / 2f);
+
+        return Math.hypot(x, y) < toPixels(CLOSE_DISTANCE);
     }
 
     /**
@@ -363,13 +413,6 @@ public class OverlayService extends Service {
         private int startParamX;
         private int startParamY;
         private boolean isDragging;
-        private boolean isLongPress;
-        private final Runnable longPress = () -> {
-            isLongPress = true;
-            closeButton.setVisibility(View.VISIBLE);
-            handler.removeCallbacks(hideCloseButton);
-            handler.postDelayed(hideCloseButton, CLOSE_TIME);
-        };
 
         @Override
         public boolean onTouch(View handle, MotionEvent event) {
@@ -380,8 +423,6 @@ public class OverlayService extends Service {
                     startParamX = params.x;
                     startParamY = params.y;
                     isDragging = false;
-                    isLongPress = false;
-                    handler.postDelayed(longPress, ViewConfiguration.getLongPressTimeout());
 
                     return true;
                 case MotionEvent.ACTION_MOVE:
@@ -391,7 +432,7 @@ public class OverlayService extends Service {
 
                     if (!isDragging && Math.hypot(x, y) > slop) {
                         isDragging = true;
-                        handler.removeCallbacks(longPress);
+                        showCloseTarget();
                     }
 
                     if (isDragging) {
@@ -399,21 +440,28 @@ public class OverlayService extends Service {
                         params.y = startParamY + Math.round(y);
                         keepOnScreen();
                         windowManager.updateViewLayout(view, params);
+                        setOverCloseTarget(isAtCloseTarget());
                     }
 
                     return true;
                 case MotionEvent.ACTION_UP:
-                    handler.removeCallbacks(longPress);
-
-                    if (isDragging) {
+                    if (isDragging && isAtCloseTarget()) {
+                        // Dropped on the cross: back to where it was, for the next time
+                        params.x = startParamX;
+                        params.y = startParamY;
+                        hideCloseTarget();
+                        wasStoppedByUser = true;
+                        stopSelf();
+                    } else if (isDragging) {
+                        hideCloseTarget();
                         getSharedPreferences(PREFERENCES, MODE_PRIVATE).edit().putInt("x", params.x).putInt("y", params.y).apply();
-                    } else if (!isLongPress) {
+                    } else {
                         openApp();
                     }
 
                     return true;
                 case MotionEvent.ACTION_CANCEL:
-                    handler.removeCallbacks(longPress);
+                    hideCloseTarget();
 
                     return true;
                 default:
