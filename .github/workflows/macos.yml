@@ -5,6 +5,10 @@ name: Build for macOS
 # tries three times. As soon as both files are up to date, the other attempts
 # have nothing to do.
 #
+# A night without a free Mac is not an error: the builds may fail without
+# failing the run, and the last job decides. It lets the run fail only when a
+# build got a Mac and then broke.
+#
 # Each app is started and operated by a test before it is published, on a Mac of
 # its own kind: those with Apple silicon are the scarce ones, and the Intel
 # version does not have to wait for them. Can also be started by hand from the
@@ -60,6 +64,8 @@ jobs:
       matrix:
         arch: ${{ fromJSON(needs.look.outputs.archs) }}
     runs-on: ${{ matrix.arch == 'x64' && 'macos-15-intel' || 'macos-latest' }}
+    # Judged by the job "Result" below
+    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
         with:
@@ -100,3 +106,31 @@ jobs:
           name: Screenshots-macOS-${{ matrix.arch }}
           path: screenshots
           if-no-files-found: ignore
+
+  result:
+    name: Result
+    needs: [look, macos]
+    if: always() && needs.look.outputs.archs != '[]'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        # A build that never got a Mac has no runner and ran no step. One that
+        # started and failed is a real error.
+        run: |
+          jobs="$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs" --jq '.jobs[] | select(.name | startswith("macOS ")) | [.name, (.conclusion // "none"), ((.steps // []) | length), (.runner_name // "")] | @tsv')"
+          failed=0
+          while IFS=$'\t' read -r name conclusion steps runner; do
+            [ -n "$name" ] || continue
+            if [ "$conclusion" = success ]; then
+              echo "::notice title=$name::Built, tested and published"
+            elif [ "$steps" = 0 ] && [ -z "$runner" ]; then
+              echo "::notice title=$name::GitHub had no free Mac this time. The next run tries again."
+            else
+              echo "::error title=$name::The build failed ($conclusion). See the log of this job."
+              failed=1
+            fi
+          done <<< "$jobs"
+          exit "$failed"
