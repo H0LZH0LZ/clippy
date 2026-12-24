@@ -11,10 +11,23 @@
         <activity
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation|density"
             android:name=".MainActivity"
-            android:icon="@drawable/ic_launcher"
             android:label="@string/title_activity_main"
             android:theme="@style/AppTheme.NoActionBar"
             android:launchMode="singleTask"
+            android:exported="false" />
+
+        <!-- The entry in the list of apps, with the white icon. It only opens
+             the app and is gone again: the list of recent apps shows the icon
+             of what a task was started with, on a white plate, and that has
+             to be the icon of the app with its background. -->
+        <activity
+            android:name=".LauncherActivity"
+            android:icon="@drawable/ic_launcher"
+            android:label="@string/app_name"
+            android:theme="@android:style/Theme.NoDisplay"
+            android:taskAffinity="io.github.h0lzh0lz.clippy.launcher"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
             android:exported="true">
 
             <intent-filter>
