@@ -1,23 +1,39 @@
 name: Build for macOS
 
 # Builds the latest published version for macOS once a night, if there is a new
-# one. GitHub has few free Macs and gives up after 15 minutes of waiting, so it
-# tries three times. As soon as both files are up to date, the other attempts
-# have nothing to do.
+# one. GitHub has few free Macs, so it tries three times. As soon as both files
+# are up to date, the other attempts have nothing to do.
 #
-# A night without a free Mac is not an error: the builds may fail without
-# failing the run, and the last job decides. It lets the run fail only when a
-# build got a Mac and then broke.
+# A run without an architecture only looks what is missing and starts one run
+# of this workflow per architecture. Each of those builds on a Mac of its own
+# kind: those with Apple silicon are the scarce ones, and the Intel version
+# does not have to wait for them. The app is started and operated by a test
+# before it is published.
 #
-# Each app is started and operated by a test before it is published, on a Mac of
-# its own kind: those with Apple silicon are the scarce ones, and the Intel
-# version does not have to wait for them. Can also be started by hand from the
-# Actions tab.
+# A night without a free Mac is not an error. GitHub fails a run whose job got
+# no machine after 15 minutes, and nothing in a workflow can turn that into a
+# success. So a second job watches the build and cancels the run shortly
+# before, if the build is still waiting. Such a run ends as cancelled. A run
+# fails only when a build got a Mac and then broke.
+#
+# Can also be started by hand from the Actions tab, with or without an
+# architecture.
+
+run-name: ${{ inputs.arch && format('macOS {0} {1}', inputs.arch, inputs.version) || 'Build for macOS' }}
 
 on:
   schedule:
     - cron: "23 1,3,5 * * *"
   workflow_dispatch:
+    inputs:
+      arch:
+        description: "Architecture to build (arm64 or x64). Empty: build what is missing."
+        required: false
+        default: ""
+      version:
+        description: Version to build, set by the run that looks for new versions
+        required: false
+        default: ""
   push:
     branches:
       - main
@@ -26,46 +42,63 @@ on:
 
 permissions:
   contents: write
+  # To start the runs per architecture and to cancel one that gets no Mac
+  actions: write
 
+# One run per architecture at a time
 concurrency:
-  group: macos
+  group: macos-${{ inputs.arch || 'look' }}
 
 jobs:
   look:
     name: Look for a new version
+    if: ${{ !inputs.arch }}
     runs-on: ubuntu-latest
-    outputs:
-      version: ${{ steps.look.outputs.version }}
-      archs: ${{ steps.look.outputs.archs }}
     steps:
-      - id: look
-        env:
+      - env:
           GH_TOKEN: ${{ github.token }}
         # The name of the release has the version of the Windows app, the labels
         # of the files have their own
         run: |
           release="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/windows-latest")"
           version="$(jq -r .name <<< "$release" | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')"
-          archs="[]"
+          archs=""
           for entry in arm64:Apple-Silicon x64:Intel; do
             label="$(jq -r --arg name "Clippy-macOS-${entry#*:}.zip" '.assets[] | select(.name == $name) | .label' <<< "$release")"
-            [ "$label" = "macOS $version" ] || archs="$(jq -c --arg arch "${entry%%:*}" '. + [$arch]' <<< "$archs")"
+            [ "$label" = "macOS $version" ] || archs="$archs ${entry%%:*}"
           done
-          echo "::notice title=macOS::Latest version: $version, to build: $archs"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "archs=$archs" >> "$GITHUB_OUTPUT"
+          echo "::notice title=macOS::Latest version: $version, to build:${archs:- nothing}"
+          for arch in $archs; do
+            gh workflow run macos.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f arch="$arch" -f version="$version"
+          done
+
+  watch:
+    name: Wait for a Mac
+    if: ${{ inputs.arch }}
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        # A build that has a machine has the name of its runner. GitHub gives
+        # up after 15 minutes, this gives up after 13.
+        run: |
+          for attempt in $(seq 1 52); do
+            sleep 15
+            runner="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs" --jq '.jobs[] | select(.name | startswith("macOS ")) | .runner_name // ""' || true)"
+            if [ -n "$runner" ]; then
+              echo "The build runs on: $runner"
+              exit 0
+            fi
+          done
+          echo "::notice title=macOS ${{ inputs.arch }}::GitHub had no free Mac this time. The next run tries again."
+          gh run cancel "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY"
+          # Until the cancellation arrives
+          sleep 120
 
   macos:
-    name: macOS ${{ matrix.arch }}
-    needs: look
-    if: needs.look.outputs.archs != '[]'
-    strategy:
-      fail-fast: false
-      matrix:
-        arch: ${{ fromJSON(needs.look.outputs.archs) }}
-    runs-on: ${{ matrix.arch == 'x64' && 'macos-15-intel' || 'macos-latest' }}
-    # Judged by the job "Result" below
-    continue-on-error: true
+    name: macOS ${{ inputs.arch }}
+    if: ${{ inputs.arch }}
+    runs-on: ${{ inputs.arch == 'x64' && 'macos-15-intel' || 'macos-latest' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -77,13 +110,13 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Set the version
-        run: npm version "${{ needs.look.outputs.version }}" --no-git-tag-version --allow-same-version
+        run: npm version "${{ inputs.version }}" --no-git-tag-version --allow-same-version
       - name: Build, test and publish
         env:
           GH_TOKEN: ${{ github.token }}
-          ARCH: ${{ matrix.arch }}
-          VERSION: ${{ needs.look.outputs.version }}
-          FILE: Clippy-macOS-${{ matrix.arch == 'arm64' && 'Apple-Silicon' || 'Intel' }}.zip
+          ARCH: ${{ inputs.arch }}
+          VERSION: ${{ inputs.version }}
+          FILE: Clippy-macOS-${{ inputs.arch == 'arm64' && 'Apple-Silicon' || 'Intel' }}.zip
         run: |
           npm run package -- --arch="$ARCH"
           app="$(find out -maxdepth 2 -name 'Clippy.app' | head -n 1)"
@@ -103,34 +136,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Screenshots-macOS-${{ matrix.arch }}
+          name: Screenshots-macOS-${{ inputs.arch }}
           path: screenshots
           if-no-files-found: ignore
-
-  result:
-    name: Result
-    needs: [look, macos]
-    if: always() && needs.look.outputs.archs != '[]'
-    runs-on: ubuntu-latest
-    permissions:
-      actions: read
-    steps:
-      - env:
-          GH_TOKEN: ${{ github.token }}
-        # A build that never got a Mac has no runner and ran no step. One that
-        # started and failed is a real error.
-        run: |
-          jobs="$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs" --jq '.jobs[] | select(.name | startswith("macOS ")) | [.name, (.conclusion // "none"), ((.steps // []) | length), (.runner_name // "")] | @tsv')"
-          failed=0
-          while IFS=$'\t' read -r name conclusion steps runner; do
-            [ -n "$name" ] || continue
-            if [ "$conclusion" = success ]; then
-              echo "::notice title=$name::Built, tested and published"
-            elif [ "$steps" = 0 ] && [ -z "$runner" ]; then
-              echo "::notice title=$name::GitHub had no free Mac this time. The next run tries again."
-            else
-              echo "::error title=$name::The build failed ($conclusion). See the log of this job."
-              failed=1
-            fi
-          done <<< "$jobs"
-          exit "$failed"
