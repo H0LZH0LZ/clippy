@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A speech bubble as a white outline with nothing behind it. A plain
+     picture instead of an icon in two layers: launchers fill the lower layer
+     of those with black if it is transparent. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="72"
+    android:viewportHeight="72">
+    <group
+        android:translateX="-18"
+        android:translateY="-18">
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="4.5"
+            android:strokeLineJoin="round"
+            android:pathData="M33,27 L75,27 A10,10 0 0 1 85,37 L85,61 A10,10 0 0 1 75,71 L71,71 L73,84 L57,71 L33,71 A10,10 0 0 1 23,61 L23,37 A10,10 0 0 1 33,27 Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M39,49 m-4,0 a4,4 0 1 0 8,0 a4,4 0 1 0 -8,0 M54,49 m-4,0 a4,4 0 1 0 8,0 a4,4 0 1 0 -8,0 M69,49 m-4,0 a4,4 0 1 0 8,0 a4,4 0 1 0 -8,0" />
+    </group>
+</vector>
