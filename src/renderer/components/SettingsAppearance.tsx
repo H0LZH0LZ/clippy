@@ -11,7 +11,7 @@ import {
   getBubbleAppearance,
   getClippyZoom,
 } from "../../sharedState";
-import { clippyApi } from "../clippyApi";
+import { clippyApi, IS_ANDROID_APP } from "../clippyApi";
 import { stopSpeaking } from "../speech";
 import { useSharedState } from "../contexts/SharedStateContext";
 import { Checkbox } from "./Checkbox";
@@ -210,7 +210,8 @@ export const SettingsAppearance: React.FC = () => {
           <span className="slider-value">{zoom} %</span>
         </div>
       </fieldset>
-      <fieldset>
+      {/* The web view of Android has no voices */}
+      <fieldset hidden={IS_ANDROID_APP}>
         <legend>{t("appearance.speech")}</legend>
         <Checkbox
           id="readAloud"
@@ -225,7 +226,7 @@ export const SettingsAppearance: React.FC = () => {
           }}
         />
       </fieldset>
-      <fieldset>
+      <fieldset hidden={IS_ANDROID_APP}>
         <legend>{t("appearance.startup")}</legend>
         <Checkbox
           id="openAtLogin"
@@ -244,7 +245,7 @@ export const SettingsAppearance: React.FC = () => {
           }}
         />
       </fieldset>
-      <fieldset>
+      <fieldset hidden={IS_ANDROID_APP}>
         <legend>{t("appearance.window")}</legend>
         <Checkbox
           id="clippyAlwaysOnTop"

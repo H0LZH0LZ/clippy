@@ -93,3 +93,6 @@ out/
 
 trusted-signing-metadata.json
 Microsoft.Trusted.Signing.Client
+
+# The Android app: built by vite.mobile.config.ts
+mobile/dist

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A speech bubble. Kept inside the middle 66 of 108, which every icon shape shows. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFF8DC"
+        android:strokeColor="#4D4A3F"
+        android:strokeWidth="3"
+        android:strokeLineJoin="round"
+        android:pathData="M35,33 L73,33 A8,8 0 0 1 81,41 L81,61 A8,8 0 0 1 73,69 L69,69 L71,80 L58,69 L35,69 A8,8 0 0 1 27,61 L27,41 A8,8 0 0 1 35,33 Z" />
+    <path
+        android:fillColor="#4D4A3F"
+        android:pathData="M41,51 m-3.2,0 a3.2,3.2 0 1 0 6.4,0 a3.2,3.2 0 1 0 -6.4,0 M54,51 m-3.2,0 a3.2,3.2 0 1 0 6.4,0 a3.2,3.2 0 1 0 -6.4,0 M67,51 m-3.2,0 a3.2,3.2 0 1 0 6.4,0 a3.2,3.2 0 1 0 -6.4,0" />
+</vector>

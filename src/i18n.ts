@@ -116,7 +116,7 @@ const en = {
     "No keychain available: the key is kept only until Clippy quits.",
   "provider.geminiKeyPlaceholder": "Paste your Gemini API key",
   "provider.storageNote":
-    "Keys are stored encrypted on this computer only. Your messages go to the chosen provider, which bills the usage to your account there.",
+    "Keys are stored encrypted on this device only. Your messages go to the chosen provider, which bills the usage to your account there.",
 
   // Setup guide
   "setup.welcome": "Welcome to Clippy!",
@@ -320,7 +320,7 @@ const de: Record<TranslationKey, string> = {
     "Kein Schlüsselbund verfügbar: Der Schlüssel bleibt nur erhalten, bis Clippy beendet wird.",
   "provider.geminiKeyPlaceholder": "Gemini-API-Schlüssel einfügen",
   "provider.storageNote":
-    "Schlüssel werden verschlüsselt und nur auf diesem Computer gespeichert. Deine Nachrichten gehen an den gewählten Anbieter, der die Nutzung über dein Konto dort abrechnet.",
+    "Schlüssel werden verschlüsselt und nur auf diesem Gerät gespeichert. Deine Nachrichten gehen an den gewählten Anbieter, der die Nutzung über dein Konto dort abrechnet.",
 
   "setup.welcome": "Willkommen bei Clippy!",
   "setup.homage":

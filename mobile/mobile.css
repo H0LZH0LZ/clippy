@@ -1,0 +1,70 @@
+/* Also copied into the frame of the speech bubble by WindowPortal.tsx */
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* What a computer shows as the desktop behind the character */
+html[data-color="yellow"] {
+  background: #f1ead2;
+}
+
+html[data-color="white"] {
+  background: #e9e7e1;
+}
+
+html[data-color="darkgray"] {
+  background: #17181a;
+}
+
+body {
+  background: transparent;
+}
+
+#root {
+  position: fixed;
+  right: calc(14px + env(safe-area-inset-right, 0px));
+  bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+  width: 124px;
+  height: 93px;
+  /* Set to the size of the character, also makes this box the "window" */
+  transform: scale(1);
+  transform-origin: bottom right;
+}
+
+#bubble {
+  position: fixed;
+  right: 0;
+  border: 0;
+  background: transparent;
+  color-scheme: light;
+  transform-origin: bottom right;
+}
+
+/* Phones zoom into fields with smaller text */
+.speech-bubble
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+.speech-bubble textarea,
+.speech-bubble select {
+  font-size: max(16px, 1em);
+}
+
+/* Large enough for a finger */
+.speech-bubble button,
+.speech-bubble select {
+  min-height: 36px;
+}
+
+/* The web view of Android has no voices to read an answer aloud */
+.speech-bubble .speak-button {
+  display: none !important;
+}
+
+/* Settings that only make sense on a computer */
+.speech-bubble [hidden] {
+  display: none !important;
+}

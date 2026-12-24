@@ -16,6 +16,8 @@ import type { BubbleView } from "./contexts/BubbleViewContext";
 import type { ClippyEvent } from "../clippy-events";
 
 export type ClippyApi = {
+  // Only set where the app does not run on a computer
+  platform?: "android";
   // Window
   toggleChatWindow: () => Promise<void>;
   minimizeChatWindow: () => Promise<void>;
@@ -107,3 +109,6 @@ declare global {
 }
 
 export const clippyApi = window["clippy"];
+
+// The app for phones: no windows, no start with the system, no tray
+export const IS_ANDROID_APP = clippyApi?.platform === "android";

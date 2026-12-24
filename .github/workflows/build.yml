@@ -1,7 +1,7 @@
 name: Build installers
 
-# Builds unsigned installers for Windows and Linux for this fork, macos.yml does
-# the same for macOS once a night. The
+# Builds unsigned installers for Windows and Linux and the app for Android
+# (see mobile/ and android/) for this fork. The desktop
 # apps are started and operated by a test before they are published, the
 # screenshots of it are attached to the run.
 # Runs when main changes, when a version tag is pushed, or when started by
@@ -171,3 +171,73 @@ jobs:
         run: |
           version="$(node -p "require('./package.json').version")"
           gh release upload windows-latest "Clippy-Linux-x64.deb#Linux deb $version" "Clippy-Linux-x64.rpm#Linux rpm $version" --clobber
+
+  android:
+    name: Android app
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          # The tool that prepares the Android project needs this one
+          node-version: 24.x
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - name: Set the version
+        # The same one as the desktop apps of this run
+        run: npm version "$(node -p "require('./package.json').version.split('.').slice(0, 2).join('.')").$((GITHUB_RUN_NUMBER - FIRST_RUN))" --no-git-tag-version --allow-same-version
+      - name: Build the interface
+        run: |
+          bash tools/report.sh "Interface" npx vite build --config vite.mobile.config.ts
+          npx cap sync android
+      - name: Signing key
+        # An app can only be installed over an older one if both are signed
+        # with the same key. It comes from the secrets ANDROID_KEYSTORE (the
+        # file, base64) and ANDROID_KEYSTORE_PASSWORD, with the alias "clippy".
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+          PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          file="$RUNNER_TEMP/clippy.jks"
+          if [ -n "$KEYSTORE" ] && [ -n "$PASSWORD" ]; then
+            echo "$KEYSTORE" | base64 -d > "$file"
+          else
+            PASSWORD="$(openssl rand -hex 16)"
+            keytool -genkeypair -keystore "$file" -storepass "$PASSWORD" -keypass "$PASSWORD" -alias clippy -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Clippy" > /dev/null
+            echo "::warning::No signing key is set up. This app is signed with a key made for this run only, so it cannot be installed over an older version without removing that one first."
+          fi
+          echo "::add-mask::$PASSWORD"
+          echo "ANDROID_KEYSTORE_FILE=$file" >> "$GITHUB_ENV"
+          echo "ANDROID_KEYSTORE_PASSWORD=$PASSWORD" >> "$GITHUB_ENV"
+      - name: Build the app
+        working-directory: android
+        run: |
+          bash ../tools/report.sh "App" ./gradlew --no-daemon assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk ../Clippy-Android.apk
+      - name: Check the app
+        # Signed, with the right name and version, and with the interface in it
+        run: |
+          tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)"
+          version="$(node -p "require('./package.json').version")"
+          "$tools/apksigner" verify --print-certs Clippy-Android.apk | head -n 3
+          "$tools/aapt2" dump badging Clippy-Android.apk | head -n 1 | tee badging.txt
+          grep -q "name='io.github.h0lzh0lz.clippy'" badging.txt
+          grep -q "versionName='$version'" badging.txt
+          unzip -l Clippy-Android.apk | grep -q "assets/public/index.html"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Clippy-Android
+          path: Clippy-Android.apk
+          if-no-files-found: error
+      - name: Publish
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # The label tells installed apps which version the file has
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          gh release upload windows-latest "Clippy-Android.apk#Android apk $version" --clobber

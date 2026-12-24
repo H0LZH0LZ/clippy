@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 import { Language } from "../../i18n";
 import { UpdateStatus, Versions } from "../../types/interfaces";
-import { clippyApi } from "../clippyApi";
+import { clippyApi, IS_ANDROID_APP } from "../clippyApi";
 import { useSharedState } from "../contexts/SharedStateContext";
 import { useTranslation } from "../contexts/useTranslation";
 import { Checkbox } from "./Checkbox";
@@ -27,7 +27,9 @@ const FORK = <Link href={FORK_URL}>{FORK_URL}</Link>;
 const ORIGINAL = (
   <Link href="https://github.com/felixrieseberg/clippy">Felix Rieseberg</Link>
 );
-const ELECTRON = <Link href="https://github.com/electron/electron">Electron</Link>;
+const ELECTRON = (
+  <Link href="https://github.com/electron/electron">Electron</Link>
+);
 const ILLUSTRATOR = (
   <Link href="https://www.kevanatteberry.com/">Kevan Atteberry</Link>
 );
@@ -52,17 +54,23 @@ const Updates: React.FC = () => {
 
   return (
     <>
-      <Checkbox
-        id="autoUpdate"
-        label={t(IS_WINDOWS ? "update.auto" : "update.announce")}
-        checked={settings.autoUpdate !== false}
-        onChange={(checked) => {
-          clippyApi.setState("settings.autoUpdate", checked);
-        }}
-      />
+      {!IS_ANDROID_APP && (
+        <Checkbox
+          id="autoUpdate"
+          label={t(IS_WINDOWS ? "update.auto" : "update.announce")}
+          checked={settings.autoUpdate !== false}
+          onChange={(checked) => {
+            clippyApi.setState("settings.autoUpdate", checked);
+          }}
+        />
+      )}
       <div className="button-row is-even">
         <button disabled={isBusy} onClick={() => clippyApi.checkForUpdates()}>
-          {t("update.check")}
+          {t(
+            IS_ANDROID_APP && status?.state === "available"
+              ? "update.openPage"
+              : "update.check",
+          )}
         </button>
       </div>
       {status && (
@@ -102,8 +110,8 @@ const SECTIONS: Record<Language, (versions: Partial<Versions>) => Section[]> = {
       content: (
         <>
           <p>
-            Clippy {versions.clippy || "–"} mit Electron{" "}
-            {versions.electron || "–"}
+            Clippy {versions.clippy || "–"}
+            {versions.electron && ` mit Electron ${versions.electron}`}
           </p>
           <Updates />
         </>
@@ -133,8 +141,8 @@ const SECTIONS: Record<Language, (versions: Partial<Versions>) => Section[]> = {
             {ELECTRON}.
           </p>
           <p>
-            Die Figur, auf Deutsch Karl Klammer, hat {ILLUSTRATOR} für die Office-Assistenten von Microsoft
-            gezeichnet.
+            Die Figur, auf Deutsch Karl Klammer, hat {ILLUSTRATOR} für die
+            Office-Assistenten von Microsoft gezeichnet.
           </p>
         </>
       ),
@@ -157,8 +165,8 @@ const SECTIONS: Record<Language, (versions: Partial<Versions>) => Section[]> = {
       content: (
         <>
           <p>
-            Clippy {versions.clippy || "–"} with Electron{" "}
-            {versions.electron || "–"}
+            Clippy {versions.clippy || "–"}
+            {versions.electron && ` with Electron ${versions.electron}`}
           </p>
           <Updates />
         </>
@@ -225,7 +233,7 @@ export const SettingsAbout: React.FC = () => {
           {content}
         </fieldset>
       ))}
-      <Configuration />
+      {!IS_ANDROID_APP && <Configuration />}
     </div>
   );
 };
