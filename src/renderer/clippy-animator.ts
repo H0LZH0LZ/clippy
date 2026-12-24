@@ -90,6 +90,12 @@ const GESTURE_CHANCE = 0.2;
 // last look, to be interesting
 const MIN_CURSOR_DISTANCE = 100;
 const MIN_CURSOR_MOVE = 40;
+// The pictures repeat themselves. An animation is replaced this long before
+// its end, or its first picture would flash up again while the next one is
+// put on screen: for the arrival on the bicycle that is an empty picture.
+// Shorter than the last picture is shown, so nothing is missing.
+const END_MARGIN = 50;
+const MAX_END_MARGIN_SHARE = 0.2;
 
 export type Offset = { x: number; y: number };
 
@@ -230,7 +236,12 @@ export class ClippyAnimator {
     this.clear();
     this.currentKey = key;
     this.listener?.(animation);
-    this.timer = setTimeout(onEnd, length ?? animation.length);
+    this.timer = setTimeout(
+      onEnd,
+      length ??
+        animation.length -
+          Math.min(END_MARGIN, animation.length * MAX_END_MARGIN_SHARE),
+    );
   }
 
   private clear() {

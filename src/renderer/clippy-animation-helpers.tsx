@@ -24,3 +24,17 @@ export const animator = new ClippyAnimator({
   emptyAnimation: EMPTY_ANIMATION,
   getCursorOffset: () => clippyApi.getCursorOffset(),
 });
+
+// The next animation has to be on screen the moment the last one ends, so
+// all of them are loaded and unpacked before they are needed. The list keeps
+// them from being thrown away again.
+const loaded = Object.values(ANIMATIONS).map(({ src }) => {
+  const image = new Image();
+
+  image.src = src;
+  image.decode?.().catch((): void => undefined);
+
+  return image;
+});
+
+export const LOADED_ANIMATIONS = loaded.length;
