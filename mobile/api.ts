@@ -290,6 +290,26 @@ function getInsets() {
 
 const getScale = () => Math.min(1, window.innerWidth / CHAT_WIDTH);
 
+// The page gets shorter while the keyboard is open. Its full height is the
+// tallest one seen at this width.
+let fullSize = { width: window.innerWidth, height: window.innerHeight };
+
+let restingInset = 0;
+
+function getKeyboardHeight() {
+  if (
+    window.innerWidth !== fullSize.width ||
+    window.innerHeight > fullSize.height
+  ) {
+    fullSize = { width: window.innerWidth, height: window.innerHeight };
+  }
+
+  const missing = fullSize.height - window.innerHeight;
+
+  // Smaller changes are bars of the system that come and go
+  return missing > 100 ? missing : 0;
+}
+
 /**
  * Where the character stands, counted from the right and from the bottom of
  * the page: in its corner, or where it was on top of the other app. There the
@@ -312,32 +332,44 @@ function getCharacterPlace() {
     insets.right,
     Math.min((compact.x || 0) + insets.right, window.innerWidth - width),
   );
-  const bottom = Math.max(
-    insets.bottom,
+  // The keyboard takes the lower part of the page away. Everything here
+  // counts from the bottom of the whole screen first, so the character
+  // stays where it is on the screen when the keyboard opens.
+  const keyboard = getKeyboardHeight();
+  const screenHeight = window.innerHeight + keyboard;
+
+  // The buttons of Android, which the keyboard also covers
+  if (!keyboard) {
+    restingInset = insets.bottom;
+  }
+
+  const onScreen = Math.max(
+    restingInset,
     Math.min(
-      (compact.y || 0) + insets.bottom,
-      window.innerHeight - insets.top - height,
+      (compact.y || 0) + restingInset,
+      screenHeight - insets.top - height,
     ),
   );
-  const isBelow = bottom + height / 2 > window.innerHeight / 2;
-  // The bubble needs room on its side of the character, which the keyboard
-  // can take away
-  const room = COMPACT_MIN_ROOM * getScale();
+  const isBelow = onScreen + height / 2 > screenHeight / 2;
+  // What the bubble needs on its side of the character: as much as it has
+  // asked for, within limits
+  const room =
+    Math.max(
+      CHAT_WINDOW_MIN_HEIGHT,
+      Math.min(COMPACT_MIN_ROOM, requestedHeight || COMPACT_MIN_ROOM),
+    ) *
+      getScale() +
+    8;
+  const highest = window.innerHeight - insets.top - height;
+  // Counted from the bottom of the page, which ends at the keyboard
+  const bottom = onScreen - keyboard;
 
   return {
     right,
+    // It only moves as far as the bubble and the keyboard make it
     bottom: isBelow
-      ? Math.max(
-          bottom,
-          Math.min(
-            insets.bottom + room,
-            window.innerHeight - insets.top - height,
-          ),
-        )
-      : Math.max(
-          insets.bottom,
-          Math.min(bottom, window.innerHeight - insets.top - height - room),
-        ),
+      ? Math.min(highest, Math.max(bottom, insets.bottom + room))
+      : Math.max(insets.bottom, Math.min(bottom, highest - room)),
     isBelow,
   };
 }
