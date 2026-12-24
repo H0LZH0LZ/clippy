@@ -11,6 +11,7 @@ import android.content.SharedPreferences;
 import android.content.pm.ServiceInfo;
 import android.graphics.Color;
 import android.graphics.PixelFormat;
+import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.IBinder;
@@ -327,7 +328,7 @@ public class OverlayService extends Service {
     }
 
     /**
-     * Larger and red while letting go would hide the character
+     * Red with a bold cross while letting go would hide the character
      */
     private void setOverCloseTarget(boolean isOver) {
         if (closeTarget == null || isOver == isOverCloseTarget) {
@@ -335,9 +336,9 @@ public class OverlayService extends Service {
         }
 
         isOverCloseTarget = isOver;
+        // Same size and shape: its small window would cut off a larger circle
         closeCircle.setColor(isOver ? 0xF2C5221F : 0xCC202124);
-        closeTarget.setScaleX(isOver ? 1.2f : 1f);
-        closeTarget.setScaleY(isOver ? 1.2f : 1f);
+        closeTarget.setTypeface(null, isOver ? Typeface.BOLD : Typeface.NORMAL);
     }
 
     /**
