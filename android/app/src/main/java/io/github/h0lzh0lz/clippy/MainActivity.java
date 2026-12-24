@@ -1,6 +1,8 @@
 package io.github.h0lzh0lz.clippy;
 
+import android.app.ActivityManager;
 import android.graphics.Color;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import androidx.activity.EdgeToEdge;
@@ -13,6 +15,12 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(OverlayPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
+
+        // The list of recent apps puts the icon on a white plate, where the
+        // white one of the launcher cannot be seen
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            setTaskDescription(new ActivityManager.TaskDescription(getString(R.string.app_name), R.mipmap.ic_app));
+        }
         // The page paints its own background. Opened by a tap on the
         // character it leaves it out, and the app below shows through.
         getBridge().getWebView().setBackgroundColor(Color.TRANSPARENT);
