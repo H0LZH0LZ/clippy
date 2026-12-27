@@ -113,6 +113,26 @@ try {
 
   const main = await connect(mainPage);
   await until(() => main.run("!!window.clippy"));
+
+  if (process.platform === "win32") {
+    await main.run("clippy.setState('settings.openAtLogin', true)");
+
+    const command = await until(() =>
+      execFileSync("reg", [
+        "query",
+        "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run",
+      ])
+        .toString()
+        .split(/\r?\n/)
+        .find((line) => line.includes("Clippy")),
+    );
+    check(
+      "starts at sign-in",
+      /Update\.exe"? "?--processStart"? "?Clippy\.exe"? "?--process-start-args"? "?--autostart"?\s*$/.test(command),
+      command,
+    );
+  }
+
   await main.run("clippy.setState('settings.openAtLogin', false)");
   const key = await main.run("clippy.setCloudApiKey('claude', 'not-a-real-key')");
   check("saves a key", key.ok && (key.persisted || process.platform === "linux"), JSON.stringify(key));

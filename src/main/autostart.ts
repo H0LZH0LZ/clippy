@@ -35,12 +35,9 @@ function getLoginItemOptions(): { path?: string; args?: string[] } {
 
   return {
     path: updateExe,
-    args: [
-      "--processStart",
-      `"${exeName}"`,
-      "--process-start-args",
-      `"${AUTOSTART_ARG}"`,
-    ],
+    // Without quotes: Electron adds them where they are needed. Quotes of our
+    // own would become part of the name, and nothing would start.
+    args: ["--processStart", exeName, "--process-start-args", AUTOSTART_ARG],
   };
 }
 
