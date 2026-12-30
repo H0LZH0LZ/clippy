@@ -60,12 +60,17 @@ const windowsSign: any = {
 // Shows the icon next to the clock, see src/main/tray-helper.ts
 const TRAY_HELPER = path.join(__dirname, "out", "helper", "ClippyTray.exe");
 
+// The tools of Squirrel, with a program of our own behind the icons on the
+// desktop and in the start menu, see src/native/start.cs
+const SQUIRREL_TOOLS = path.join(__dirname, "out", "squirrel");
+
 setup();
 
 const config: ForgeConfig = {
   hooks: {
     prePackage: async () => {
       buildTrayHelper();
+      buildSquirrelTools();
       nativeModuleDependenciesToPackage = Array.from(
         await getExternalNestedDependencies(EXTERNAL_DEPENDENCIES),
       );
@@ -231,6 +236,7 @@ const config: ForgeConfig = {
     new MakerSquirrel(
       (arch) => ({
         name: "Clippy",
+        vendorDirectory: SQUIRREL_TOOLS,
         authors: "Felix Rieseberg",
         exe: "Clippy.exe",
         noMsi: true,
@@ -417,15 +423,33 @@ function removeUnusedLocales(buildPath: string, platform: string) {
   console.log(`Removed ${files.length - LOCALES.length} unused languages`);
 }
 
-/**
- * Compile the helper with the compiler every Windows has
- */
 function buildTrayHelper() {
+  compile("tray.cs", TRAY_HELPER);
+}
+
+function buildSquirrelTools() {
   if (process.platform !== "win32") {
     return;
   }
 
-  fs.mkdirSync(path.dirname(TRAY_HELPER), { recursive: true });
+  fs.cpSync(
+    path.join(__dirname, "node_modules", "electron-winstaller", "vendor"),
+    SQUIRREL_TOOLS,
+    { recursive: true },
+  );
+  // Squirrel copies it into the package and gives it the icon of the app
+  compile("start.cs", path.join(SQUIRREL_TOOLS, "StubExecutable.exe"));
+}
+
+/**
+ * Compile a program of ours with the compiler every Windows has
+ */
+function compile(source: string, output: string) {
+  if (process.platform !== "win32") {
+    return;
+  }
+
+  fs.mkdirSync(path.dirname(output), { recursive: true });
   execFileSync(
     path.join(
       process.env.SystemRoot || "C:\\Windows",
@@ -437,9 +461,9 @@ function buildTrayHelper() {
       // No console window
       "/target:winexe",
       "/platform:x64",
-      `/out:${TRAY_HELPER}`,
+      `/out:${output}`,
       `/win32icon:${path.join(__dirname, "assets", "icon.ico")}`,
-      path.join(__dirname, "src", "native", "tray.cs"),
+      path.join(__dirname, "src", "native", source),
     ],
     { stdio: "inherit" },
   );
