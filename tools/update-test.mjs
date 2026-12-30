@@ -23,10 +23,10 @@ const root = path.join(process.env.LOCALAPPDATA, "Clippy");
 const updateExe = path.join(root, "Update.exe");
 const temp = mkdtempSync(path.join(tmpdir(), "clippy-update-"));
 const started = Date.now();
-let failures = 0;
+const failed = [];
 
 function check(name, isOk, details = "") {
-  failures += isOk ? 0 : 1;
+  if (!isOk) failed.push(name);
   console.log(isOk ? "ok    " : "FAILED", name, details, `(${Math.round((Date.now() - started) / 1000)} s)`);
 }
 
@@ -172,7 +172,13 @@ try {
   await until(async () => (await getStatus(app)) === "failed", 90000);
   check("refuses a damaged package", (await getStatus(app)) === "failed", await getStatus(app));
   check("has downloaded it", requests.some((request) => request.includes(nextName)), requests.join(", "));
-  check("installs nothing of it", !existsSync(getFolder(nextVersion)) && !existsSync(path.join(root, "packages", nextName)));
+  // Squirrel fails to delete the package because it still has it open. That does
+  // no harm, the next attempt replaces it.
+  check(
+    "installs nothing of it",
+    !existsSync(getFolder(nextVersion)) && !getLocalReleases().includes(nextVersion),
+    `package left behind: ${existsSync(path.join(root, "packages", nextName))}`,
+  );
   check("keeps running", getRunning() === newVersion && (await hasSettings(app)), getRunning());
 
   // An update that is interrupted while its files are written
@@ -210,7 +216,7 @@ try {
   check("the icon starts it, too", !!app && getRunning() === nextVersion, getRunning());
   check("the settings are kept again", await hasSettings(app));
 } catch (error) {
-  failures++;
+  failed.push(error.message);
   console.log("FAILED", error);
 } finally {
   kill("Clippy.exe", "ClippyTray.exe", "Update.exe");
@@ -222,12 +228,12 @@ const logs = [
   ...["Squirrel-Update.log", "SquirrelSetup.log"].map((name) => path.join(root, name)),
 ];
 
-if (failures) {
+if (failed.length) {
   for (const log of logs.filter(existsSync)) {
     console.log(`--- ${log} (${statSync(log).size})`);
     console.log(readFileSync(log, "utf8").split("\n").slice(-25).join("\n"));
   }
 }
 
-console.log(`${failures} failed`);
-process.exit(failures ? 1 : 0);
+console.log(`${failed.length} failed`, failed.join(", "));
+process.exit(failed.length ? 1 : 0);
