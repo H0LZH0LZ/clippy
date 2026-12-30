@@ -47,6 +47,16 @@ function canUpdateItself(): boolean {
 }
 
 /**
+ * The test of the updates offers its own versions, see tools/update-test.mjs.
+ * Only this computer is accepted as another source.
+ */
+function getFeedUrl(): string {
+  const url = app.commandLine.getSwitchValue("update-feed");
+
+  return /^http:\/\/127\.0\.0\.1:\d+$/.test(url) ? url : FEED_URL;
+}
+
+/**
  * Look for a new version regularly. On Windows it is downloaded in the
  * background and used from the next start on. Either way the user gets a hint.
  */
@@ -56,7 +66,7 @@ export function setupAutoUpdater() {
   }
 
   if (canUpdateItself()) {
-    autoUpdater.setFeedURL({ url: FEED_URL });
+    autoUpdater.setFeedURL({ url: getFeedUrl() });
     autoUpdater.on("update-available", () => {
       isDownloading = true;
       sendClippyEvent("update");

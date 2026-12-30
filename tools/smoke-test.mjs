@@ -3,14 +3,14 @@
 //
 //   node tools/smoke-test.mjs <path to the executable> <folder for screenshots>
 import { execFileSync, spawn } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import path from "node:path";
+import { connect, getPages, isMain, until, wait } from "./devtools.mjs";
 
 const [executable, output = "screenshots"] = process.argv.slice(2);
 const PORT = 9377;
 const profile = mkdtempSync(path.join(tmpdir(), "clippy-test-"));
-const wait = (time) => new Promise((resolve) => setTimeout(resolve, time));
 let failures = 0;
 
 mkdirSync(output, { recursive: true });
@@ -18,61 +18,6 @@ mkdirSync(output, { recursive: true });
 function check(name, isOk, details = "") {
   failures += isOk ? 0 : 1;
   console.log(isOk ? "ok    " : "FAILED", name, details);
-}
-
-async function until(callback, time = 20000) {
-  const end = Date.now() + time;
-  let value;
-
-  do {
-    value = await Promise.resolve().then(callback).catch(() => undefined);
-    if (value) return value;
-    await wait(250);
-  } while (Date.now() < end);
-
-  return value;
-}
-
-async function connect(page) {
-  const socket = new WebSocket(page.webSocketDebuggerUrl);
-  const pending = new Map();
-  let lastId = 0;
-
-  await new Promise((resolve, reject) => {
-    socket.onopen = resolve;
-    socket.onerror = reject;
-  });
-  socket.onmessage = ({ data }) => {
-    const message = JSON.parse(data);
-    pending.get(message.id)?.(message);
-    pending.delete(message.id);
-  };
-
-  const send = (method, params = {}) =>
-    new Promise((resolve) => {
-      pending.set(++lastId, resolve);
-      socket.send(JSON.stringify({ id: lastId, method, params }));
-    });
-
-  return {
-    async run(expression) {
-      const { result } = await send("Runtime.evaluate", {
-        expression,
-        awaitPromise: true,
-        returnByValue: true,
-      });
-
-      if (result.exceptionDetails) {
-        throw new Error(result.exceptionDetails.exception?.description);
-      }
-
-      return result.result.value;
-    },
-    async screenshot(name) {
-      const { result } = await send("Page.captureScreenshot");
-      writeFileSync(path.join(output, `${name}.png`), result.data, "base64");
-    },
-  };
 }
 
 function captureScreen(name) {
@@ -101,17 +46,11 @@ const app = spawn(
 let exitCode;
 app.on("exit", (code, signal) => (exitCode = code ?? signal));
 
-const getPages = async () =>
-  (await (await fetch(`http://127.0.0.1:${PORT}/json`)).json()).filter(
-    ({ type }) => type === "page",
-  );
-const isMain = ({ url }) => url.includes("index.html");
-
 try {
-  const mainPage = await until(async () => (await getPages()).find(isMain), 60000);
+  const mainPage = await until(async () => (await getPages(PORT)).find(isMain), 60000);
   check("starts", !!mainPage, `exit code ${exitCode}`);
 
-  const main = await connect(mainPage);
+  const main = await connect(mainPage, output);
   await until(() => main.run("!!window.clippy"));
 
   if (process.platform === "win32") {
@@ -152,10 +91,10 @@ try {
 
   check("draws the character", await until(() => main.run("document.querySelector('img')?.naturalWidth > 0")));
 
-  const chatPage = await until(async () => (await getPages()).find((page) => !isMain(page)));
+  const chatPage = await until(async () => (await getPages(PORT)).find((page) => !isMain(page)));
   check("opens the speech bubble", !!chatPage);
 
-  const chat = await connect(chatPage);
+  const chat = await connect(chatPage, output);
   check("shows the message field", await until(() => chat.run("!!document.querySelector('.chat-input')")));
 
   check(

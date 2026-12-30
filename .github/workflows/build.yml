@@ -76,6 +76,15 @@ jobs:
         run: |
           app="$(find out -maxdepth 2 -iname clippy.exe | head -n 1)"
           bash tools/report.sh "Smoke test Windows" node tools/smoke-test.mjs "$app" screenshots
+      - name: Test the update
+        # From the published version to this one and on to a later one. Nothing
+        # is published that installed apps could not update to or from.
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download windows-latest --pattern Clippy-Windows-Setup.exe --dir "$RUNNER_TEMP/published"
+          bash tools/report.sh "Update test" node tools/update-test.mjs "$RUNNER_TEMP/published/Clippy-Windows-Setup.exe" out/make
       - uses: actions/upload-artifact@v4
         if: always()
         with:
